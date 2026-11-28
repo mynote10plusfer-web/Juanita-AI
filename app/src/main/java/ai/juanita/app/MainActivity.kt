@@ -89,7 +89,7 @@ import ai.juanita.app.identity.RegionalTtsTargetCatalog
 import ai.juanita.app.identity.toSystemInstruction
 import ai.juanita.app.voice.RegionalVoiceLabSection
 import ai.juanita.app.vision.PhotoUnderstandingSection
-import ai.juanita.app.vision.VisualSearchResultCard
+import ai.juanita.app.vision.VisualSearchResultDialog
 import java.util.Locale
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -557,6 +557,10 @@ private fun JuanitaApp(
     val visionState by JuanitaVoiceService.visionState.collectAsState()
     val visualSearchResult by JuanitaVoiceService.visualSearchResult.collectAsState()
     val visualSearchStatus by JuanitaVoiceService.visualSearchStatus.collectAsState()
+    var showVisualSearchDialog by remember { mutableStateOf(false) }
+    LaunchedEffect(visualSearchResult) {
+        if (visualSearchResult != null) showVisualSearchDialog = true
+    }
     val memoryState by JuanitaVoiceService.memoryState.collectAsState()
     var liveStartError by remember { mutableStateOf<String?>(null) }
     var callScreenVisible by remember { mutableStateOf(false) }
@@ -1264,7 +1268,11 @@ private fun JuanitaApp(
                     ) { Text("Esci e chiudi completamente") }
                 }
                 PhotoUnderstandingSection(panel = panel, accent = gold)
-                VisualSearchResultCard(result = visualSearchResult, status = visualSearchStatus, accent = gold, onDismiss = { JuanitaVoiceService.clearVisualSearchResult() })
+                if (visualSearchResult != null) {
+                    TextButton(onClick = { showVisualSearchDialog = true }) {
+                        Text("Rivedi l'ultima immagine trovata", color = gold)
+                    }
+                }
                 }
 
                 if (selectedSection == "AVATAR" && !callScreenVisible) {
@@ -1431,6 +1439,13 @@ private fun JuanitaApp(
                     )
                 }
                 }
+              }
+              if (showVisualSearchDialog && visualSearchResult != null) {
+                  VisualSearchResultDialog(
+                      result = visualSearchResult,
+                      accent = gold,
+                      onDismiss = { showVisualSearchDialog = false }
+                  )
               }
               if (!showFirstMeeting && showPermissionOnboarding) {
                   PermissionOnboarding {
