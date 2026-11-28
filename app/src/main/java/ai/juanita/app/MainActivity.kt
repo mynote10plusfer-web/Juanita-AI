@@ -1268,6 +1268,9 @@ private fun JuanitaApp(
                     ) { Text("Esci e chiudi completamente") }
                 }
                 PhotoUnderstandingSection(panel = panel, accent = gold)
+                if (visualSearchResult == null && visualSearchStatus.isNotBlank()) {
+                    Text(visualSearchStatus, color = Color(0xFFB9BBC1), fontSize = 12.sp)
+                }
                 if (visualSearchResult != null) {
                     TextButton(onClick = { showVisualSearchDialog = true }) {
                         Text("Rivedi l'ultima immagine trovata", color = gold)
