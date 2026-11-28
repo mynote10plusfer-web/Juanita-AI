@@ -46,11 +46,30 @@ object JuanitaImageSearch {
             ).filter { it.length >= 2 }
             // Keep Commons as the first provider for its rich original-file metadata;
             // fall back to Openverse when Commons has no usable match.
-            val candidate = searchVariants.firstNotNullOfOrNull { variant ->
-                searchCommons(variant) ?: searchOpenverse(variant)
-            } ?: error("Non ho trovato una fotografia pertinente nelle fonti gratuite disponibili.")
-            val bytes = downloadImage(candidate.imageUrl)
-            val bitmap = decodeBitmap(bytes) ?: error("La fotografia trovata non è in un formato leggibile.")
+            val candidates = mutableListOf<Candidate>()
+            searchVariants.forEach { variant ->
+                runCatching { searchCommons(variant) }.getOrNull()?.let(candidates::add)
+                runCatching { searchOpenverse(variant) }.getOrNull()?.let(candidates::add)
+            }
+            var selected: Pair<Candidate, Bitmap>? = null
+            var lastDownloadError: Exception? = null
+            candidates.distinctBy { it.imageUrl }.take(8).forEach { candidate ->
+                if (selected == null) {
+                    try {
+                        val bytes = downloadImage(candidate.imageUrl)
+                        val bitmap = decodeBitmap(bytes)
+                            ?: throw IllegalStateException("Il file scaricato non contiene un'immagine leggibile.")
+                        selected = candidate to bitmap
+                    } catch (error: Exception) {
+                        lastDownloadError = error
+                    }
+                }
+            }
+            val (candidate, bitmap) = selected ?: throw IllegalStateException(
+                lastDownloadError?.localizedMessage
+                    ?: "Non ho trovato una fotografia scaricabile nelle fonti gratuite disponibili.",
+                lastDownloadError
+            )
             val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(MODEL_NAME)
             val prompt = content {
                 image(bitmap)
@@ -184,11 +203,19 @@ object JuanitaImageSearch {
             requestMethod = "GET"
             connectTimeout = 10_000
             readTimeout = 15_000
-            instanceFollowRedirects = false
+            instanceFollowRedirects = true
             setRequestProperty("Accept", "image/*")
             setRequestProperty("User-Agent", "JuanitaAI-Android/0.12 (visual image search)")
         }
         try {
+            val responseCode = connection.responseCode
+            require(responseCode == HttpURLConnection.HTTP_OK) {
+                "Il server delle immagini ha risposto con codice $responseCode."
+            }
+            val finalUrl = connection.url
+            require(finalUrl.protocol == "https" && finalUrl.host.isNotBlank()) {
+                "Il reindirizzamento dell'immagine non è sicuro."
+            }
             val contentType = connection.contentType.orEmpty().substringBefore(";").lowercase()
             require(contentType in setOf("image/jpeg", "image/png", "image/webp")) {
                 "Il risultato trovato non è un'immagine supportata."
