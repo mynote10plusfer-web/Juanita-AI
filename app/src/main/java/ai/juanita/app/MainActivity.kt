@@ -1443,12 +1443,14 @@ private fun JuanitaApp(
                 }
                 }
               }
-              if (showVisualSearchDialog && visualSearchResult != null) {
-                  VisualSearchResultDialog(
-                      result = visualSearchResult,
-                      accent = gold,
-                      onDismiss = { showVisualSearchDialog = false }
-                  )
+              if (showVisualSearchDialog) {
+                  visualSearchResult?.let { result ->
+                      VisualSearchResultDialog(
+                          result = result,
+                          accent = gold,
+                          onDismiss = { showVisualSearchDialog = false }
+                      )
+                  }
               }
               if (!showFirstMeeting && showPermissionOnboarding) {
                   PermissionOnboarding {
