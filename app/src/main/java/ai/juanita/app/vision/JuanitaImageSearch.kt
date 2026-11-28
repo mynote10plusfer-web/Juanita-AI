@@ -7,6 +7,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.content
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -48,8 +49,22 @@ object JuanitaImageSearch {
             // fall back to Openverse when Commons has no usable match.
             val candidates = mutableListOf<Candidate>()
             searchVariants.forEach { variant ->
-                runCatching { searchCommons(variant) }.getOrNull()?.let(candidates::add)
-                runCatching { searchOpenverse(variant) }.getOrNull()?.let(candidates::add)
+                val commonsCandidate = try {
+                    searchCommons(variant)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+                commonsCandidate?.let(candidates::add)
+                val openverseCandidate = try {
+                    searchOpenverse(variant)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+                openverseCandidate?.let(candidates::add)
             }
             var selected: Pair<Candidate, Bitmap>? = null
             var lastDownloadError: Exception? = null
