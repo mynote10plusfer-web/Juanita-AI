@@ -15,11 +15,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.ui.window.Dialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,6 +72,7 @@ fun PhotoUnderstandingSection(
     var answer by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Puoi scegliere una foto dalla galleria e chiedermi cosa vuoi sapere.") }
     var busy by remember { mutableStateOf(false) }
+    var showAnalysisDialog by remember { mutableStateOf(false) }
 
     val picker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -182,6 +187,7 @@ fun PhotoUnderstandingSection(
                             } else {
                                 answer = result
                                 status = "Analisi completata."
+                                showAnalysisDialog = true
                             }
                         } catch (cancelled: CancellationException) {
                             throw cancelled
@@ -208,6 +214,35 @@ fun PhotoUnderstandingSection(
                 color = Color(0xFF777D87),
                 fontSize = 10.sp
             )
+        }
+    }
+
+    if (showAnalysisDialog && selectedBitmap != null && answer.isNotBlank()) {
+        Dialog(onDismissRequest = { showAnalysisDialog = false }) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                color = Color(0xFF17191D)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp)
+                        .verticalScroll(rememberScrollState()).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text("JUANITA HA OSSERVATO LA FOTO", color = accent, fontSize = 13.sp)
+                    Image(
+                        bitmap = selectedBitmap!!.asImageBitmap(),
+                        contentDescription = "Foto analizzata da Juanita",
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                    Text(answer, color = Color.White, fontSize = 14.sp)
+                    TextButton(
+                        onClick = { showAnalysisDialog = false },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Chiudi", color = accent) }
+                }
+            }
         }
     }
 }
