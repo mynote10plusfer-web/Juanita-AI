@@ -360,11 +360,13 @@ internal fun MemoryPrivacySection(
     confirmAction?.let { action ->
         val isMemory = action.startsWith("memory:")
         val isConversation = action.startsWith("conversation:")
+        val isFactoryReset = action == "factory_reset" || action == "factory_reset_final"
         val title = when (action) {
             "archive_range" -> "Eliminare le conversazioni nel periodo?"
             "clear_memories" -> "Eliminare tutti i ricordi?"
             "clear_archive" -> "Svuotare l'archivio?"
-            "factory_reset" -> "Reset completo di Juanita?"
+            "factory_reset" -> "Primo controllo: reset completo di Juanita?"
+            "factory_reset_final" -> "Conferma definitiva del reset?"
             "selected_memories" -> "Eliminare i ricordi selezionati?"
             else -> if (isMemory) "Eliminare questo ricordo?" else "Eliminare questa conversazione?"
         }
@@ -372,6 +374,7 @@ internal fun MemoryPrivacySection(
             "clear_memories" -> "Saranno cancellati solo i ricordi personali. L'archivio conversazioni resterà intatto."
             "clear_archive" -> "Saranno cancellate solo le conversazioni archiviate. I ricordi personali resteranno intatti."
             "factory_reset" -> "Prima termina la conversazione vocale. Saranno eliminati tutti i ricordi personali, l'intero archivio conversazioni, la memoria temporanea, le correzioni vocali e gli indici di ricerca. L'archivio e l'apprendimento automatico verranno disattivati. Impostazioni e personaggi resteranno. Operazione irreversibile."
+            "factory_reset_final" -> "ULTIMA CONFERMA: cancellerò definitivamente tutti i ricordi, l'archivio delle conversazioni, la memoria temporanea, le correzioni e gli indici di ricerca, oltre al profilo personale cifrato. Le impostazioni e i personaggi resteranno. Non sarà possibile recuperare questi dati."
             "selected_memories" -> "Saranno eliminati ${selectedMemoryIds.size} ricordi selezionati. Le conversazioni archiviate resteranno intatte."
             "archive_range" -> "Saranno eliminati tutti i messaggi archiviati dal ${rangeStartDate} al ${rangeEndDate}, estremi inclusi. I ricordi personali non verranno modificati. L'operazione è definitiva."
             else -> "Questa operazione è definitiva e non può essere annullata."
@@ -381,6 +384,10 @@ internal fun MemoryPrivacySection(
             title = { Text(title) }, text = { Text(message) },
             confirmButton = {
                 TextButton(onClick = {
+                    if (action == "factory_reset") {
+                        confirmAction = "factory_reset_final"
+                        return@TextButton
+                    }
                     val selectedIds = selectedMemoryIds
                     val memoryId = action.takeIf { isMemory }?.removePrefix("memory:")
                     val conversationId = action.takeIf { isConversation }?.removePrefix("conversation:")
@@ -397,7 +404,7 @@ internal fun MemoryPrivacySection(
                                 when {
                                     archiveRange != null -> onDeleteArchiveRange(archiveRange.first, archiveRange.second)
                                     action == "clear_memories" -> onClearMemories()
-                                    action == "factory_reset" -> onFactoryReset()
+                                    isFactoryReset -> onFactoryReset()
                                     action == "clear_archive" -> onClearArchive()
                                     action == "selected_memories" -> onDeleteMemories(selectedIds)
                                     memoryId != null -> onDeleteMemory(memoryId)
@@ -407,7 +414,7 @@ internal fun MemoryPrivacySection(
                         }.onSuccess {
                             when {
                                 action == "clear_memories" -> memories = emptyList()
-                                action == "factory_reset" -> {
+                                isFactoryReset -> {
                                     memories = emptyList()
                                     conversations = emptyList()
                                     archiveEnabled = false
@@ -430,7 +437,14 @@ internal fun MemoryPrivacySection(
                             storageError = "Operazione non riuscita: ${failure.localizedMessage ?: failure.javaClass.simpleName}"
                         }
                     }
-                }) { Text("Elimina", color = Color(0xFFB94A48)) }
+                }) {
+                    Text(
+                        if (action == "factory_reset_final") "Conferma reset irreversibile"
+                        else if (action == "factory_reset") "Continua"
+                        else "Elimina",
+                        color = Color(0xFFB94A48)
+                    )
+                }
             },
             dismissButton = { TextButton(onClick = { confirmAction = null }) { Text("Annulla") } }
         )
