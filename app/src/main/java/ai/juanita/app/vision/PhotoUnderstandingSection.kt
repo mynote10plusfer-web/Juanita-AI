@@ -314,3 +314,75 @@ fun VisualSearchResultCard(
         }
     }
 }
+
+
+/**
+ * Temporary viewer for a web image found by Juanita.
+ * The dialog is opened by MainActivity when a new result arrives and can be
+ * dismissed without stopping the Live conversation or losing the last result.
+ */
+@Composable
+fun VisualSearchResultDialog(
+    result: VisualSearchResult,
+    accent: Color,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            color = Color(0xFF17191D)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 680.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("IMMAGINE TROVATA DA JUANITA", color = accent, fontSize = 13.sp)
+                    TextButton(onClick = onDismiss) { Text("Chiudi", color = accent) }
+                }
+                Text(result.title, color = Color.White, fontSize = 16.sp)
+                Image(
+                    bitmap = result.bitmap.asImageBitmap(),
+                    contentDescription = "Immagine trovata online da Juanita",
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
+                    contentScale = ContentScale.Fit
+                )
+                Text(result.analysis, color = Color.White, fontSize = 14.sp)
+                Text(
+                    "Fonte: ${result.provider}\n${result.attribution}",
+                    color = Color(0xFF9A9DA4),
+                    fontSize = 11.sp
+                )
+                Button(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(result.sourceUrl)))
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = accent,
+                        contentColor = Color.Black
+                    )
+                ) {
+                    Text("Apri la pagina originale")
+                }
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Torna alla conversazione", color = accent)
+                }
+            }
+        }
+    }
+}
