@@ -112,6 +112,7 @@ class IdentityMemoryNamespaceTest {
         val context = isolatedContext()
         val juanitaMemory = EncryptedMemoryStore(context)
         val joseMemory = EncryptedMemoryStore(context)
+        juanitaMemory.setConversationArchiveEnabled(true)
         val tokenFromJuanita = "Conoscenza condivisa Juanita ${UUID.randomUUID()}"
         val tokenFromJose = "Conoscenza condivisa Jose ${UUID.randomUUID()}"
         val juanitaSession = "juanita-session-${UUID.randomUUID()}"
@@ -280,6 +281,7 @@ class IdentityMemoryNamespaceTest {
     fun retentionAndRangeDeletionPreserveUnreadableSessionArchiveBytes() {
         val context = isolatedContext()
         val store = EncryptedMemoryStore(context)
+        store.setConversationArchiveEnabled(true)
         val sessionId = "corrupt-${UUID.randomUUID()}"
         val journalDirectory = File(File(context.filesDir, "conversation_archive"), "$sessionId.journal")
         val corruptedBytes = byteArrayOf(0x01, 0x02, 0x03, 0x04, 0x05)
@@ -347,6 +349,7 @@ class IdentityMemoryNamespaceTest {
     fun conversationRecallIsScopedToTheActiveCharacter() {
         val context = isolatedContext()
         val store = EncryptedMemoryStore(context)
+        store.setConversationArchiveEnabled(true)
         val juanitaSession = "juanita-${UUID.randomUUID()}"
         val joseSession = "jose-${UUID.randomUUID()}"
         val juanitaPhrase = "Juanita episodio esclusivo ${UUID.randomUUID()}"
