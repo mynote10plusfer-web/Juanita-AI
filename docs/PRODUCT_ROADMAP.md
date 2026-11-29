@@ -2303,3 +2303,23 @@ User-reported issues: old memory files/archives appear to be mixed and cause con
 - Morning briefing weather currently uses fused location, but accepts a cached fix up to 2 hours old and does not check reported accuracy or validate coordinates before requesting weather. This can produce a weather result for an unexpected place; tighten the gate and surface the exact locality.
 
 No destructive data migration, auto-delete of Downloads, or production release until the reset, storage migration and location tests pass on the exact cumulative PR head. Keep PR #58 draft/open/unmerged and preserve package ID, production signer and existing encrypted data format.
+
+
+## 2026-11-29 — Reset behavior and visibility correction (P0, implementation in exact-head CI)
+
+User reproduced that the existing memory-only deletion did not stop Juanita from recalling prior information and could not find a true factory-reset option. Source review confirms the old clear-personal-memories action intentionally removed only curated fact records and pending extraction; it left the encrypted conversation archive and active-session continuity intact. That behavior could legitimately allow historical recall after the user expected a complete reset.
+
+Changes now committed on the cumulative PR #58 branch:
+- The Memory tab presents three separate reset actions at its top, before long lists can push them off-screen:
+  1. **Clear memory and conversations:** clears durable facts, pending automatic-memory queue, active continuity snapshots, complete conversation archive, and both derived recall indexes; keeps characters and settings.
+  2. **Full app reset, keep characters:** clears personal profile, alarms, app settings, all app-private files and Juanita-owned preferences; preserves encrypted character definitions, their voice/personality/biography, avatar catalogue and portrait.
+  3. **Factory reset, delete everything:** same app-data reset and removes the saved characters and avatar profiles too.
+- Each destructive path asks for a second confirmation. The memory/archive path first stops Gemini Live and requires confirmed service shutdown before deletion.
+- The memory-store clear operation now clears all of its preferences while retaining the incremented clear-generation fence, so in-flight automatic extraction cannot repopulate the store with stale work.
+- Full app reset now clears all Juanita-owned preference files and app-private persistent files, with explicit exceptions only for character data in keep-character mode. Android-managed runtime permissions and app signing identity remain under Android/system control.
+- The old delete-saved-memories-only action is now labelled to make clear that it does not delete conversation history.
+- Added Android instrumentation regression coverage for durable facts, pending extraction, continuity snapshots, archived turns, indexes, and post-reset retrieval.
+
+Exact implementation commits in this slice: 5587cd5, a7f1303, c04b132, fef626c, 87c6a3d, 352e080, 45336be. Current exact branch head: 45336be4155187f44bfe471340eb62f84c5b2cf6. Android CI run 46267602795 and signed Release run 46267602801 are in progress. Do not distribute an APK or declare the reset fixed until both exact-head workflows pass; the reset behavior still requires physical confirmation on the user's Samsung device.
+
+Next execution remains memory reliability first: M1 deterministic recent-context retrieval, M2 multilingual historical/paraphrase search, M3 reference resolution and spoken model-name corrections (including Suzuki GSX-8TT), M4 provenance/anti-hallucination, M5 durable memory lifecycle, then M6 performance measurement on Note10+ and S22 Ultra. No paid services, new bottom tab, main/stable changes or merge without explicit approval.
