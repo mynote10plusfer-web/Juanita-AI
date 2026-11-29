@@ -317,6 +317,10 @@ class MainActivity : ComponentActivity() {
                         "Il servizio vocale non ha confermato la chiusura: memoria e archivio non sono stati cancellati."
                     }
                     memoryStore.clearAll()
+                    // The encrypted personal profile is a separate store from memories/archive.
+                    // A memory+archive reset must erase it too, otherwise Live can still recall
+                    // facts such as the user's name, birthday or home locality.
+                    personalProfileStore.clear()
                 },
                 onFactoryReset = { preserveCharacters ->
                     // Reset app-owned state without touching Android permissions or app signing.
