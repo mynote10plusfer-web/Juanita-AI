@@ -163,6 +163,7 @@ internal fun MemoryPrivacySection(
             ) { Text("RESET DI FABBRICA · ELIMINA TUTTO", color = Color(0xFFFF8A80), fontSize = 11.sp) }
             Text("Il reset completo cancella anche profilo personale, sveglie e impostazioni. Il reset di fabbrica elimina inoltre tutti i personaggi e gli avatar.",
                 color = Color(0xFF9A9DA4), fontSize = 10.sp)
+            storageError?.let { Text(it, color = Color(0xFFFFCC80), fontSize = 11.sp) }
 
             Divider(color = Color(0xFF343941))
             Text("MEMORIA AUTOMATICA", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -283,8 +284,10 @@ internal fun MemoryPrivacySection(
                     }
                 }
                 TextButton(onClick = { confirmAction = "clear_memories" }) {
-                    Text("ELIMINA TUTTI I RICORDI PERSONALI", color = Color(0xFFE6A0A0), fontSize = 11.sp)
+                    Text("ELIMINA SOLO I RICORDI SALVATI", color = Color(0xFFE6A0A0), fontSize = 11.sp)
                 }
+                Text("Questa azione non elimina l'archivio delle conversazioni né la memoria temporanea. Per azzerare anche quelli usa il comando dedicato in alto.",
+                    color = Color(0xFF9A9DA4), fontSize = 10.sp)
             }
 
             Divider(color = Color(0xFF343941))
