@@ -72,6 +72,7 @@ internal fun MemoryPrivacySection(
     onUpdateMemory: (String, String) -> Boolean,
     onConfirmMemory: (String) -> Boolean,
     onClearMemories: () -> Unit,
+    onResetMemoryAndArchive: suspend () -> Unit,
     onFactoryReset: suspend (preserveCharacters: Boolean) -> Unit,
     onDeleteConversation: (String) -> Unit,
     onDeleteArchiveRange: (Long, Long) -> Unit,
@@ -136,6 +137,32 @@ internal fun MemoryPrivacySection(
             Text("MEMORIA E PRIVACY", color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text("I dati sono conservati in forma cifrata sul telefono. Puoi modificarli o cancellarli quando vuoi.",
                 color = Color(0xFF9A9DA4), fontSize = 12.sp)
+
+            // Keep destructive reset actions at the top, not below potentially long memory lists.
+            Text("RIPRISTINO E CANCELLAZIONE", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("Scegli con precisione cosa azzerare. Ogni operazione richiede una seconda conferma.",
+                color = Color(0xFF9A9DA4), fontSize = 11.sp)
+            OutlinedButton(
+                onClick = { confirmAction = "memory_archive_reset" },
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, Color(0xFFE6A0A0))
+            ) { Text("CANCELLA MEMORIA E CONVERSAZIONI", color = Color(0xFFFF8A80), fontSize = 11.sp) }
+            Text("Elimina ricordi, archivio completo, memoria temporanea e indici. Mantiene personaggi, voci e impostazioni.",
+                color = Color(0xFF9A9DA4), fontSize = 10.sp)
+            OutlinedButton(
+                onClick = { confirmAction = "factory_reset_keep" },
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, Color(0xFFE6A0A0))
+            ) { Text("RESET COMPLETO · CONSERVA I PERSONAGGI", color = Color(0xFFFF8A80), fontSize = 11.sp) }
+            OutlinedButton(
+                onClick = { confirmAction = "factory_reset_all" },
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, Color(0xFFFF6B6B))
+            ) { Text("RESET DI FABBRICA · ELIMINA TUTTO", color = Color(0xFFFF8A80), fontSize = 11.sp) }
+            Text("Il reset completo cancella anche profilo personale, sveglie e impostazioni. Il reset di fabbrica elimina inoltre tutti i personaggi e gli avatar.",
+                color = Color(0xFF9A9DA4), fontSize = 10.sp)
+
+            Divider(color = Color(0xFF343941))
             Text("MEMORIA AUTOMATICA", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = autoMemoryEnabled, onCheckedChange = { enabled ->
@@ -258,26 +285,6 @@ internal fun MemoryPrivacySection(
                 }
             }
 
-            // Keep the full reset available even when the personal-memory list is empty.
-            // This operation includes personal memories, pending automatic memories,
-            // the encrypted personal profile, and the complete conversation archive.
-            TextButton(
-                onClick = { confirmAction = "factory_reset_keep" },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("RESET COMPLETO · CONSERVA I PERSONAGGI", color = Color(0xFFFF8A80), fontSize = 11.sp)
-            }
-            TextButton(
-                onClick = { confirmAction = "factory_reset_all" },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("RESET DI FABBRICA · ELIMINA ANCHE I PERSONAGGI", color = Color(0xFFFF8A80), fontSize = 11.sp)
-            }
-            Text(
-                "Entrambe le modalità cancellano ricordi, profilo personale, conversazioni, memoria temporanea, sveglie e impostazioni. La prima conserva identità, biografie, personalità, voci e avatar; la seconda elimina anche questi personaggi. Richiede una conferma finale.",
-                color = Color(0xFF9A9DA4), fontSize = 10.sp
-            )
-
             Divider(color = Color(0xFF343941))
             Text("CERCA NELLE CONVERSAZIONI", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Text("Cerca un argomento o una frase nei messaggi archiviati. La ricerca usa l'indice cifrato locale e apre solo i passaggi pertinenti.",
@@ -380,6 +387,7 @@ internal fun MemoryPrivacySection(
         val isKeepReset = action == "factory_reset_keep" || action == "factory_reset_keep_final"
         val isFullReset = action == "factory_reset_all" || action == "factory_reset_all_final"
         val isFactoryReset = isKeepReset || isFullReset
+        val isMemoryArchiveReset = action == "memory_archive_reset" || action == "memory_archive_reset_final"
         val title = when (action) {
             "archive_range" -> "Eliminare le conversazioni nel periodo?"
             "clear_memories" -> "Eliminare tutti i ricordi?"
@@ -388,6 +396,8 @@ internal fun MemoryPrivacySection(
             "factory_reset_all" -> "Reset di fabbrica: eliminare tutto?"
             "factory_reset_keep_final" -> "Conferma definitiva: personaggi conservati"
             "factory_reset_all_final" -> "Conferma definitiva: eliminare anche i personaggi"
+            "memory_archive_reset" -> "Cancellare memoria e conversazioni?"
+            "memory_archive_reset_final" -> "Conferma definitiva: cancellare memoria e archivio"
             "selected_memories" -> "Eliminare i ricordi selezionati?"
             else -> if (isMemory) "Eliminare questo ricordo?" else "Eliminare questa conversazione?"
         }
@@ -398,6 +408,8 @@ internal fun MemoryPrivacySection(
             "factory_reset_all" -> "Saranno cancellati tutti i dati dell'app, comprese tutte le identità, i personaggi, le biografie, le voci e gli avatar, oltre a ricordi, conversazioni, profilo personale, sveglie e impostazioni. Juanita ripartirà come appena installata."
             "factory_reset_keep_final" -> "ULTIMA CONFERMA: elimina definitivamente tutti i dati e ripristina l'app come appena installata, ma conserva i personaggi e i relativi profili vocali."
             "factory_reset_all_final" -> "ULTIMA CONFERMA: elimina definitivamente TUTTO, compresi Juanita, José, tutti i personaggi, avatar, biografie e voci. L'app ripartirà come appena installata."
+            "memory_archive_reset" -> "Saranno eliminati tutti i ricordi salvati, i turni delle conversazioni archiviate, gli snapshot temporanei, le code di apprendimento e gli indici. Personaggi, voci e impostazioni resteranno."
+            "memory_archive_reset_final" -> "ULTIMA CONFERMA: cancella definitivamente memoria personale, memoria temporanea e archivio conversazioni. L'operazione non elimina personaggi, voci o impostazioni."
             "selected_memories" -> "Saranno eliminati ${selectedMemoryIds.size} ricordi selezionati. Le conversazioni archiviate resteranno intatte."
             "archive_range" -> "Saranno eliminati tutti i messaggi archiviati dal ${rangeStartDate} al ${rangeEndDate}, estremi inclusi. I ricordi personali non verranno modificati. L'operazione è definitiva."
             else -> "Questa operazione è definitiva e non può essere annullata."
@@ -413,6 +425,10 @@ internal fun MemoryPrivacySection(
                     }
                     if (action == "factory_reset_all") {
                         confirmAction = "factory_reset_all_final"
+                        return@TextButton
+                    }
+                    if (action == "memory_archive_reset") {
+                        confirmAction = "memory_archive_reset_final"
                         return@TextButton
                     }
                     val selectedIds = selectedMemoryIds
@@ -432,6 +448,7 @@ internal fun MemoryPrivacySection(
                                 when {
                                     archiveRange != null -> onDeleteArchiveRange(archiveRange.first, archiveRange.second)
                                     action == "clear_memories" -> onClearMemories()
+                                    action == "memory_archive_reset_final" -> onResetMemoryAndArchive()
                                     isFactoryReset -> onFactoryReset(preserveCharacters)
                                     action == "clear_archive" -> onClearArchive()
                                     action == "selected_memories" -> onDeleteMemories(selectedIds)
@@ -442,7 +459,7 @@ internal fun MemoryPrivacySection(
                         }.onSuccess {
                             when {
                                 action == "clear_memories" -> memories = emptyList()
-                                isFactoryReset -> {
+                                isFactoryReset || isMemoryArchiveReset -> {
                                     memories = emptyList()
                                     conversations = emptyList()
                                     archiveEnabled = false
@@ -467,8 +484,8 @@ internal fun MemoryPrivacySection(
                     }
                 }) {
                     Text(
-                        if (action == "factory_reset_keep_final" || action == "factory_reset_all_final") "Conferma reset irreversibile"
-                        else if (isFactoryReset) "Continua"
+                        if (action == "factory_reset_keep_final" || action == "factory_reset_all_final" || action == "memory_archive_reset_final") "Conferma reset irreversibile"
+                        else if (isFactoryReset || action == "memory_archive_reset") "Continua"
                         else "Elimina",
                         color = Color(0xFFB94A48)
                     )
