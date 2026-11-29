@@ -312,6 +312,12 @@ class MainActivity : ComponentActivity() {
                 onUpdateMemory = { id, text -> memoryStore.updateMemory(id, text) },
                  onConfirmMemory = { id -> memoryStore.confirmMemory(id) },
                 onClearMemories = { memoryStore.clearPersonalMemories() },
+                onResetMemoryAndArchive = {
+                    check(JuanitaVoiceService.stopAndAwait(applicationContext)) {
+                        "Il servizio vocale non ha confermato la chiusura: memoria e archivio non sono stati cancellati."
+                    }
+                    memoryStore.clearAll()
+                },
                 onFactoryReset = { preserveCharacters ->
                     // Reset app-owned state without touching Android permissions or app signing.
                     // Preserve persona definitions only when explicitly requested.
@@ -451,6 +457,7 @@ private fun JuanitaApp(
     onUpdateMemory: (String, String) -> Boolean,
     onConfirmMemory: (String) -> Boolean,
      onClearMemories: () -> Unit,
+    onResetMemoryAndArchive: suspend () -> Unit,
     onFactoryReset: suspend (preserveCharacters: Boolean) -> Unit,
     onDeleteConversation: (String) -> Unit,
     onDeleteArchiveRange: (Long, Long) -> Unit,
@@ -1405,6 +1412,7 @@ private fun JuanitaApp(
                     onUpdateMemory = onUpdateMemory,
                     onConfirmMemory = onConfirmMemory,
                      onClearMemories = onClearMemories,
+                    onResetMemoryAndArchive = onResetMemoryAndArchive,
                     onFactoryReset = onFactoryReset,
                     onDeleteConversation = onDeleteConversation,
                     onDeleteArchiveRange = onDeleteArchiveRange,
