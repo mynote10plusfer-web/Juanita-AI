@@ -1685,15 +1685,14 @@ class EncryptedMemoryStore(context: Context) {
         }
         invalidateMemoryRecallIndex()
         invalidateArchiveRecallIndex()
-        val memoryFiles = memoryDirectory().listFiles()
-            ?: throw IllegalStateException("Unable to inspect encrypted memory directory")
+        // A never-created directory is already empty; do not abort factory reset.
+        val memoryFiles = memoryDirectory().listFiles().orEmpty()
         memoryFiles.forEach { file ->
             check(file.deleteRecursively()) { "Unable to clear encrypted memory file: ${file.name}" }
         }
         // Remove the complete archive directory contents, including orphaned journals,
         // interrupted temporary files and legacy entries not represented in the session index.
-        val archiveFiles = sessionArchiveDirectory().listFiles()
-            ?: throw IllegalStateException("Unable to inspect encrypted conversation archive directory")
+        val archiveFiles = sessionArchiveDirectory().listFiles().orEmpty()
         archiveFiles.forEach { file ->
             check(file.deleteRecursively()) { "Unable to clear conversation archive entry: ${file.name}" }
         }
