@@ -376,6 +376,9 @@ class MainActivity : ComponentActivity() {
                     applicationContext.noBackupFilesDir.listFiles().orEmpty().forEach { file ->
                         check(file.deleteRecursively()) { "Impossibile eliminare il backup locale: ${file.name}" }
                     }
+                    applicationContext.getExternalFilesDir(null)?.listFiles().orEmpty().forEach { file ->
+                        check(file.deleteRecursively()) { "Impossibile eliminare il file esterno dell'app: ${file.name}" }
+                    }
                     savedCharacter?.let { values ->
                         preferences.languageTag = values[0] as String
                         preferences.dialectId = values[1] as String
@@ -394,8 +397,17 @@ class MainActivity : ComponentActivity() {
                         preferences.empathy = values[14] as Float
                         preferences.activeDigitalIdentityId = values[15] as String?
                     }
-                    applicationContext.cacheDir.deleteRecursively()
-                    applicationContext.codeCacheDir.deleteRecursively()
+                    check(applicationContext.cacheDir.deleteRecursively() || !applicationContext.cacheDir.exists()) {
+                        "Impossibile eliminare la cache dell'app"
+                    }
+                    check(applicationContext.codeCacheDir.deleteRecursively() || !applicationContext.codeCacheDir.exists()) {
+                        "Impossibile eliminare la cache di compilazione"
+                    }
+                    applicationContext.externalCacheDir?.let { directory ->
+                        check(directory.deleteRecursively() || !directory.exists()) {
+                            "Impossibile eliminare la cache esterna dell'app"
+                        }
+                    }
                     preferences.hasCompletedOnboarding = preserveCharacters
                     runOnUiThread {
                         val restart = Intent(applicationContext, MainActivity::class.java).apply {
