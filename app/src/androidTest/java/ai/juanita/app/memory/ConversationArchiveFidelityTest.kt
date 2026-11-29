@@ -414,4 +414,44 @@ class ConversationArchiveFidelityTest {
         }
     }
 
+
+    @Test
+    fun fullMemoryResetRemovesFactsPendingQueueContinuityArchiveAndIndexes() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = EncryptedMemoryStore(context)
+        val sessionId = "full-reset-" + UUID.randomUUID()
+        val previousGeneration = store.memoryClearVersion
+
+        store.setConversationArchiveEnabled(true)
+        store.setAutomaticMemoryEnabled(true)
+        val saved = store.addMemory("Fatto privato di test da cancellare")
+        store.enqueuePendingAutomaticMemoryTurn("Turno in attesa da cancellare")
+        store.appendContinuityTurn(sessionId, "USER", "Contesto temporaneo da cancellare")
+        store.appendConversationTurn(sessionId, "USER", "Conversazione archiviata da cancellare")
+
+        val memoryFile = File(context.filesDir, "encrypted_memories/${saved.id}.mem")
+        val archiveDirectory = File(context.filesDir, "conversation_archive")
+        assertTrue("The durable fact must exist before reset", memoryFile.isFile)
+        assertTrue("The conversation archive must exist before reset", archiveDirectory.exists())
+        assertTrue(store.buildContinuityContext(sessionId).contains("Contesto temporaneo"))
+
+        store.clearAll()
+
+        val reopened = EncryptedMemoryStore(context)
+        assertTrue("The clear-generation fence must advance", reopened.memoryClearVersion > previousGeneration)
+        assertTrue("Durable facts must be gone", reopened.listMemories().isEmpty())
+        assertTrue("Archived turns must be gone", reopened.listConversationTurns(sessionId).isEmpty())
+        assertTrue("Active-session continuity must be gone", reopened.buildContinuityContext(sessionId).isBlank())
+        assertTrue("Pending automatic extraction must be disabled and empty",
+            !reopened.isAutomaticMemoryEnabled && reopened.readPendingAutomaticMemoryTurns().isEmpty())
+        assertFalse("Conversation archiving must remain disabled after reset", reopened.isConversationArchiveEnabled)
+        assertFalse("The encrypted fact file must be deleted", memoryFile.exists())
+        assertTrue("The private archive directory must contain no residual entries",
+            archiveDirectory.listFiles().orEmpty().isEmpty())
+        assertFalse("The derived memory index must be deleted",
+            File(context.filesDir, "memory_recall_index.enc").exists())
+        assertFalse("The derived conversation index must be deleted",
+            File(context.filesDir, "conversation_recall_index.enc").exists())
+    }
+
 }
