@@ -239,7 +239,7 @@ object MorningBriefingContext {
                 return "Weather unavailable: the phone location timestamp is in the future. Ask the user for a town or city."
             }
             val fixAgeMs = rawFixAgeMs.coerceAtLeast(0L)
-            if (fixAgeMs > 10 * 60 * 1000L) {
+            if (fixAgeMs > 30 * 60 * 1000L) {
                 return "Weather unavailable: the last phone location is stale (${fixAgeMs / 60_000L} minutes old). Ask the user for a locality."
             }
             if (!location.latitude.isFinite() || location.latitude !in -90.0..90.0 ||
@@ -247,7 +247,7 @@ object MorningBriefingContext {
             ) {
                 return "Weather unavailable: the phone returned invalid coordinates. Ask the user for a town or city."
             }
-            if (!location.hasAccuracy() || !location.accuracy.isFinite() || location.accuracy > 2_000f) {
+            if (!location.hasAccuracy() || !location.accuracy.isFinite() || location.accuracy > 20_000f) {
                 val accuracy = if (location.hasAccuracy() && location.accuracy.isFinite()) location.accuracy.toInt() else -1
                 return "Weather unavailable: the phone location is not accurate enough (accuracy ${accuracy}m). Ask the user for a town or city."
             }
