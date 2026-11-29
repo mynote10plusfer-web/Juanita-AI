@@ -1231,7 +1231,17 @@ private fun JuanitaApp(
                         }
                     }
                     Text(locationStatus, color = Color(0xFF9A9DA4), fontSize = 11.sp)
-                    Text("La posizione viene letta automaticamente con il tuo permesso quando apri Juanita e aggiornata all’avvio della conversazione. Nessun tracciamento in background.", color = Color(0xFF777D87), fontSize = 11.sp)
+                    Text("La posizione viene letta soltanto quando serve, con il tuo permesso; nessun tracciamento in background.", color = Color(0xFF777D87), fontSize = 11.sp)
+                    Button(
+                        onClick = {
+                            locationPermissionLauncher.launch(arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            ))
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30343B), contentColor = gold)
+                    ) { Text("Autorizza / riprova posizione") }
                     Button(
                         onClick = { livePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
                         modifier = Modifier.fillMaxWidth(),
