@@ -361,6 +361,7 @@ class MainActivity : ComponentActivity() {
                     }
                     applicationContext.cacheDir.deleteRecursively()
                     applicationContext.codeCacheDir.deleteRecursively()
+                    preferences.hasCompletedOnboarding = preserveCharacters
                     runOnUiThread {
                         val restart = Intent(applicationContext, MainActivity::class.java).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -1284,10 +1285,25 @@ private fun JuanitaApp(
                     Text("La posizione viene letta soltanto quando serve, con il tuo permesso; nessun tracciamento in background.", color = Color(0xFF777D87), fontSize = 11.sp)
                     Button(
                         onClick = {
-                            locationPermissionLauncher.launch(arrayOf(
-                                Manifest.permission.ACCESS_FINE_LOCATION,
-                                Manifest.permission.ACCESS_COARSE_LOCATION
-                            ))
+                            val fineGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                            val coarseGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                            if (fineGranted || coarseGranted) {
+                                locationStatus = "Posizione autorizzata · nuova lettura in corso"
+                                uiScope.launch {
+                                    val result = runCatching { readDeviceLocationContext(context) }
+                                    locationContext = result.getOrNull().orEmpty()
+                                    locationStatus = when {
+                                        result.isFailure -> "Errore GPS: ${result.exceptionOrNull()?.javaClass?.simpleName ?: "lettura non riuscita"}"
+                                        locationContext.isBlank() -> "Permesso attivo · nessuna posizione recente; controlla GPS e precisione della posizione"
+                                        else -> "Posizione aggiornata per Juanita"
+                                    }
+                                }
+                            } else {
+                                locationPermissionLauncher.launch(arrayOf(
+                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                ))
+                            }
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30343B), contentColor = gold)
