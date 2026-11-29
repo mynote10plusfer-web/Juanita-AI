@@ -349,12 +349,32 @@ class MainActivity : ComponentActivity() {
                         }
                         avatarStore.clear()
                     }
-                    listOf(
-                        "juanita_preferences", "juanita_permission_state",
-                        "juanita_presence_preferences", "juanita_alarm"
-                    ).forEach { name ->
-                        check(applicationContext.getSharedPreferences(name, android.content.Context.MODE_PRIVATE)
-                            .edit().clear().commit()) { "Impossibile azzerare le preferenze $name" }
+                    // Clear every Juanita-owned preference file, including stores added by
+                    // later features. Keep the memory generation fence and, when requested,
+                    // the avatar catalogue that belongs to the preserved characters.
+                    val sharedPreferencesDirectory = File(applicationContext.applicationInfo.dataDir, "shared_prefs")
+                    sharedPreferencesDirectory.listFiles().orEmpty()
+                        .filter { it.isFile && it.name.endsWith(".xml") }
+                        .forEach { preferenceFile ->
+                            val name = preferenceFile.name.removeSuffix(".xml")
+                            val keepForCharacters = preserveCharacters && name == "juanita_avatar_profiles"
+                            if (name.startsWith("juanita_") && name != "juanita_encrypted_memory" && !keepForCharacters) {
+                                check(applicationContext.getSharedPreferences(name, android.content.Context.MODE_PRIVATE)
+                                    .edit().clear().commit()) { "Impossibile azzerare le preferenze $name" }
+                            }
+                        }
+                    // Remove every other app-private persistent file. In character-preserving
+                    // mode retain only the encrypted identity collection and its portrait.
+                    val preservedCharacterFiles = if (preserveCharacters) {
+                        setOf("juanita_digital_identities", "juanita_portrait.jpg")
+                    } else emptySet()
+                    applicationContext.filesDir.listFiles().orEmpty()
+                        .filterNot { it.name in preservedCharacterFiles }
+                        .forEach { file ->
+                            check(file.deleteRecursively()) { "Impossibile eliminare i dati locali: ${file.name}" }
+                        }
+                    applicationContext.noBackupFilesDir.listFiles().orEmpty().forEach { file ->
+                        check(file.deleteRecursively()) { "Impossibile eliminare il backup locale: ${file.name}" }
                     }
                     savedCharacter?.let { values ->
                         preferences.languageTag = values[0] as String
