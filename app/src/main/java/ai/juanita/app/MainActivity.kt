@@ -332,6 +332,9 @@ class MainActivity : ComponentActivity() {
                     } else null
                     if (!preserveCharacters) {
                         digitalIdentityStore.list().forEach { digitalIdentityStore.delete(it.id) }
+                        // Also remove interrupted identity writes and the legacy portrait asset.
+                        File(applicationContext.filesDir, "juanita_digital_identities").deleteRecursively()
+                        File(applicationContext.filesDir, "juanita_portrait.jpg").delete()
                         avatarStore.clear()
                     }
                     listOf(
