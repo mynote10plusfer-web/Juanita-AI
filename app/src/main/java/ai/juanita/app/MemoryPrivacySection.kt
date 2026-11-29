@@ -72,7 +72,7 @@ internal fun MemoryPrivacySection(
     onUpdateMemory: (String, String) -> Boolean,
     onConfirmMemory: (String) -> Boolean,
     onClearMemories: () -> Unit,
-    onFactoryReset: () -> Unit,
+    onFactoryReset: (preserveCharacters: Boolean) -> Unit,
     onDeleteConversation: (String) -> Unit,
     onDeleteArchiveRange: (Long, Long) -> Unit,
     onListConversationTurns: (String, Int, Int) -> EncryptedMemoryStore.ArchivedTurnPage,
@@ -262,19 +262,20 @@ internal fun MemoryPrivacySection(
             // This operation includes personal memories, pending automatic memories,
             // the encrypted personal profile, and the complete conversation archive.
             TextButton(
-                onClick = { confirmAction = "factory_reset" },
+                onClick = { confirmAction = "factory_reset_keep" },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    "CANCELLA TUTTI I RICORDI E RESET TOTALE",
-                    color = Color(0xFFFF8A80),
-                    fontSize = 11.sp
-                )
+                Text("RESET COMPLETO · CONSERVA I PERSONAGGI", color = Color(0xFFFF8A80), fontSize = 11.sp)
+            }
+            TextButton(
+                onClick = { confirmAction = "factory_reset_all" },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("RESET DI FABBRICA · ELIMINA ANCHE I PERSONAGGI", color = Color(0xFFFF8A80), fontSize = 11.sp)
             }
             Text(
-                "Elimina anche i ricordi personali, la memoria automatica in attesa, il profilo personale cifrato e l'intero archivio delle conversazioni. Richiede due conferme.",
-                color = Color(0xFF9A9DA4),
-                fontSize = 10.sp
+                "Entrambe le modalità cancellano ricordi, profilo personale, conversazioni, memoria temporanea, sveglie e impostazioni. La prima conserva identità, biografie, personalità, voci e avatar; la seconda elimina anche questi personaggi. Richiede una conferma finale.",
+                color = Color(0xFF9A9DA4), fontSize = 10.sp
             )
 
             Divider(color = Color(0xFF343941))
@@ -376,21 +377,27 @@ internal fun MemoryPrivacySection(
     confirmAction?.let { action ->
         val isMemory = action.startsWith("memory:")
         val isConversation = action.startsWith("conversation:")
-        val isFactoryReset = action == "factory_reset" || action == "factory_reset_final"
+        val isKeepReset = action == "factory_reset_keep" || action == "factory_reset_keep_final"
+        val isFullReset = action == "factory_reset_all" || action == "factory_reset_all_final"
+        val isFactoryReset = isKeepReset || isFullReset
         val title = when (action) {
             "archive_range" -> "Eliminare le conversazioni nel periodo?"
             "clear_memories" -> "Eliminare tutti i ricordi?"
             "clear_archive" -> "Svuotare l'archivio?"
-            "factory_reset" -> "Primo controllo: reset completo di Juanita?"
-            "factory_reset_final" -> "Conferma definitiva del reset?"
+            "factory_reset_keep" -> "Reset completo conservando i personaggi?"
+            "factory_reset_all" -> "Reset di fabbrica: eliminare tutto?"
+            "factory_reset_keep_final" -> "Conferma definitiva: personaggi conservati"
+            "factory_reset_all_final" -> "Conferma definitiva: eliminare anche i personaggi"
             "selected_memories" -> "Eliminare i ricordi selezionati?"
             else -> if (isMemory) "Eliminare questo ricordo?" else "Eliminare questa conversazione?"
         }
         val message = when (action) {
             "clear_memories" -> "Saranno cancellati solo i ricordi personali. L'archivio conversazioni resterà intatto."
             "clear_archive" -> "Saranno cancellate solo le conversazioni archiviate. I ricordi personali resteranno intatti."
-            "factory_reset" -> "Prima termina la conversazione vocale. Saranno eliminati tutti i ricordi personali, l'intero archivio conversazioni, la memoria temporanea, le correzioni vocali e gli indici di ricerca. L'archivio e l'apprendimento automatico verranno disattivati. Impostazioni e personaggi resteranno. Operazione irreversibile."
-            "factory_reset_final" -> "ULTIMA CONFERMA: cancellerò definitivamente tutti i ricordi, l'archivio delle conversazioni, la memoria temporanea, le correzioni e gli indici di ricerca, oltre al profilo personale cifrato. Le impostazioni e i personaggi resteranno. Non sarà possibile recuperare questi dati."
+            "factory_reset_keep" -> "Saranno cancellati tutti i dati personali e applicativi, incluse conversazioni, ricordi, profilo personale, sveglie, impostazioni, cache e stato iniziale. I personaggi (identità, biografie, personalità, voci e avatar) resteranno. La conversazione vocale verrà interrotta. Operazione irreversibile."
+            "factory_reset_all" -> "Saranno cancellati tutti i dati dell'app, comprese tutte le identità, i personaggi, le biografie, le voci e gli avatar, oltre a ricordi, conversazioni, profilo personale, sveglie e impostazioni. Juanita ripartirà come appena installata."
+            "factory_reset_keep_final" -> "ULTIMA CONFERMA: elimina definitivamente tutti i dati e ripristina l'app come appena installata, ma conserva i personaggi e i relativi profili vocali."
+            "factory_reset_all_final" -> "ULTIMA CONFERMA: elimina definitivamente TUTTO, compresi Juanita, José, tutti i personaggi, avatar, biografie e voci. L'app ripartirà come appena installata."
             "selected_memories" -> "Saranno eliminati ${selectedMemoryIds.size} ricordi selezionati. Le conversazioni archiviate resteranno intatte."
             "archive_range" -> "Saranno eliminati tutti i messaggi archiviati dal ${rangeStartDate} al ${rangeEndDate}, estremi inclusi. I ricordi personali non verranno modificati. L'operazione è definitiva."
             else -> "Questa operazione è definitiva e non può essere annullata."
@@ -400,11 +407,16 @@ internal fun MemoryPrivacySection(
             title = { Text(title) }, text = { Text(message) },
             confirmButton = {
                 TextButton(onClick = {
-                    if (action == "factory_reset") {
-                        confirmAction = "factory_reset_final"
+                    if (action == "factory_reset_keep") {
+                        confirmAction = "factory_reset_keep_final"
+                        return@TextButton
+                    }
+                    if (action == "factory_reset_all") {
+                        confirmAction = "factory_reset_all_final"
                         return@TextButton
                     }
                     val selectedIds = selectedMemoryIds
+                    val preserveCharacters = action == "factory_reset_keep_final"
                     val memoryId = action.takeIf { isMemory }?.removePrefix("memory:")
                     val conversationId = action.takeIf { isConversation }?.removePrefix("conversation:")
                     val archiveRange = if (action == "archive_range" && rangeStartDate != null && rangeEndDate != null && !rangeEndDate.isBefore(rangeStartDate)) {
@@ -420,7 +432,7 @@ internal fun MemoryPrivacySection(
                                 when {
                                     archiveRange != null -> onDeleteArchiveRange(archiveRange.first, archiveRange.second)
                                     action == "clear_memories" -> onClearMemories()
-                                    isFactoryReset -> onFactoryReset()
+                                    isFactoryReset -> onFactoryReset(preserveCharacters)
                                     action == "clear_archive" -> onClearArchive()
                                     action == "selected_memories" -> onDeleteMemories(selectedIds)
                                     memoryId != null -> onDeleteMemory(memoryId)
@@ -455,8 +467,8 @@ internal fun MemoryPrivacySection(
                     }
                 }) {
                     Text(
-                        if (action == "factory_reset_final") "Conferma reset irreversibile"
-                        else if (action == "factory_reset") "Continua"
+                        if (action == "factory_reset_keep_final" || action == "factory_reset_all_final") "Conferma reset irreversibile"
+                        else if (isFactoryReset) "Continua"
                         else "Elimina",
                         color = Color(0xFFB94A48)
                     )
