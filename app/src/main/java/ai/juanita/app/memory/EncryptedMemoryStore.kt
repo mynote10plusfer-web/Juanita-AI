@@ -1676,10 +1676,10 @@ class EncryptedMemoryStore(context: Context) {
         // is therefore unable to repopulate memories after this reset.
         val nextClearVersion = memoryClearVersion + 1L
         check(preferences.edit()
+            .clear()
             .putBoolean(KEY_AUTO_MEMORY_ENABLED, false)
             .putBoolean(KEY_ARCHIVE_ENABLED, false)
             .putLong(KEY_MEMORY_CLEAR_VERSION, nextClearVersion)
-            .remove(KEY_ENCRYPTED_DATA)
             .commit()) {
             "Unable to invalidate and clear encrypted memory metadata"
         }
