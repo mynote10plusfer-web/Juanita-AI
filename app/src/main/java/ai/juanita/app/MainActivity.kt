@@ -312,12 +312,62 @@ class MainActivity : ComponentActivity() {
                 onUpdateMemory = { id, text -> memoryStore.updateMemory(id, text) },
                  onConfirmMemory = { id -> memoryStore.confirmMemory(id) },
                 onClearMemories = { memoryStore.clearPersonalMemories() },
-                onFactoryReset = {
-                    // Full reset spans both independent encrypted stores. Stop future
-                    // automatic extraction first, invalidate in-flight batches, then clear
-                    // the permanent profile and every conversational-memory layer.
+                onFactoryReset = { preserveCharacters ->
+                    // Reset app-owned state without touching Android permissions or app signing.
+                    // Preserve persona definitions only when explicitly requested.
+                    JuanitaVoiceService.disableWakeWord(applicationContext)
+                    JuanitaVoiceService.stop(applicationContext)
+                    ai.juanita.app.alarm.JuanitaAlarmScheduler.cancel(applicationContext)
                     memoryStore.clearAll()
                     personalProfileStore.clear()
+                    val savedCharacter = if (preserveCharacters) {
+                        listOf(
+                            preferences.languageTag, preferences.dialectId, preferences.liveVoiceName,
+                            preferences.wakePhrase, preferences.assistantName, preferences.assistantGender,
+                            preferences.irony, preferences.sweetness, preferences.sensuality,
+                            preferences.seriousness, preferences.friendliness, preferences.curiosity,
+                            preferences.expressiveness, preferences.formality, preferences.empathy,
+                            preferences.activeDigitalIdentityId
+                        )
+                    } else null
+                    if (!preserveCharacters) {
+                        digitalIdentityStore.list().forEach { digitalIdentityStore.delete(it.id) }
+                        avatarStore.clear()
+                    }
+                    listOf(
+                        "juanita_preferences", "juanita_permission_state",
+                        "juanita_presence_preferences", "juanita_alarm"
+                    ).forEach { name ->
+                        check(applicationContext.getSharedPreferences(name, android.content.Context.MODE_PRIVATE)
+                            .edit().clear().commit()) { "Impossibile azzerare le preferenze $name" }
+                    }
+                    savedCharacter?.let { values ->
+                        preferences.languageTag = values[0] as String
+                        preferences.dialectId = values[1] as String
+                        preferences.liveVoiceName = values[2] as String
+                        preferences.wakePhrase = values[3] as String
+                        preferences.assistantName = values[4] as String
+                        preferences.assistantGender = values[5] as String
+                        preferences.irony = values[6] as Float
+                        preferences.sweetness = values[7] as Float
+                        preferences.sensuality = values[8] as Float
+                        preferences.seriousness = values[9] as Float
+                        preferences.friendliness = values[10] as Float
+                        preferences.curiosity = values[11] as Float
+                        preferences.expressiveness = values[12] as Float
+                        preferences.formality = values[13] as Float
+                        preferences.empathy = values[14] as Float
+                        preferences.activeDigitalIdentityId = values[15] as String?
+                    }
+                    applicationContext.cacheDir.deleteRecursively()
+                    applicationContext.codeCacheDir.deleteRecursively()
+                    runOnUiThread {
+                        val restart = Intent(applicationContext, MainActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                        }
+                        startActivity(restart)
+                        finish()
+                    }
                 },
                 onDeleteConversation = { memoryStore.deleteConversation(it) },
                 onDeleteArchiveRange = { start, end -> memoryStore.deleteArchiveRange(start, end) },
