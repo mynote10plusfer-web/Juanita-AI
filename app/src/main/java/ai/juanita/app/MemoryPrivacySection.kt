@@ -256,10 +256,26 @@ internal fun MemoryPrivacySection(
                 TextButton(onClick = { confirmAction = "clear_memories" }) {
                     Text("ELIMINA TUTTI I RICORDI PERSONALI", color = Color(0xFFE6A0A0), fontSize = 11.sp)
                 }
-                TextButton(onClick = { confirmAction = "factory_reset" }) {
-                    Text("RESET COMPLETO MEMORIA E ARCHIVIO JUANITA", color = Color(0xFFFF8A80), fontSize = 11.sp)
-                }
             }
+
+            // Keep the full reset available even when the personal-memory list is empty.
+            // This operation includes personal memories, pending automatic memories,
+            // the encrypted personal profile, and the complete conversation archive.
+            TextButton(
+                onClick = { confirmAction = "factory_reset" },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    "CANCELLA TUTTI I RICORDI E RESET TOTALE",
+                    color = Color(0xFFFF8A80),
+                    fontSize = 11.sp
+                )
+            }
+            Text(
+                "Elimina anche i ricordi personali, la memoria automatica in attesa, il profilo personale cifrato e l'intero archivio delle conversazioni. Richiede due conferme.",
+                color = Color(0xFF9A9DA4),
+                fontSize = 10.sp
+            )
 
             Divider(color = Color(0xFF343941))
             Text("CERCA NELLE CONVERSAZIONI", color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
