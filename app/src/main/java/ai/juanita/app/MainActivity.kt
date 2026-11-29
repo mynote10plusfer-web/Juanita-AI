@@ -445,7 +445,7 @@ private fun JuanitaApp(
     onUpdateMemory: (String, String) -> Boolean,
     onConfirmMemory: (String) -> Boolean,
      onClearMemories: () -> Unit,
-    onFactoryReset: () -> Unit,
+    onFactoryReset: (preserveCharacters: Boolean) -> Unit,
     onDeleteConversation: (String) -> Unit,
     onDeleteArchiveRange: (Long, Long) -> Unit,
     onListConversationTurns: (String, Int, Int) -> EncryptedMemoryStore.ArchivedTurnPage,
