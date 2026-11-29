@@ -331,10 +331,15 @@ class MainActivity : ComponentActivity() {
                         )
                     } else null
                     if (!preserveCharacters) {
-                        digitalIdentityStore.list().forEach { digitalIdentityStore.delete(it.id) }
-                        // Also remove interrupted identity writes and the legacy portrait asset.
-                        File(applicationContext.filesDir, "juanita_digital_identities").deleteRecursively()
-                        File(applicationContext.filesDir, "juanita_portrait.jpg").delete()
+                        // Delete the whole encrypted identity directory, including interrupted writes,
+                        // without needing to decrypt profiles that are about to be erased.
+                        check(File(applicationContext.filesDir, "juanita_digital_identities").deleteRecursively() ||
+                            !File(applicationContext.filesDir, "juanita_digital_identities").exists()) {
+                            "Impossibile eliminare i personaggi salvati"
+                        }
+                        check(File(applicationContext.filesDir, "juanita_portrait.jpg").let { !it.exists() || it.delete() }) {
+                            "Impossibile eliminare il ritratto locale"
+                        }
                         avatarStore.clear()
                     }
                     listOf(
