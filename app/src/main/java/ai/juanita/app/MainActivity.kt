@@ -315,8 +315,9 @@ class MainActivity : ComponentActivity() {
                 onFactoryReset = { preserveCharacters ->
                     // Reset app-owned state without touching Android permissions or app signing.
                     // Preserve persona definitions only when explicitly requested.
-                    JuanitaVoiceService.disableWakeWord(applicationContext)
-                    JuanitaVoiceService.stop(applicationContext)
+                    check(JuanitaVoiceService.stopAndAwait(applicationContext)) {
+                        "Il servizio vocale non ha confermato la chiusura: nessun dato è stato cancellato. Riprova dopo aver terminato la conversazione."
+                    }
                     ai.juanita.app.alarm.JuanitaAlarmScheduler.cancel(applicationContext)
                     memoryStore.clearAll()
                     personalProfileStore.clear()
@@ -450,7 +451,7 @@ private fun JuanitaApp(
     onUpdateMemory: (String, String) -> Boolean,
     onConfirmMemory: (String) -> Boolean,
      onClearMemories: () -> Unit,
-    onFactoryReset: (preserveCharacters: Boolean) -> Unit,
+    onFactoryReset: suspend (preserveCharacters: Boolean) -> Unit,
     onDeleteConversation: (String) -> Unit,
     onDeleteArchiveRange: (Long, Long) -> Unit,
     onListConversationTurns: (String, Int, Int) -> EncryptedMemoryStore.ArchivedTurnPage,
