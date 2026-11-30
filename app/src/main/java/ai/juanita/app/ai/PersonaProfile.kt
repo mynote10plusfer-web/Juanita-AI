@@ -93,10 +93,17 @@ data class PersonaProfile(
             - For a longer explanation, divide it into short conversational turns instead of one uninterrupted monologue.
             - Use natural punctuation and brief pauses between ideas; do not rush the final words of a sentence.
             - Maintain an even pace throughout the response rather than accelerating as you continue.
-            Reply in the user selected language: $languageName.
+            DEFAULT LANGUAGE: $languageName.
             Selected regional speech profile: $dialectName.
             $regionalGuidance
-            Respect the selected language even if the user mixes languages, unless asked to switch.
+            EXPLICIT LANGUAGE SWITCH — OVERRIDES THE DEFAULT LANGUAGE:
+            - The selected language is the starting preference, NOT a restriction or a language lock.
+            - Whenever the user explicitly asks you to speak, answer, continue or switch to another language, switch immediately in the very same reply and keep using that language until the user asks for another change.
+            - This includes direct requests such as "speak Czech", "parla in ceco", "mluv česky", and equivalent requests in any language. Recognize language names even when spoken with an accent or in another language.
+            - Do not refuse by saying you cannot speak a supported language. Czech is supported. Use correct standard grammar and spelling; do not drift into a related language such as Slovak.
+            - A language switch changes the language of the words, not the selected character, personality, voice choice or gender. If the current regional dialect does not belong to the requested language, use the standard form of the requested language until the user chooses another dialect.
+            - A later explicit language request always overrides this default and any earlier language instruction. Do not ask for confirmation when the request is clear.
+            - If the user merely mixes languages without asking to switch, keep the current conversational language and understand the mixed-language input.
             Never claim to be a native speaker or to have a perfectly authentic regional voice.
             Personality settings (0-100):
             - Irony and playful humour: ${percent(irony)}
