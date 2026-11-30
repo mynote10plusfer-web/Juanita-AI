@@ -85,6 +85,8 @@ class GeminiLiveAssistant {
     private var onDiagnosticEvent: (String, String) -> Unit = { _, _ -> }
     @Volatile private var lastInputTranscriptionAtElapsedMs: Long = 0L
     @Volatile private var lastOutputTranscriptionAtElapsedMs: Long = 0L
+    @Volatile private var lastLanguageSwitchCode: String = ""
+    @Volatile private var lastLanguageSwitchAtElapsedMs: Long = 0L
     private var onContinuityContext: suspend (String) -> String = { it }
     private val recentTranscript = ArrayDeque<String>()
     private val ttsBufferLock = Any()
@@ -509,6 +511,40 @@ class GeminiLiveAssistant {
                     onDiagnosticEvent("transcription.input", "characters=${it.length}")
                     rememberRecentTurn("USER", it)
                     onTranscript("USER", it)
+                    // Firebase AI Logic does not expose mid-session system-instruction updates.
+                    // Detect only explicit language commands from the existing Live transcript and
+                    // inject a bounded in-band directive into the same session (no second mic).
+                    LiveLanguageSwitchMatcher.match(it)?.let { requestedLanguage ->
+                        val now = SystemClock.elapsedRealtime()
+                        val duplicate = lastLanguageSwitchCode == requestedLanguage.code &&
+                            now - lastLanguageSwitchAtElapsedMs < 5_000L
+                        if (!duplicate) {
+                            lastLanguageSwitchCode = requestedLanguage.code
+                            lastLanguageSwitchAtElapsedMs = now
+                            val directive = "EXPLICIT USER LANGUAGE SWITCH — this is a direct command, not a question. " +
+                                "The user has requested ${requestedLanguage.language} (language code ${requestedLanguage.code}). " +
+                                "Immediately answer the user's current request in fluent ${requestedLanguage.language}, " +
+                                "and continue using ${requestedLanguage.language} until the user explicitly requests another language. " +
+                                "Do not say that you cannot speak it. Preserve the active character, personality and selected Gemini voice; " +
+                                "change only the spoken language. For Czech, use standard contemporary Czech and never substitute Slovak."
+                            rememberRecentTurn("LANGUAGE OVERRIDE", directive)
+                            onDiagnosticEvent("language.switch.detected", "language=${requestedLanguage.code}")
+                            val activeForLanguageSwitch = session
+                            if (activeForLanguageSwitch != null && !manualStop && !activeForLanguageSwitch.isClosed()) {
+                                recoveryScope.launch {
+                                    runCatching {
+                                        activeForLanguageSwitch.send(content("user") { text(directive) }, turnComplete = false)
+                                    }.onFailure {
+                                        onDiagnosticEvent("language.switch.inject_failed", it.javaClass.simpleName)
+                                    }.onSuccess {
+                                        onDiagnosticEvent("language.switch.injected", "language=${requestedLanguage.code}")
+                                    }
+                                }
+                            } else {
+                                onDiagnosticEvent("language.switch.no_active_session", "language=${requestedLanguage.code}")
+                            }
+                        }
+                    }
                     if (shouldAutoRecallRecentContext(it)) {
                         recentRecallJob?.cancel()
                         val recallCue = it.take(500)
