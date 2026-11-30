@@ -28,6 +28,7 @@ import ai.juanita.app.alarm.JuanitaAlarmRingingService
 import ai.juanita.app.memory.EncryptedMemoryStore
 import ai.juanita.app.memory.AutomaticMemoryEngine
 import ai.juanita.app.identity.DigitalIdentityStore
+import ai.juanita.app.identity.CharacterNameMatcher
 import ai.juanita.app.identity.toSystemInstruction
 import ai.juanita.app.profile.PersonalProfile
 import ai.juanita.app.profile.PersonalProfileStore
@@ -927,18 +928,11 @@ class JuanitaVoiceService : Service() {
                                     )
                                 },
                                 onCharacterSwitch = { requestedName ->
-                                    val normalizeCharacterName: (String) -> String = { value ->
-                                        java.text.Normalizer.normalize(value.trim().lowercase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD)
-                                            .replace(Regex("\\p{M}+"), "")
-                                            .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
-                                            .trim()
+                                    val allCharacters = runBlocking(Dispatchers.IO) {
+                                        DigitalIdentityStore(applicationContext).list()
                                     }
-                                    val availableCharacters = runBlocking(Dispatchers.IO) {
-                                        DigitalIdentityStore(applicationContext).list().filterNot { it.archived }
-                                    }
-                                    val target = availableCharacters.firstOrNull {
-                                        normalizeCharacterName(it.displayName) == normalizeCharacterName(requestedName)
-                                    }
+                                    val availableCharacters = allCharacters.filterNot { it.archived }
+                                    val target = CharacterNameMatcher.findExact(requestedName, allCharacters)
                                     when {
                                         target == null -> {
                                             val names = availableCharacters.map { it.displayName }.sorted().joinToString(", ")
