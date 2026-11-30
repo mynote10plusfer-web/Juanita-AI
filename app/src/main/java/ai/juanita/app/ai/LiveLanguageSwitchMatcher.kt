@@ -71,7 +71,7 @@ internal object LiveLanguageSwitchMatcher {
         "mluv", "mluvte", "odpovidej", "hovor", "hovorte"
     )
     private val allowedConnectors = setOf("in", "al", "alla", "allo", "a", "en", "to", "into", "the", "auf", "auf", "v", "na")
-    private val negations = setOf("non", "not", "dont", "do", "no", "never", "nechci", "nemluv")
+    private val negations = setOf("non", "not", "dont", "no", "never", "nechci", "nemluv")
 
     fun match(transcript: String): Request? {
         val tokens = normalize(transcript).split(Regex("[^\\p{L}\\p{N}]+")).filter(String::isNotBlank)
