@@ -2342,3 +2342,67 @@ Next execution remains memory reliability first: M1 deterministic recent-context
 - I fatti durevoli condivisi tra le identità femminili o maschili restano distinti dalla cronologia integrale delle conversazioni, che continua a essere isolata per ID personaggio. Non si amplia la condivisione dei transcript senza una decisione esplicita sulla privacy.
 - Aggiunti test JVM per corrispondenza esatta, nomi parziali/simili, profili archiviati, nomi duplicati e input vuoto.
 - Da verificare in CI e poi sul telefono: comandi vocali reali, mancata corrispondenza, handoff microfono, voce/lingua regionali e memoria femminile/maschile senza contaminazioni.
+
+## 2026-11-30 — Evoluzione prodotto: assistente personale affidabile, naturale ed efficiente
+
+Decisione utente: inserire nella roadmap le otto aree di miglioramento e procedere per fasi, consolidando prima la linea esistente. Questa roadmap non autorizza modifiche a `main`, merge della PR, servizi a pagamento o cambiamenti distruttivi.
+
+### Principi non negoziabili
+- Prima affidabilità e continuità, poi nuove funzioni: ogni slice deve preservare le funzioni già funzionanti e includere regressioni mirate.
+- Nessun servizio a pagamento, abbonamento, API key o account aggiuntivo senza approvazione esplicita.
+- Privacy by design: nessuna condivisione automatica di transcript integrali tra personaggi senza una scelta esplicita; mantenere distinti memoria durevole condivisa per gruppo e cronologia privata per identità.
+- Nessun consumo continuo non necessario: sensori, GPS, rete, modelli locali e microfono devono essere on-demand o in modalità low-power misurata.
+- Non dichiarare qualità “umana”, autonomia migliorata o funzionamento hardware verificato sulla sola base della compilazione.
+
+### Ordine esecutivo
+
+**P0 — Consolidamento e continuità della versione corrente**
+- Completare CI sull'HEAD esatto, verificare firma permanente, package `ai.juanita.app`, incremento versione e installazione come aggiornamento.
+- Verificare che il cambio personaggio vocale selezioni soltanto profili attivi con nome esatto, gestisca profili mancanti/duplicati e completi l'handoff senza due proprietari del microfono.
+- Verificare isolamento della memoria femminile/maschile, cambio lingua nella stessa sessione, allarmi e recupero dopo chiusura/crash.
+- Test fisici successivi su Note10+ e S22 Ultra; la CI non sostituisce le prove reali.
+
+**P1 — Memoria realmente affidabile**
+- Proseguire M1–M7 già definiti in questa roadmap: contesto recente deterministico, ricerca storica/parafrasi multilingue, risoluzione riferimenti, provenienza e anti-allucinazione, persistenza/correzioni e vocabolario personale.
+- Rendere esplicita e verificabile la condivisione dei fatti durevoli tra personaggi dello stesso gruppo; mantenere separati i transcript per identità fino a decisione esplicita sulla privacy.
+- Non modificare il consenso SAFE o attivare estrazione automatica senza consenso.
+
+**P2 — Efficienza energetica e robustezza audio**
+- Audit e correzione di cicli AudioRecord a lettura nulla/negativa, allocazioni ripetute, detector sempre attivo, timeout di stop e rilascio risorse, partial wake lock e log sincroni.
+- Profilare CPU, RAM, temperatura e batteria su dispositivi reali; verificare standby, schermo spento, Bluetooth, handoff microfono e arresto completo.
+- Obiettivo: ascolto offline leggero e transizione a Gemini Live solo quando richiesto, senza GPS o rete continui.
+
+**P3 — Comprensione e vocabolario**
+- Separare errori di trascrizione da errori di comprensione; migliorare nomi propri, marchi, sigle, lettere ripetute, numeri e modelli tecnici.
+- Conservare correzioni esplicite nel vocabolario locale cifrato, senza correggere automaticamente casi ambigui.
+- Risolvere riferimenti, pronomi, negazioni, follow-up e vincoli multipli usando il contesto verificato.
+
+**P4 — Personalità e conversazione naturale**
+- Rendere coerenti identità, dialetto, lingua, voce e carattere per ciascun profilo.
+- Migliorare tono emotivo, ironia, empatia, spontaneità e varietà, senza simulare stati interiori come fatti né diventare invadente.
+- Riconoscere in modo prudente il tono dell'utente; non fare diagnosi psicologiche e non inferire dati sensibili.
+- Evitare formule ripetitive e domande finali automatiche.
+
+**P5 — Ricerca e conoscenza verificabile**
+- Integrare ricerca web, meteo internazionale, percorsi/traffico dove esistono fonti live affidabili e ricerca immagini con visualizzazione in-app.
+- Distinguere sempre memoria, dati del dispositivo, risultati aggiornati e inferenze; mostrare fonte/data quando disponibili.
+- Non presentare tempi OSRM/OpenStreetMap come traffico live; chiedere consenso prima di inviare posizione o località a provider esterni.
+
+**P6 — Sveglia e briefing personalizzato**
+- Comporre briefing selezionabile: meteo, calendario, notizie, oroscopo e altri moduli autorizzati.
+- Usare lingua e voce della persona scelta; se una fonte fallisce, omettere il dato senza inventarlo.
+- Dopo la sveglia, terminare o tornare a uno stato low-power secondo impostazioni e timeout configurabile.
+
+**P7 — Controllo vocale del telefono**
+- Aggiungere per fasi azioni supportate e sicure: volume/luminosità quando consentito, apertura app, promemoria, sveglie e messaggi.
+- Richiedere conferma per invio di messaggi, operazioni irreversibili, dati personali o azioni verso terzi.
+- Dichiarare chiaramente i limiti imposti da Android e dai permessi; non promettere controllo universale del sistema.
+
+**P8 — Sicurezza, backup e recupero**
+- Backup cifrato verificabile, ripristino e migrazione senza perdita di memoria o identità.
+- Test di crash recovery, dati corrotti, rete assente, aggiornamento in-place e compatibilità dello schema.
+- Diagnostica privacy-safe: eventi, esiti e latenze, mai audio o transcript integrali nei log.
+
+### Criterio di completamento
+Ogni fase deve avere: analisi del codice reale, implementazione circoscritta, test unitari e strumentali pertinenti, CI sull'HEAD esatto, verifica della firma/versione quando produce un APK e collaudo hardware per le affermazioni relative a voce, batteria, termica e background. Una fase non è “completata” solo perché il codice compila.
+
