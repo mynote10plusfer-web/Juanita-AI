@@ -3,6 +3,7 @@ package ai.juanita.app.astrology
 import android.content.Context
 import ai.juanita.app.profile.PersonalProfile
 import ai.juanita.app.profile.PersonalProfileStore
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URLEncoder
@@ -12,12 +13,14 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** On-demand astrology data. Daily requests disclose only a zodiac sign; natal requests require explicit consent. */
+/** On-demand astrology data. Natal requests require explicit consent before any birth data leaves the device. */
 object AstrologyContext {
     private const val HOROSCOPE_BASE = "https://freehoroscopeapi.com/api/v1/get-horoscope/"
     private const val COSMYDAY_CONTENT = "https://api.cosmyday.com/content/"
-    private const val NATAL_BASE = "https://api.cosmyday.com/natal"
-    private const val LOCATION_BASE = "https://api.cosmyday.com/search-location?q="
+    private const val COSMYDAY_NATAL = "https://api.cosmyday.com/natal"
+    private const val COSMYDAY_LOCATION = "https://api.cosmyday.com/search-location?q="
+    private const val NOMINATIM_LOCATION = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="
+    private const val ASTROWAY_NATAL = "https://api.astroway.info/v1/public/chart"
 
     fun getReading(context: Context, readingType: String, privacyConsent: String): String {
         val profile = PersonalProfileStore(context).load()
@@ -28,7 +31,8 @@ object AstrologyContext {
         }
         val dateText = profile.value(PersonalProfile.BIRTH_DATE)
             ?: return "Nel profilo cifrato non trovo la data di nascita. Chiedi all'utente di comunicarla esplicitamente e salvarla."
-        val date = runCatching { LocalDate.parse(dateText) }.getOrElse { return "La data di nascita salvata non è valida nel formato YYYY-MM-DD." }
+        val date = runCatching { LocalDate.parse(dateText) }
+            .getOrElse { return "La data di nascita salvata non è valida nel formato YYYY-MM-DD." }
         return when (type) {
             "daily", "weekly", "monthly" -> fetchHoroscope(type, sunSign(date))
             "natal" -> {
@@ -37,7 +41,8 @@ object AstrologyContext {
                     ?: return "Per calcolare Ascendente e case mi serve l'ora locale esatta di nascita (HH:mm). Chiedila e salvala nel profilo."
                 val place = profile.value(PersonalProfile.BIRTH_PLACE)
                     ?: return "Per calcolare Ascendente e case mi serve la città/località di nascita con il Paese. Chiedila e salvala nel profilo."
-                val time = runCatching { LocalTime.parse(timeText) }.getOrElse { return "L'ora di nascita salvata non è valida; usa HH:mm." }
+                val time = runCatching { LocalTime.parse(timeText) }
+                    .getOrElse { return "L'ora di nascita salvata non è valida; usa HH:mm." }
                 fetchNatal(date, time, place)
             }
             else -> "Tipo di lettura astrologica non supportato."
@@ -53,15 +58,75 @@ object AstrologyContext {
     }
 
     private fun fetchNatal(date: LocalDate, time: LocalTime, place: String): String {
-        val location = requestJson(LOCATION_BASE + URLEncoder.encode(place, Charsets.UTF_8.name()))
-        val lat = firstNumber(location, "lat", "latitude"); val lon = firstNumber(location, "lon", "lng", "longitude")
-        if (!lat.isFinite() || !lon.isFinite()) return "La località di nascita non è stata risolta. Chiedi città e Paese più precisi."
-        val payload = JSONObject().apply {
-            put("year", date.year); put("month", date.monthValue); put("day", date.dayOfMonth)
-            put("hour", time.hour); put("minute", time.minute); put("lat", lat); put("lon", lon)
+        val (lat, lon) = resolveBirthCoordinates(place)
+        val primaryPayload = JSONObject().apply {
+            put("year", date.year)
+            put("month", date.monthValue)
+            put("day", date.dayOfMonth)
+            put("hour", time.hour)
+            put("minute", time.minute)
+            put("lat", lat)
+            put("lon", lon)
         }
-        val response = requestJson(NATAL_BASE, "POST", payload.toString())
-        return "Tema natale per $date alle ${time.format(DateTimeFormatter.ofPattern("HH:mm"))}, località $place. Dati astrologici strutturati (posizioni, Luna, Ascendente, case e aspetti quando restituiti): ${response.toString(2).take(6000)}. Fonte: CosmyDay (cosmyday.com), attribuzione richiesta. L'ora è locale; l'interpretazione astrologica non è una previsione scientifica."
+
+        val primary = runCatching {
+            requestJson(COSMYDAY_NATAL, "POST", primaryPayload.toString())
+        }.getOrNull()?.takeIf(::isUsableChart)
+        if (primary != null) {
+            return natalResult(date, time, place, primary, "CosmyDay (cosmyday.com)")
+        }
+
+        // Automatic failover: AstroWay is a separate public endpoint with no API key.
+        // "auto" resolves the IANA time zone from the supplied birth coordinates,
+        // including the historical daylight-saving offset for the birth date.
+        val backupPayload = JSONObject().apply {
+            put("date", date.toString())
+            put("time", time.format(DateTimeFormatter.ofPattern("HH:mm")))
+            put("latitude", lat)
+            put("longitude", lon)
+            put("timezone", "auto")
+            put("houseSystem", "P")
+        }
+        val backup = runCatching {
+            requestJson(ASTROWAY_NATAL, "POST", backupPayload.toString())
+        }.getOrNull()?.takeIf(::isUsableChart)
+            ?: return "Non sono riuscita a calcolare il tema natale: né il servizio principale CosmyDay né quello di riserva AstroWay hanno restituito un grafico valido. I dati di nascita non sono stati modificati; riprova più tardi."
+        return natalResult(date, time, place, backup, "AstroWay (api.astroway.info), servizio di riserva")
+    }
+
+    private fun resolveBirthCoordinates(place: String): Pair<Double, Double> {
+        val encoded = URLEncoder.encode(place, Charsets.UTF_8.name())
+        val primary = runCatching { requestJson(COSMYDAY_LOCATION + encoded) }.getOrNull()
+        primary?.let { coordinatePair(it, "lat", "lon", "lng", "latitude", "longitude") }
+            ?.let { return it }
+
+        // If CosmyDay's geocoding proxy is unavailable, query the public Nominatim
+        // endpoint directly. This is only done for an explicit, consented natal request.
+        val fallback = runCatching {
+            requestJsonArray(NOMINATIM_LOCATION + encoded)
+        }.getOrNull()?.optJSONObject(0)
+            ?: throw IllegalStateException("La località di nascita non è stata risolta dai servizi geografici.")
+        return coordinatePair(fallback, "lat", "lon")
+            ?: throw IllegalStateException("Le coordinate della località di nascita non sono valide.")
+    }
+
+    private fun coordinatePair(json: JSONObject, latKey: String, lonKey: String, vararg alternateKeys: String): Pair<Double, Double>? {
+        val lat = firstNumber(json, latKey, "latitude")
+        val lon = firstNumber(json, lonKey, *alternateKeys)
+        if (!lat.isFinite() || !lon.isFinite() || lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+        return lat to lon
+    }
+
+    private fun isUsableChart(response: JSONObject): Boolean {
+        if (response.length() == 0) return false
+        if (response.has("error") && response.opt("error") != JSONObject.NULL) return false
+        if (response.has("success") && !response.optBoolean("success", true)) return false
+        if (response.has("ok") && !response.optBoolean("ok", true)) return false
+        return response.toString().length > 20
+    }
+
+    private fun natalResult(date: LocalDate, time: LocalTime, place: String, response: JSONObject, provider: String): String {
+        return "Tema natale per $date alle ${time.format(DateTimeFormatter.ofPattern("HH:mm"))}, ora locale, località $place. Dati astrologici restituiti (posizioni planetarie, Luna, Ascendente, case e aspetti secondo il provider): ${response.toString(2).take(6000)}. Fonte: $provider. Il calcolo usa le coordinate della località e l'ora locale; l'interpretazione astrologica non è una previsione scientifica."
     }
 
     private fun firstNumber(json: JSONObject, vararg keys: String): Double {
@@ -77,37 +142,50 @@ object AstrologyContext {
         return Double.NaN
     }
 
-    private fun requestJson(url: String, method: String = "GET", body: String? = null): JSONObject {
-        val c = URL(url).openConnection() as HttpURLConnection
+    private fun requestJson(url: String, method: String = "GET", body: String? = null): JSONObject =
+        JSONObject(requestBody(url, method, body))
+
+    private fun requestJsonArray(url: String): JSONArray = JSONArray(requestBody(url, "GET", null))
+
+    private fun requestBody(url: String, method: String, body: String?): String {
+        val connection = URL(url).openConnection() as HttpURLConnection
         try {
-            c.requestMethod = method; c.connectTimeout = 12000; c.readTimeout = 15000
-            c.setRequestProperty("Accept", "application/json")
-            c.setRequestProperty("User-Agent", "Juanita-AI astrology data client")
-            if (body != null) { c.doOutput = true; c.setRequestProperty("Content-Type", "application/json; charset=utf-8") }
-            if (body != null) c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
-            val code = c.responseCode
-            val stream = if (code in 200..299) c.inputStream else c.errorStream
-            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            connection.requestMethod = method
+            connection.connectTimeout = 12_000
+            connection.readTimeout = 15_000
+            connection.setRequestProperty("Accept", "application/json")
+            connection.setRequestProperty("User-Agent", "Juanita-AI/0.11.20 (Android astrology client)")
+            if (body != null) {
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            }
+            val code = connection.responseCode
+            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+            val response = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
             if (code !in 200..299) throw IllegalStateException("Provider HTTP $code")
-            return JSONObject(text)
-        } finally { c.disconnect() }
+            return response
+        } finally {
+            connection.disconnect()
+        }
     }
 
     internal fun sunSign(date: LocalDate): String {
-        val m=date.monthValue; val d=date.dayOfMonth
+        val m = date.monthValue
+        val d = date.dayOfMonth
         return when {
-            (m==3&&d>=21)||(m==4&&d<=19)->"aries"
-            (m==4&&d>=20)||(m==5&&d<=20)->"taurus"
-            (m==5&&d>=21)||(m==6&&d<=20)->"gemini"
-            (m==6&&d>=21)||(m==7&&d<=22)->"cancer"
-            (m==7&&d>=23)||(m==8&&d<=22)->"leo"
-            (m==8&&d>=23)||(m==9&&d<=22)->"virgo"
-            (m==9&&d>=23)||(m==10&&d<=22)->"libra"
-            (m==10&&d>=23)||(m==11&&d<=21)->"scorpio"
-            (m==11&&d>=22)||(m==12&&d<=21)->"sagittarius"
-            (m==12&&d>=22)||(m==1&&d<=19)->"capricorn"
-            (m==1&&d>=20)||(m==2&&d<=18)->"aquarius"
-            else->"pisces"
+            (m == 3 && d >= 21) || (m == 4 && d <= 19) -> "aries"
+            (m == 4 && d >= 20) || (m == 5 && d <= 20) -> "taurus"
+            (m == 5 && d >= 21) || (m == 6 && d <= 20) -> "gemini"
+            (m == 6 && d >= 21) || (m == 7 && d <= 22) -> "cancer"
+            (m == 7 && d >= 23) || (m == 8 && d <= 22) -> "leo"
+            (m == 8 && d >= 23) || (m == 9 && d <= 22) -> "virgo"
+            (m == 9 && d >= 23) || (m == 10 && d <= 22) -> "libra"
+            (m == 10 && d >= 23) || (m == 11 && d <= 21) -> "scorpio"
+            (m == 11 && d >= 22) || (m == 12 && d <= 21) -> "sagittarius"
+            (m == 12 && d >= 22) || (m == 1 && d <= 19) -> "capricorn"
+            (m == 1 && d >= 20) || (m == 2 && d <= 18) -> "aquarius"
+            else -> "pisces"
         }
     }
 }
