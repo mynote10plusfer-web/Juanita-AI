@@ -44,6 +44,16 @@ class PersonaProfileTest {
     }
 
     @Test
+    fun explicitLanguageSwitchOverridesTheConfiguredDefault() {
+        val instruction = PersonaProfile().toSystemInstruction("Italiano", "Italiano standard")
+
+        assertTrue(instruction.contains("EXPLICIT LANGUAGE SWITCH — OVERRIDES THE DEFAULT LANGUAGE"))
+        assertTrue(instruction.contains("The selected language is the starting preference, NOT a restriction"))
+        assertTrue(instruction.contains("Czech is supported"))
+        assertTrue(instruction.contains("switch immediately in the very same reply"))
+    }
+
+    @Test
     fun nonPaisaDialectsDoNotReceivePaisaInstructions() {
         val instruction = PersonaProfile().regionalDialectInstruction("Español canario")
 
