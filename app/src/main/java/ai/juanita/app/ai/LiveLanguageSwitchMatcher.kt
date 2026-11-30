@@ -14,7 +14,7 @@ internal object LiveLanguageSwitchMatcher {
 
     private val languages = listOf(
         Language("Italian", "it", listOf("italiano", "italian", "italy", "italiano")),
-        Language("Spanish", "es", listOf("spagnolo", "spagnola", "espanol", "spanish", "castellano", "castellano")),
+        Language("Spanish", "es", listOf("spagnolo", "spagnola", "espanol", "spanish", "castellano")),
         Language("English", "en", listOf("inglese", "ingles", "english")),
         Language("German", "de", listOf("tedesco", "tedesca", "deutsch", "german")),
         Language("French", "fr", listOf("francese", "frances", "french")),
@@ -45,7 +45,6 @@ internal object LiveLanguageSwitchMatcher {
         Language("Swedish", "sv", listOf("svedese", "swedish", "svenska")),
         Language("Danish", "da", listOf("danese", "danish", "dansk")),
         Language("Norwegian", "no", listOf("norvegese", "norwegian", "norsk")),
-        Language("Finnish", "fi", listOf("finlandese", "finnish", "suomi")),
         Language("Icelandic", "is", listOf("islandese", "icelandic", "islenska")),
         Language("Catalan", "ca", listOf("catalano", "catalana", "catalan", "catala")),
         Language("Basque", "eu", listOf("basco", "basca", "basque", "euskara")),
@@ -63,7 +62,6 @@ internal object LiveLanguageSwitchMatcher {
         Language("Filipino", "fil", listOf("filippino", "filipino", "tagalog")),
         Language("Mongolian", "mn", listOf("mongolo", "mongolian")),
         Language("Nepali", "ne", listOf("nepalese", "nepali")),
-        Language("Serbian", "sr", listOf("serbo", "serbian", "srpski"))
     )
 
     private val switchVerbs = setOf(
@@ -80,7 +78,7 @@ internal object LiveLanguageSwitchMatcher {
         if (tokens.isEmpty()) return null
         val verbIndex = tokens.indexOfFirst { it in switchVerbs }
         if (verbIndex < 0) return null
-        if (tokens.take(verbIndex).takeLast(3).any { it in negations }) return null
+        if (tokens.take(verbIndex).any { it in negations }) return null
 
         val tail = tokens.drop(verbIndex + 1)
         if (tail.isEmpty()) return null
