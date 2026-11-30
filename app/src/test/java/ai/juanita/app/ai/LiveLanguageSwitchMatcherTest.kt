@@ -20,6 +20,12 @@ class LiveLanguageSwitchMatcherTest {
     }
 
     @Test
+    fun recognizesExplicitChangeLanguageWording() {
+        assertEquals("cs", LiveLanguageSwitchMatcher.match("Change the language to Czech")?.code)
+        assertEquals("cs", LiveLanguageSwitchMatcher.match("Cambia la lingua al ceco")?.code)
+    }
+
+    @Test
     fun recognizesCzechNativeLanguageNameAndAccentlessTranscript() {
         assertEquals("cs", LiveLanguageSwitchMatcher.match("Mluv cesky")?.code)
     }
