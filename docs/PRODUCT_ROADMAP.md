@@ -1,5 +1,15 @@
 # 2026-11-19 — Roadmap esecutiva fissata e correzioni di affidabilità
 
+## 2026-11-30 — Cambio lingua vocale durante Gemini Live
+
+- Segnalazione utente: il cambio lingua richiesto a voce (es. italiano → ceco) viene rifiutato, nonostante il profilo persona contenga già una regola di cambio esplicito.
+- Diagnosi: il test precedente verificava soltanto la presenza della frase nel system prompt; non verificava il comportamento durante una sessione Live. Il servizio usa Firebase AI Logic con `gemini-3.1-flash-live-preview`. Il provider sceglie automaticamente la lingua di risposta: non espone un parametro di lingua esplicito nella configurazione Live. L'aggiornamento delle system instructions a sessione aperta è documentato solo per Agent Platform, non per il provider Gemini Developer API usato qui. La strada compatibile è un comando esplicito riconosciuto dalla trascrizione Live e un aggiornamento incrementale di contesto nella stessa sessione.
+- Modifica iniziale sulla linea cumulativa: aggiunto `LiveLanguageSwitchMatcher`, senza secondo microfono/recognizer, con alias multilingue e guardie contro semplici menzioni/negazioni; aggiunto un test JVM. In `GeminiLiveAssistant` il comando esplicito viene riconosciuto dalla trascrizione già fornita da Live, e viene iniettata un'istruzione di lingua nella sessione attiva; il contesto è aggiunto anche al buffer di continuità per il reconnect. La selezione di persona, voce e genere resta invariata.
+- Czech è supportato dai modelli audio Gemini 3.x Live secondo la matrice ufficiale. Non cambiare modello, provider, SDK o percorso audio per questa correzione.
+- Verifiche ancora necessarie: CI esatta sull'HEAD aggiornato, test JVM del parser e prove vocali reali italiano→ceco→italiano e italiano→spagnolo. Il test strumentale precedente del 2026-11-30 non è arrivato all'esecuzione delle asserzioni: l'emulatore ha restituito `Can't find service: package` durante l'installazione dell'APK di test. Non classificare questo come regressione applicativa né come test superato; stabilizzare/ripetere il job.
+- Nessuna preferenza lingua viene scritta nel profilo persistente: il cambio è limitato alla conversazione attiva e al suo eventuale recupero; il valore predefinito della persona non viene alterato.
+
+
 ## PRIORITÀ MASSIMA — Memoria affidabile, comprensione e risposte ancorate alle prove (2026-11-27)
 
 Questa priorità precede nuove funzioni accessorie. Non si dichiara “memoria migliorata” sulla base della sola presenza di un archivio cifrato: il criterio è che Juanita recuperi il fatto giusto, capisca la domanda e non inventi dettagli.
