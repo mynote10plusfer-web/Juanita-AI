@@ -2333,3 +2333,12 @@ Changes now committed on the cumulative PR #58 branch:
 Exact implementation commits in this slice: 5587cd5, a7f1303, c04b132, fef626c, 87c6a3d, 352e080, 45336be. Current exact branch head: 45336be4155187f44bfe471340eb62f84c5b2cf6. Android CI run 46267602795 and signed Release run 46267602801 are in progress. Do not distribute an APK or declare the reset fixed until both exact-head workflows pass; the reset behavior still requires physical confirmation on the user's Samsung device.
 
 Next execution remains memory reliability first: M1 deterministic recent-context retrieval, M2 multilingual historical/paraphrase search, M3 reference resolution and spoken model-name corrections (including Suzuki GSX-8TT), M4 provenance/anti-hallucination, M5 durable memory lifecycle, then M6 performance measurement on Note10+ and S22 Ultra. No paid services, new bottom tab, main/stable changes or merge without explicit approval.
+
+## 2026-11-30 — Cambio personaggio a voce e memoria per gruppi
+
+- Aggiunto il tool Live `switchCharacter`: viene invocato solo su richiesta esplicita di cambio personaggio e usa il nome visualizzato esatto.
+- La risoluzione locale esclude profili archiviati, non indovina nomi parziali o simili e rifiuta nomi duplicati/ambigui. Un personaggio mancante non viene creato automaticamente; l'assistente deve comunicarlo e restare sul personaggio attivo.
+- Il cambio riutilizza il percorso di handoff già presente nel servizio: la sessione Live precedente viene chiusa prima dell'apertura della successiva. Il nuovo profilo fornisce la propria istruzione, voce e ID stabile; i dati personali durevoli restano nel namespace condiviso per presentazione (femminile/maschile).
+- I fatti durevoli condivisi tra le identità femminili o maschili restano distinti dalla cronologia integrale delle conversazioni, che continua a essere isolata per ID personaggio. Non si amplia la condivisione dei transcript senza una decisione esplicita sulla privacy.
+- Aggiunti test JVM per corrispondenza esatta, nomi parziali/simili, profili archiviati, nomi duplicati e input vuoto.
+- Da verificare in CI e poi sul telefono: comandi vocali reali, mancata corrispondenza, handoff microfono, voce/lingua regionali e memoria femminile/maschile senza contaminazioni.
