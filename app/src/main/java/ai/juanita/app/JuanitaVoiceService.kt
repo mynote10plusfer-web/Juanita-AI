@@ -932,8 +932,16 @@ class JuanitaVoiceService : Service() {
                                         DigitalIdentityStore(applicationContext).list()
                                     }
                                     val availableCharacters = allCharacters.filterNot { it.archived }
-                                    val target = CharacterNameMatcher.findExact(requestedName, allCharacters)
+                                    val matches = availableCharacters.filter {
+                                        CharacterNameMatcher.normalize(it.displayName) == CharacterNameMatcher.normalize(requestedName)
+                                    }
+                                    val target = matches.singleOrNull()
                                     when {
+                                        matches.size > 1 -> {
+                                            val names = matches.joinToString(", ") { it.displayName }
+                                            voiceDiagnostics.event("character.switch.ambiguous", "requested=${requestedName.take(80)}; matches=${matches.size}")
+                                            "Non posso scegliere: il nome \"$requestedName\" identifica più personaggi ($names). Rinomina i profili in modo che abbiano nomi distinti. Non ho cambiato personaggio."
+                                        }
                                         target == null -> {
                                             val names = availableCharacters.map { it.displayName }.sorted().joinToString(", ")
                                             voiceDiagnostics.event("character.switch.not_found", "requested=${requestedName.take(80)}; available=${availableCharacters.size}")
