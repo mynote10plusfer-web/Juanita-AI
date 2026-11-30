@@ -304,7 +304,7 @@ class GeminiLiveAssistant {
                         ),
                         FunctionDeclaration(
                             name = "getAstrologyReading",
-                            description = "Retrieve the daily horoscope for the user's confirmed Sun sign, or calculate a natal chart with planetary positions, Moon sign, Ascendant, houses and aspects. For natal charts, first explain that birth date, exact birth time and birth locality will be sent to the free CosmyDay astrology API and obtain explicit consent. Never claim Ascendant or houses are exact without a reliable birth time. Daily horoscope only sends the zodiac sign.",
+                            description = "Retrieve the daily horoscope for the user's confirmed Sun sign, or calculate a natal chart with planetary positions, Moon sign, Ascendant, houses and aspects. For natal charts, first explain that birth date, exact birth time and birth locality will be sent to the free astrology provider selected automatically (CosmyDay primary, AstroWay backup) and obtain explicit consent. Never claim Ascendant or houses are exact without a reliable birth time. Daily horoscope only sends the zodiac sign.",
                             parameters = mapOf(
                                 "readingType" to Schema.string("Required: daily, weekly, monthly, moon, transit or natal."),
                                 "privacyConsent" to Schema.string("For natal only: exactly confirmed after the user explicitly agrees to transmit birth details to the public astrology provider. Otherwise do not perform the natal lookup.")
@@ -1039,7 +1039,9 @@ class GeminiLiveAssistant {
         session = next
         try {
             // Start the SDK audio pipeline at most once for this recovery cycle.
-            startAudioOnSession(next)
+            // A stuck SDK audio-start must not hold the recovery mutex or leave the UI
+            // in a permanent reconnect state. Bound this phase independently of connect().
+            withTimeout(LIVE_CONNECT_TIMEOUT_MS) { startAudioOnSession(next) }
             if (manualStop) {
                 // startAudioOnSession has already stopped and closed this session.
                 return@withLock
