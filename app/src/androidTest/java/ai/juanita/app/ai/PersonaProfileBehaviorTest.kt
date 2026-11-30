@@ -42,7 +42,7 @@ class PersonaProfileBehaviorTest {
     fun systemInstructionPreservesSelectedLanguageAndPersona() {
         val instruction = PersonaProfile(name = "Juanita").toSystemInstruction("Italiano", "Español canario")
 
-        assertTrue(instruction.contains("Reply in the user selected language: Italiano"))
+        assertTrue(instruction.contains("DEFAULT LANGUAGE: Italiano."))
         assertTrue(instruction.contains("Selected regional speech profile: Español canario"))
         assertTrue(instruction.contains("You are Juanita"))
     }
