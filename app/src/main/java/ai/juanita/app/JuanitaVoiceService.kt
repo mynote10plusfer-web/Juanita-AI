@@ -28,6 +28,7 @@ import ai.juanita.app.alarm.JuanitaAlarmRingingService
 import ai.juanita.app.memory.EncryptedMemoryStore
 import ai.juanita.app.memory.AutomaticMemoryEngine
 import ai.juanita.app.identity.DigitalIdentityStore
+import ai.juanita.app.identity.toSystemInstruction
 import ai.juanita.app.profile.PersonalProfile
 import ai.juanita.app.profile.PersonalProfileStore
 import ai.juanita.app.presence.WakeWordModelInstaller
@@ -924,6 +925,42 @@ class JuanitaVoiceService : Service() {
                                         origin,
                                         destination
                                     )
+                                },
+                                onCharacterSwitch = { requestedName ->
+                                    val normalizeCharacterName: (String) -> String = { value ->
+                                        java.text.Normalizer.normalize(value.trim().lowercase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD)
+                                            .replace(Regex("\\p{M}+"), "")
+                                            .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+                                            .trim()
+                                    }
+                                    val availableCharacters = runBlocking(Dispatchers.IO) {
+                                        DigitalIdentityStore(applicationContext).list().filterNot { it.archived }
+                                    }
+                                    val target = availableCharacters.firstOrNull {
+                                        normalizeCharacterName(it.displayName) == normalizeCharacterName(requestedName)
+                                    }
+                                    when {
+                                        target == null -> {
+                                            val names = availableCharacters.map { it.displayName }.sorted().joinToString(", ")
+                                            voiceDiagnostics.event("character.switch.not_found", "requested=${requestedName.take(80)}; available=${availableCharacters.size}")
+                                            if (names.isBlank()) "Il personaggio \"$requestedName\" non è stato creato. Non ho cambiato personaggio; al momento non ci sono altri personaggi disponibili."
+                                            else "Il personaggio \"$requestedName\" non è stato creato. Non ho cambiato personaggio. Personaggi disponibili: $names."
+                                        }
+                                        target.id == selectedIdentity?.id -> "Stai già parlando con ${target.displayName}. Nessun cambio necessario."
+                                        else -> {
+                                            val switchIntent = Intent(this@JuanitaVoiceService, JuanitaVoiceService::class.java).apply {
+                                                action = ACTION_START
+                                                putExtra(EXTRA_INSTRUCTION, target.toSystemInstruction())
+                                                putExtra(EXTRA_VOICE, target.voiceName)
+                                                putExtra(EXTRA_IDENTITY_ID, target.id)
+                                                putExtra(EXTRA_INITIAL_PROMPT, "L’utente ha appena richiesto di passare a ${target.displayName}. Presentati brevemente con la tua identità, senza ripetere la conversazione precedente.")
+                                                putExtra(EXTRA_BACKGROUND_CONTINUATION_AUTHORIZED, backgroundContinuationAuthorized)
+                                            }
+                                            voiceDiagnostics.event("character.switch.requested", "from=${selectedIdentity?.id ?: "standard"}; to=${target.id}")
+                                            startService(switchIntent)
+                                            "Cambio personaggio avviato. Sto passando a ${target.displayName}; manterrò la sua voce, lingua, accento e personalità."
+                                        }
+                                    }
                                 },
                                 onAstrologyRequest = { readingType, privacyConsent ->
                                     if (readingType == "natal") {
