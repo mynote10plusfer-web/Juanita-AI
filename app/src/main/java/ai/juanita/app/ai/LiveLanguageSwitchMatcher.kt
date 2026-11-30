@@ -91,7 +91,7 @@ internal object LiveLanguageSwitchMatcher {
                     if (index < 0) false
                     else {
                         val between = tail.take(index)
-                        between.size <= 2 && between.all { it in allowedConnectors || it in setOf("me", "you", "please", "per", "favor", "prosim") }
+                        between.size <= 3 && between.all { it in allowedConnectors || it in setOf("me", "you", "please", "per", "favor", "prosim", "la", "lingua", "language", "idioma", "langue", "sprache", "jazyk") }
                     }
                 }?.let { Request(language.name, language.code) }
         }
