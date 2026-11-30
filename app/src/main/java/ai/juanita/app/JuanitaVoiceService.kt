@@ -561,7 +561,7 @@ class JuanitaVoiceService : Service() {
                                     append("\nThese mappings were explicitly corrected by the user and are persistent local vocabulary, not guesses.")
                                 }
                                 if (ai.juanita.app.data.AssistantPreferences(applicationContext).astrologyNatalDataConsent) {
-                                    append("\n\nPRIVACY ASTROLOGICA — CONSENSO PERMANENTE ATTIVO: l'utente ha abilitato esplicitamente in Settaggi > Privacy astrologica l'invio a CosmyDay dei dati di nascita salvati per il tema natale. Non chiedere nuovamente il consenso per ogni lettura natale; usa i dati già presenti e chiama il tool. Il consenso riguarda soltanto il calcolo del tema natale e può essere revocato dall'utente nelle impostazioni.")
+                                    append("\n\nPRIVACY ASTROLOGICA — CONSENSO PERMANENTE ATTIVO: l'utente ha abilitato esplicitamente in Settaggi > Privacy astrologica l'invio al servizio astrologico gratuito selezionato automaticamente (CosmyDay; AstroWay come riserva) dei dati di nascita salvati per il tema natale. Non chiedere nuovamente il consenso per ogni lettura natale; usa i dati già presenti e chiama il tool. Il consenso riguarda soltanto il calcolo del tema natale e può essere revocato dall'utente nelle impostazioni.")
                                 }
                                 if (profileContext.isNotBlank()) append("\n\n").append(profileContext)
                                 if (localContext.isNotBlank()) append("\n\n").append(localContext)
@@ -728,7 +728,7 @@ class JuanitaVoiceService : Service() {
                                     val transcriptText = text.trim().lowercase(java.util.Locale.ROOT)
                                     if (role.equals("ASSISTANT", ignoreCase = true)) {
                                         val asksBirthDataConsent =
-                                            (("cosmyday" in transcriptText || "astrology provider" in transcriptText || "servizio astrologico" in transcriptText) &&
+                                            (("cosmyday" in transcriptText || "astroway" in transcriptText || "astrology provider" in transcriptText || "servizio astrologico" in transcriptText) &&
                                                 ("dati di nascita" in transcriptText || "birth details" in transcriptText || "datos de nacimiento" in transcriptText)) &&
                                                 ("consent" in transcriptText || "acconsent" in transcriptText || "autorizz" in transcriptText || "¿aceptas" in transcriptText || "do you agree" in transcriptText)
                                         if (asksBirthDataConsent) {
@@ -931,7 +931,7 @@ class JuanitaVoiceService : Service() {
                                         val oneTimeConsent = privacyConsent == "confirmed" &&
                                             astrologyConsentGranted.compareAndSet(true, false)
                                         if (!persistentConsent && !oneTimeConsent) {
-                                            "Tema natale non eseguito: manca il consenso all'invio dei dati di nascita. Spiega il trasferimento a CosmyDay e attendi un sì esplicito, oppure invita l'utente ad attivare il consenso permanente in Settaggi > Privacy astrologica."
+                                            "Tema natale non eseguito: manca il consenso all'invio dei dati di nascita. Spiega che i dati saranno inviati al servizio astrologico gratuito selezionato automaticamente (CosmyDay, con AstroWay come riserva) e attendi un sì esplicito, oppure invita l'utente ad attivare il consenso permanente in Settaggi > Privacy astrologica."
                                         } else {
                                             ai.juanita.app.astrology.AstrologyContext.getReading(applicationContext, readingType, "confirmed")
                                         }
