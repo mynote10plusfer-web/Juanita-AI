@@ -126,6 +126,8 @@ class GeminiLiveAssistant {
         this.onDiagnosticEvent = onDiagnosticEvent
         lastInputTranscriptionAtElapsedMs = 0L
         lastOutputTranscriptionAtElapsedMs = 0L
+        lastLanguageSwitchCode = ""
+        lastLanguageSwitchAtElapsedMs = 0L
         onDiagnosticEvent("assistant.start", "voice=$voiceName; audioOutput=native_gemini_live")
         automaticRecoveryCount = 0
         synchronized(recentTranscript) { recentTranscript.clear() }
