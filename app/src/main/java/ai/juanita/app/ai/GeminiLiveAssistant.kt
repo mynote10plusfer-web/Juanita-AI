@@ -120,7 +120,8 @@ class GeminiLiveAssistant {
         onAlarmCommand: (name: String, arguments: Map<String, String>) -> String = { _, _ -> "La gestione delle sveglie non è disponibile in questa sessione." },
         onWeatherRequest: (String) -> String = { "Weather service unavailable in this session." },
         onRouteRequest: (origin: String, destination: String) -> String = { _, _ -> "Route service unavailable in this session." },
-        onAstrologyRequest: (readingType: String, privacyConsent: String) -> String = { _, _ -> "Astrology service unavailable in this session." }
+        onAstrologyRequest: (readingType: String, privacyConsent: String) -> String = { _, _ -> "Astrology service unavailable in this session." },
+        onCharacterSwitch: (requestedName: String) -> String = { "Il cambio personaggio non è disponibile in questa sessione." }
     ) = recoveryMutex.withLock recoveryLock@ { lifecycleMutex.withLock lifecycleLock@ {
         stopSessionLocked()
         this.onDiagnosticEvent = onDiagnosticEvent
@@ -286,6 +287,11 @@ class GeminiLiveAssistant {
                             )
                         ),
                         FunctionDeclaration(
+                            name = "switchCharacter",
+                            description = "Switch to another already-created character only when the user explicitly asks to change character/persona (for example: switch to Juanita Canaria, speak with José). Pass the exact displayed character name requested by the user. Never create a character, never guess a similar profile, and never switch on a casual mention. The local app verifies that the exact non-archived profile exists; if it does not, explain that it has not been created and list available characters.",
+                            parameters = mapOf("requestedName" to Schema.string("Exact displayed name of the existing character the user explicitly requested, e.g. Juanita Canaria or José Moravo."))
+                        ),
+                        FunctionDeclaration(
                             name = "searchAndAnalyzeImages",
                             description = "Search for a relevant public photograph and actually inspect its pixels with a multimodal model. Use when the user asks for a visual opinion, asks you to find/show/inspect a real-world object, vehicle, place or design, or when a photo materially helps. Do not use for ordinary questions. Returns visual observations and source attribution; if no image is found, report that honestly.",
                             parameters = mapOf(
@@ -424,6 +430,17 @@ class GeminiLiveAssistant {
                     else if (readingType == "natal" && privacyConsent != "confirmed") "No natal chart was requested and no birth details were sent. Explain the birth-data transfer to the public provider and ask explicit consent."
                     else runCatching { runBlocking(Dispatchers.IO) { onAstrologyRequest(readingType, privacyConsent) } }.getOrElse { "Astrology lookup failed: ${it.javaClass.simpleName}" }
                     FunctionResponsePart(functionCall.name, JsonObject(mapOf("astrology_reading" to JsonPrimitive(result.take(7000)))), functionCall.id)
+                } else if (functionCall.name == "switchCharacter") {
+                    val requestedName = functionCall.args["requestedName"]?.jsonPrimitive?.content.orEmpty().trim().take(100)
+                    val result = if (requestedName.isBlank()) {
+                        "Cambio non eseguito: specifica il nome esatto del personaggio."
+                    } else runCatching { onCharacterSwitch(requestedName) }
+                        .getOrElse { "Cambio personaggio non riuscito: ${it.javaClass.simpleName}" }
+                    FunctionResponsePart(
+                        functionCall.name,
+                        JsonObject(mapOf("character_switch" to JsonPrimitive(result.take(1500)))),
+                        functionCall.id
+                    )
                 } else if (functionCall.name == "getCurrentWeather") {
                     val result = runCatching {
                         runBlocking(Dispatchers.IO) {
