@@ -49,6 +49,11 @@ class DigitalIdentityMemoryScopeTest {
         assertTrue(colombianPrompt.contains("CONTEMPORARY PAISA / MEDELLÍN"))
         assertTrue(canaryPrompt.contains("Spanish (Spain)"))
         assertTrue(canaryPrompt.contains("CANARY ISLANDS"))
+        assertTrue(canaryPrompt.contains("EXPLICIT DIALECT AND REGIONAL VARIETY REQUESTS"))
+        assertTrue(canaryPrompt.contains("Sicilian, Neapolitan, Ligurian/Genovese"))
+        assertTrue(canaryPrompt.contains("begin using that variety in the very same reply"))
+        assertTrue(canaryPrompt.contains("Do not refuse because it is not the identity's home dialect"))
+        assertTrue(canaryPrompt.contains("temporarily overrides the identity's default regional speech"))
     }
 
     @Test
