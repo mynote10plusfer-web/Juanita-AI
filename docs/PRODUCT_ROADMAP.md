@@ -2436,3 +2436,13 @@ Ogni fase deve avere: analisi del codice reale, implementazione circoscritta, te
 - Regola best-effort: non deve rifiutare perché manca un locale Android, un preset o una voce Gemini dedicata. Deve usare lessico, modi di dire e struttura disponibili senza inventare espressioni o promettere autenticità perfetta.
 - Test strumentale aggiornato per coprire esplicitamente richieste napoletane e liguri e la regola generale per tutte le varietà regionali italiane.
 - Restano necessari CI sull'HEAD esatto e test ripetuti con Gemini Live: il prompt rende il comportamento più esplicito, ma non garantisce da solo l'aderenza assoluta del modello.
+
+
+## 2026-12-01 — Cambio vocale esteso a dialetti e varietà regionali internazionali
+
+- La regola best-effort non riguarda soltanto i dialetti italiani: deve coprire le varietà regionali e locali delle diverse lingue, incluse le richieste di ceco moravo già provate dall'utente.
+- Esempi espliciti nelle istruzioni: napoletano, ligure/genovese, siciliano, veneto, romanesco, sardo, piemontese, emiliano-romagnolo, pugliese, calabrese, ceco moravo, bavarese, tedesco svizzero, spagnolo andaluso e canario, spagnolo paisa e francese del Québec. L'elenco è aperto e non limita le richieste.
+- La richiesta vocale esplicita prevale sul profilo regionale attualmente selezionato per la conversazione in corso, senza cambiare identità, genere, personalità o voce Gemini.
+- Se non esiste un preset o un locale Android, Juanita deve comunque tentare usando le conoscenze linguistiche disponibili; non deve rifiutare per l'assenza di un modello vocale dedicato. Deve però evitare di inventare parole e dichiarare con onestà i limiti di autenticità.
+- Test strumentale aggiornato per coprire varietà di lingue diverse (italiano, ceco, tedesco, spagnolo e francese) e la precedenza della richiesta vocale sul profilo selezionato.
+- Da completare: CI sull'HEAD esatto e prove ripetute con Gemini Live su più varietà. Le istruzioni migliorano la coerenza, ma non garantiscono da sole la pronuncia nativa o l'aderenza assoluta del modello.
