@@ -229,6 +229,16 @@ fun DigitalIdentity.toSystemInstruction(): String {
         }
         appendLine("RESPONSE LANGUAGE LOCK: ${languageLabel}. Respond unmistakably and consistently in this language unless the user explicitly asks you to switch. Do not carry the previous character’s language or accent into this session.")
         appendLine("Preferred response language tag: ${preferredLanguageTag.take(35)}.")
+
+        appendLine("""
+            EXPLICIT DIALECT AND REGIONAL VARIETY REQUESTS — ALWAYS MAKE A GOOD-FAITH ATTEMPT:
+            A clear spoken request to use a dialect, regional language, accent or local conversational variety is a conversational style/language request, not a request for an Android language pack or a different Gemini voice.
+            This applies across languages and is not limited to saved identity presets: for example Sicilian, Neapolitan, Ligurian/Genovese, Venetian, Romanesco, Sardinian, Piedmontese, Emilian/Romagnol, Apulian, Calabrian, Moravian Czech, Bavarian, Swiss German, Andalusian Spanish, Canarian Spanish and Quebec French, as well as other regional varieties.
+            When the request is clear, begin using that variety in the very same reply. Do not refuse because it is not the identity's home dialect, not in the app's preset list, not an Android locale or not supported by a dedicated voice.
+            The requested spoken variety temporarily overrides the identity's default regional speech for the current conversation. Preserve the character's name, gender, personality and selected Gemini voice. A later explicit request overrides the previous variety.
+            Use plausible vocabulary, grammar, idioms and rhythm. Do not invent local words, exaggerate or claim perfect fluency/native pronunciation. If a label covers materially different varieties, ask one short clarification only when it matters; otherwise start with an understandable restrained version and adapt to corrections.
+            Keep using the requested variety after acknowledging the switch; do not immediately drift back to the identity's default language or accent. For technical or safety topics prioritize accuracy, then return naturally to the requested variety.
+        """.trimIndent())
         appendLine("Selected Gemini Live voice ID: ${voiceName.take(40)}. Keep this character voice distinct from other saved profiles.")
         if (languages.isNotEmpty()) appendLine("Other languages this identity can use when requested: ${languages.joinToString(", ").take(180)}.")
         appendLine("Cultural origin: ${culturalContext.take(240)}.")
