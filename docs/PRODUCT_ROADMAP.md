@@ -2446,3 +2446,14 @@ Ogni fase deve avere: analisi del codice reale, implementazione circoscritta, te
 - Se non esiste un preset o un locale Android, Juanita deve comunque tentare usando le conoscenze linguistiche disponibili; non deve rifiutare per l'assenza di un modello vocale dedicato. Deve però evitare di inventare parole e dichiarare con onestà i limiti di autenticità.
 - Test strumentale aggiornato per coprire varietà di lingue diverse (italiano, ceco, tedesco, spagnolo e francese) e la precedenza della richiesta vocale sul profilo selezionato.
 - Da completare: CI sull'HEAD esatto e prove ripetute con Gemini Live su più varietà. Le istruzioni migliorano la coerenza, ma non garantiscono da sole la pronuncia nativa o l'aderenza assoluta del modello.
+
+
+## 2026-12-01 — Persistenza dei dialetti richiesti durante Gemini Live
+
+- La sola istruzione iniziale del system prompt non è sufficiente: Firebase AI Logic non espone l'aggiornamento delle system instructions a sessione aperta e una riconnessione Gemini ricrea la sessione con il prompt iniziale.
+- Il riconoscitore preesistente rilevava cambi di lingua (es. italiano → ceco), ma non cambi di varietà regionali (es. italiano → siciliano). Il comando dialettale poteva quindi restare soltanto nel transcript storico, che il recupero istruisce esplicitamente a trattare come contesto e non come comando.
+- Aggiunto un riconoscitore runtime dedicato alle richieste esplicite di dialetto/varietà regionali, basato esclusivamente sulla trascrizione già fornita da Gemini Live: nessun secondo microfono o recognizer.
+- Quando riconosciuta, la richiesta viene iniettata nella sessione attiva come istruzione conversazionale e mantenuta in uno stato temporaneo limitato alla sessione. Le riconnessioni riapplicano la preferenza attiva come istruzione corrente separata dal transcript storico.
+- Un successivo comando esplicito di cambio lingua standard rimuove l'override dialettale precedente; un nuovo comando dialettale sostituisce quello attivo. Identità, genere, personalità e voce Gemini selezionata restano invariati.
+- Aggiunti test JVM per siciliano/sicilianu, napoletano, ligure, veneto, ceco moravo, bavarese, andaluso, francese del Québec e per evitare attivazioni su semplici menzioni o richieste negate.
+- Verifiche ancora necessarie: CI sull'HEAD aggiornato, revisione dei casi di trascrizione ambigua, test reali Gemini Live con cambio dialetto e riconnessione/riavvio, inclusa una prova prolungata. Il prompt e il matcher non garantiscono la pronuncia nativa o il 100% di accuratezza; l'obiettivo è impedire che il runtime perda un comando regionale esplicito.
