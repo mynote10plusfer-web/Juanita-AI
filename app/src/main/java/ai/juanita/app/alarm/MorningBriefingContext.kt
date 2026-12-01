@@ -27,7 +27,8 @@ object MorningBriefingContext {
     fun build(
         context: Context,
         languageTag: String = Locale.getDefault().toLanguageTag(),
-        options: MorningBriefingOptions = MorningBriefingOptions.load(context)
+        options: MorningBriefingOptions = MorningBriefingOptions.load(context),
+        alarmId: String? = null
     ): String {
         val now = ZonedDateTime.now()
         val locale = Locale.forLanguageTag(languageTag).takeIf { it.language.isNotBlank() } ?: Locale.getDefault()
@@ -41,7 +42,8 @@ object MorningBriefingContext {
                 alarmTime.format(DateTimeFormatter.ofPattern("EEEE d MMMM 'at' HH:mm", locale)) + "."
         } ?: "Android reports no upcoming external alarm."
         val calendarText = if (options.calendar) readCalendar(context, now, locale) else "Not requested by the user."
-        val weatherText = if (options.weather) readWeather(context, locale) else "Not requested by the user."
+        val savedWeatherLocality = alarmId?.let { JuanitaAlarmStore(context).find(it)?.weatherLocality }.orEmpty()
+        val weatherText = if (options.weather) readWeather(context, locale, fallbackLocality = savedWeatherLocality) else "Not requested by the user."
         val horoscopeText = if (options.horoscope) {
             runCatching { ai.juanita.app.astrology.AstrologyContext.getReading(context, "daily", "") }
                 .getOrElse { "Horoscope unavailable (${it.javaClass.simpleName}); do not invent a reading." }
@@ -181,7 +183,8 @@ object MorningBriefingContext {
     fun readWeather(
         context: Context,
         locale: Locale = Locale.getDefault(),
-        locality: String = ""
+        locality: String = "",
+        fallbackLocality: String = ""
     ): String {
         val requestedLocality = locality.trim().take(120)
         val coordinates: Pair<Double, Double>
@@ -211,9 +214,18 @@ object MorningBriefingContext {
             coordinates = resolved.first to resolved.second
             placeLabel = resolved.third
         } else {
+            fun useSavedLocality(reason: String): String {
+                if (fallbackLocality.isBlank()) return reason
+                val saved = readWeather(context, locale, locality = fallbackLocality)
+                return if (saved.startsWith("Weather for ")) {
+                    "Current GPS unavailable ($reason). Using the user-entered fallback locality saved with this alarm, not claiming it is the current location. $saved"
+                } else {
+                    "$reason Saved alarm locality also unavailable: $saved"
+                }
+            }
             val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
             val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            if (!fine && !coarse) return "Weather unavailable: location permission is missing. Ask the user for a town or city; a locality can be checked without GPS."
+            if (!fine && !coarse) return useSavedLocality("Weather unavailable: location permission is missing. Ask the user for a town or city; a locality can be checked without GPS.")
             // Use the same fused location source as the main assistant. LocationManager's
             // provider cache can be empty even when the phone has a usable fused fix.
             // Balanced accuracy is sufficient for local weather and avoids forcing GPS.
@@ -233,23 +245,23 @@ object MorningBriefingContext {
                 } finally {
                     cancellation.cancel()
                 }
-            }.getOrNull() ?: return "Weather unavailable: the phone has no recent fused location fix. Ask the user for a town or city."
+            }.getOrNull() ?: return useSavedLocality("Weather unavailable: the phone has no recent fused location fix. Ask the user for a town or city.")
             val rawFixAgeMs = System.currentTimeMillis() - location.time
             if (rawFixAgeMs < -30_000L) {
-                return "Weather unavailable: the phone location timestamp is in the future. Ask the user for a town or city."
+                return useSavedLocality("Weather unavailable: the phone location timestamp is in the future. Ask the user for a town or city.")
             }
             val fixAgeMs = rawFixAgeMs.coerceAtLeast(0L)
             if (fixAgeMs > 30 * 60 * 1000L) {
-                return "Weather unavailable: the last phone location is stale (${fixAgeMs / 60_000L} minutes old). Ask the user for a locality."
+                return useSavedLocality("Weather unavailable: the last phone location is stale (${fixAgeMs / 60_000L} minutes old). Ask the user for a locality.")
             }
             if (!location.latitude.isFinite() || location.latitude !in -90.0..90.0 ||
                 !location.longitude.isFinite() || location.longitude !in -180.0..180.0
             ) {
-                return "Weather unavailable: the phone returned invalid coordinates. Ask the user for a town or city."
+                return useSavedLocality("Weather unavailable: the phone returned invalid coordinates. Ask the user for a town or city.")
             }
             if (!location.hasAccuracy() || !location.accuracy.isFinite() || location.accuracy > 20_000f) {
                 val accuracy = if (location.hasAccuracy() && location.accuracy.isFinite()) location.accuracy.toInt() else -1
-                return "Weather unavailable: the phone location is not accurate enough (accuracy ${accuracy}m). Ask the user for a town or city."
+                return useSavedLocality("Weather unavailable: the phone location is not accurate enough (accuracy ${accuracy}m). Ask the user for a town or city.")
             }
             coordinates = location.latitude to location.longitude
             placeLabel = "current phone location (fresh fused fix, accuracy ${location.accuracy.toInt()}m)"
