@@ -13,7 +13,9 @@ import java.util.UUID
 data class JuanitaAlarm(
     val id: String = UUID.randomUUID().toString(),
     val label: String = "",
-    val schedule: AlarmSchedule
+    val schedule: AlarmSchedule,
+    /** Optional user-entered fallback town for this alarm; never a live/tracked location. */
+    val weatherLocality: String = ""
 )
 
 /** Durable local alarm store with one-time migration from the 0.11.0 single alarm. */
@@ -43,6 +45,7 @@ class JuanitaAlarmStore(context: Context) {
             json.put(JSONObject()
                 .put("id", alarm.id)
                 .put("label", alarm.label.take(80))
+                .put("weatherLocality", alarm.weatherLocality.trim().take(120))
                 .put("hour", schedule.hour)
                 .put("minute", schedule.minute)
                 .put("days", JSONArray(schedule.repeatDays.sortedBy { it.value }.map { it.value }))
@@ -123,7 +126,8 @@ class JuanitaAlarmStore(context: Context) {
                 add(JuanitaAlarm(
                     id = item.optString("id").ifBlank { UUID.randomUUID().toString() },
                     label = item.optString("label"),
-                    schedule = schedule
+                    schedule = schedule,
+                    weatherLocality = item.optString("weatherLocality").take(120)
                 ))
             }
         }
