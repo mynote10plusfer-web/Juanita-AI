@@ -2426,3 +2426,13 @@ Ogni fase deve avere: analisi del codice reale, implementazione circoscritta, te
 - Le richieste esplicite successive prevalgono immediatamente, mantenendo identità, personalità, genere e voce Gemini selezionata.
 - Aggiunto test strumentale che verifica la presenza delle regole nel system prompt. Da completare: test conversazionali ripetuti in sessioni Live, cambi siciliano→italiano→siciliano e verifica della persistenza (la richiesta vocale cambia la sessione corrente; la selezione permanente resta quella delle impostazioni finché non viene cambiata lì).
 - Limite noto: le istruzioni del prompt riducono le risposte incoerenti ma non garantiscono da sole il 100% di aderenza del modello generativo. Per la persistenza vocale delle preferenze servirà una futura azione esplicita di aggiornamento impostazioni con conferma.
+
+
+## 2026-12-01 — Estensione generale del cambio dialetto e varietà regionali
+
+- La correzione non è limitata al siciliano: le richieste vocali devono essere riconosciute per qualsiasi dialetto italiano o varietà locale, anche senza un preset dedicato nell'app.
+- Esempi espliciti coperti dalle istruzioni: napoletano, ligure/genovese, veneto, romanesco, sardo, piemontese, emiliano-romagnolo, pugliese e calabrese, oltre al siciliano. L'elenco è esemplificativo, non chiuso.
+- Se il nome indica più varietà locali possibili, Juanita prova con una forma comprensibile e non caricaturale; chiede una precisazione solo quando serve davvero (es. una specifica variante ligure).
+- Regola best-effort: non deve rifiutare perché manca un locale Android, un preset o una voce Gemini dedicata. Deve usare lessico, modi di dire e struttura disponibili senza inventare espressioni o promettere autenticità perfetta.
+- Test strumentale aggiornato per coprire esplicitamente richieste napoletane e liguri e la regola generale per tutte le varietà regionali italiane.
+- Restano necessari CI sull'HEAD esatto e test ripetuti con Gemini Live: il prompt rende il comportamento più esplicito, ma non garantisce da solo l'aderenza assoluta del modello.
