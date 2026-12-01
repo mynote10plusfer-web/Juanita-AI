@@ -2406,3 +2406,13 @@ Decisione utente: inserire nella roadmap le otto aree di miglioramento e procede
 ### Criterio di completamento
 Ogni fase deve avere: analisi del codice reale, implementazione circoscritta, test unitari e strumentali pertinenti, CI sull'HEAD esatto, verifica della firma/versione quando produce un APK e collaudo hardware per le affermazioni relative a voce, batteria, termica e background. Una fase non è “completata” solo perché il codice compila.
 
+
+
+## 2026-12-01 — Posizione meteo di riserva per singola sveglia
+
+- Ogni sveglia può avere una località meteo di riserva inserita esplicitamente dall'utente (es. Adeje o Los Cristianos). È un nome di località, non una registrazione GPS continua e non una cronologia degli spostamenti.
+- Al briefing la posizione attuale valida del telefono mantiene la precedenza. Solo se il permesso manca o il fix fused è assente, futuro, scaduto, non valido o troppo impreciso, Juanita geocodifica la località di riserva associata a quella specifica sveglia.
+- Il messaggio distingue esplicitamente il meteo della località salvata dal meteo della posizione attuale. Se anche la località di riserva non è risolvibile, il meteo resta indisponibile e non viene inventato.
+- I vecchi record sveglia senza il nuovo campo restano compatibili: la località è opzionale e il decoder usa stringa vuota. Nessuna migrazione distruttiva.
+- Nessuna acquisizione GPS automatica quando si imposta la sveglia, nessun tracking e nessuna nuova autorizzazione Android: l'utente decide se indicare una località di riserva. Questa scelta evita di memorizzare coordinate precise e funziona anche quando il GPS non è disponibile al mattino.
+- Test aggiunto per persistenza della località e decodifica dei record legacy. Da completare: CI esatta, test funzionale del fallback con fix assente/scaduto/accuratezza insufficiente e collaudo su Note10+ e S22 Ultra. Non dichiarare risolto prima delle prove.
