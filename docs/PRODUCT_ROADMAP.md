@@ -2416,3 +2416,13 @@ Ogni fase deve avere: analisi del codice reale, implementazione circoscritta, te
 - I vecchi record sveglia senza il nuovo campo restano compatibili: la località è opzionale e il decoder usa stringa vuota. Nessuna migrazione distruttiva.
 - Nessuna acquisizione GPS automatica quando si imposta la sveglia, nessun tracking e nessuna nuova autorizzazione Android: l'utente decide se indicare una località di riserva. Questa scelta evita di memorizzare coordinate precise e funziona anche quando il GPS non è disponibile al mattino.
 - Test aggiunto per persistenza della località e decodifica dei record legacy. Da completare: CI esatta, test funzionale del fallback con fix assente/scaduto/accuratezza insufficiente e collaudo su Note10+ e S22 Ultra. Non dichiarare risolto prima delle prove.
+
+
+## 2026-12-01 — Coerenza nel cambio lingua e dialetto durante Gemini Live
+
+- Rafforzare le istruzioni runtime affinché le richieste esplicite di dialetto (in particolare siciliano palermitano) vengano trattate come cambi di stile conversazionale, non come richiesta di installare un pacchetto lingua Android.
+- Il siciliano usa il locale tecnico italiano it-IT; il modello deve comunque produrre lessico, modi di dire e struttura colloquiale siciliana, senza rifiutare o ricadere automaticamente nell'italiano standard.
+- Distinguere la capacità di generare testo/parlato con stile regionale dalla garanzia di un modello vocale nativo: non promettere autenticità fonetica perfetta, ma non usare tale limite per negare il dialetto.
+- Le richieste esplicite successive prevalgono immediatamente, mantenendo identità, personalità, genere e voce Gemini selezionata.
+- Aggiunto test strumentale che verifica la presenza delle regole nel system prompt. Da completare: test conversazionali ripetuti in sessioni Live, cambi siciliano→italiano→siciliano e verifica della persistenza (la richiesta vocale cambia la sessione corrente; la selezione permanente resta quella delle impostazioni finché non viene cambiata lì).
+- Limite noto: le istruzioni del prompt riducono le risposte incoerenti ma non garantiscono da sole il 100% di aderenza del modello generativo. Per la persistenza vocale delle preferenze servirà una futura azione esplicita di aggiornamento impostazioni con conferma.
