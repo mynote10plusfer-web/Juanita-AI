@@ -65,6 +65,7 @@ fun AlarmSection(panel: Color, gold: Color, assistantName: String) {
     var status by remember { mutableStateOf("Sveglie indipendenti salvate sul dispositivo · nessun servizio a pagamento.") }
     var editingId by remember { mutableStateOf<String?>(null) }
     var label by remember { mutableStateOf("") }
+    var weatherLocality by remember { mutableStateOf("") }
     var hour by remember { mutableStateOf(7) }
     var minute by remember { mutableStateOf(0) }
     var days by remember { mutableStateOf(setOf<DayOfWeek>()) }
@@ -82,6 +83,7 @@ fun AlarmSection(panel: Color, gold: Color, assistantName: String) {
     fun openEditor(alarm: JuanitaAlarm?) {
         editingId = alarm?.id ?: UUID.randomUUID().toString()
         label = alarm?.label.orEmpty()
+        weatherLocality = alarm?.weatherLocality.orEmpty()
         hour = alarm?.schedule?.hour ?: 7
         minute = alarm?.schedule?.minute ?: 0
         days = alarm?.schedule?.repeatDays ?: setOf(
@@ -114,7 +116,8 @@ fun AlarmSection(panel: Color, gold: Color, assistantName: String) {
                 repeatDays = if (oneTimeMode) emptySet() else days,
                 oneShotAtEpochMillis = dateEpoch,
                 enabled = true
-            )
+            ),
+            weatherLocality = weatherLocality.trim().take(120)
         )
         if (!store.upsert(record)) {
             status = "Non sono riuscita a salvare la sveglia nella memoria locale."
@@ -360,6 +363,14 @@ fun AlarmSection(panel: Color, gold: Color, assistantName: String) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(value = label, onValueChange = { label = it.take(80) },
                         label = { Text("Etichetta (facoltativa)") }, singleLine = true)
+                    OutlinedTextField(
+                        value = weatherLocality,
+                        onValueChange = { weatherLocality = it.take(120) },
+                        label = { Text("Località meteo di riserva (facoltativa)") },
+                        placeholder = { Text("Es. Adeje, Los Cristianos") },
+                        supportingText = { Text("Usata solo se al risveglio Android non trova la posizione attuale. Se ti sposti, il meteo attuale ha la precedenza.") },
+                        singleLine = true
+                    )
                     Text(String.format(Locale.getDefault(), "%02d:%02d", hour, minute), color = Color.White, fontSize = 32.sp)
                     Button(onClick = {
                         TimePickerDialog(context, { _, h, m -> hour = h; minute = m }, hour, minute, true).show()
