@@ -10,6 +10,7 @@ class LiveRegionalDialectSwitchMatcherTest {
         assertEquals("Sicilian", LiveRegionalDialectSwitchMatcher.match("Parla in dialetto siciliano")?.variety)
         assertEquals("Sicilian", LiveRegionalDialectSwitchMatcher.match("Parrami in sicilianu")?.variety)
         assertEquals("Catanese", LiveRegionalDialectSwitchMatcher.match("Parla nel dialetto catanese")?.variety)
+        assertEquals("X", LiveRegionalDialectSwitchMatcher.match("Speak in the X dialect")?.variety)
     }
 
     @Test
