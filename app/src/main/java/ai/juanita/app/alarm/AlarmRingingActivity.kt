@@ -168,7 +168,7 @@ class AlarmRingingActivity : ComponentActivity() {
             val assistantName = selectedIdentity?.displayName
                 ?: preferences.assistantName.ifBlank { AssistantPreferences.DEFAULT_ASSISTANT_NAME }
             val briefing = withContext(Dispatchers.IO) {
-                MorningBriefingContext.build(this@AlarmRingingActivity, languageTag)
+                MorningBriefingContext.build(this@AlarmRingingActivity, languageTag, alarmId = alarmId)
             }
             val identityGuidance = selectedIdentity?.toSystemInstruction() ?: """
                 ASSISTANT IDENTITY: You are $assistantName, a personal voice assistant.
