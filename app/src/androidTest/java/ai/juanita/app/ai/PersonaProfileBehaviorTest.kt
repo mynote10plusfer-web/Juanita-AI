@@ -8,6 +8,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PersonaProfileBehaviorTest {
     @Test
+    fun systemInstructionHonorsExplicitSicilianDialectRequestsWithoutClaimingNativeVoice() {
+        val instruction = PersonaProfile().toSystemInstruction("Italiano", "Italiano")
+
+        assertTrue(instruction.contains("parla in dialetto siciliano"))
+        assertTrue(instruction.contains("immediately answer in understandable conversational Sicilian"))
+        assertTrue(instruction.contains("Do not refuse, say the dialect is unsupported"))
+        assertTrue(instruction.contains("base locale is it-IT"))
+        assertTrue(instruction.contains("does not promise a native Sicilian voice model"))
+        assertTrue(instruction.contains("A later explicit request for another dialect or standard language overrides"))
+    }
+
+    @Test
     fun systemInstructionContainsContextualConversationRules() {
         val instruction = PersonaProfile().toSystemInstruction("Italiano", "Italiano")
 
