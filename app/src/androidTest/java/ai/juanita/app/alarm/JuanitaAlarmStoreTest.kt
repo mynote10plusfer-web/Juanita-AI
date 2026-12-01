@@ -28,6 +28,28 @@ class JuanitaAlarmStoreTest {
     }
 
     @Test
+    fun persistsOptionalWeatherFallbackLocalityAndKeepsLegacyAlarmsCompatible() {
+        val store = JuanitaAlarmStore(context)
+        val alarm = JuanitaAlarm(
+            id = "with-weather-fallback",
+            label = "Casa",
+            schedule = AlarmSchedule(7, 0, setOf(DayOfWeek.MONDAY)),
+            weatherLocality = "Adeje, Tenerife"
+        )
+        assertTrue(store.upsert(alarm))
+        assertEquals("Adeje, Tenerife", store.find(alarm.id)?.weatherLocality)
+
+        // Existing records without the optional JSON field continue to decode unchanged.
+        prefs.edit().putString(
+            "alarms_v2",
+            """[{"id":"legacy-without-locality","label":"Vecchia","hour":6,"minute":30,"days":[1],"oneShotAt":0,"enabled":true}]"""
+        ).commit()
+        val legacy = store.find("legacy-without-locality")
+        assertNotNull(legacy)
+        assertEquals("", legacy?.weatherLocality)
+    }
+
+    @Test
     fun storesDifferentTimesForDifferentWeekdaysAsIndependentAlarms() {
         val store = JuanitaAlarmStore(context)
         val monday = JuanitaAlarm(
