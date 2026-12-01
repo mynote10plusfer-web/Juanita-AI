@@ -8,17 +8,22 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PersonaProfileBehaviorTest {
     @Test
-    fun systemInstructionHonorsRequestsForAnyItalianRegionalDialectWithoutClaimingNativeVoice() {
+    fun systemInstructionHonorsRegionalVarietyRequestsAcrossLanguages() {
         val instruction = PersonaProfile().toSystemInstruction("Italiano", "Italiano")
 
         assertTrue(instruction.contains("parla napoletano"))
         assertTrue(instruction.contains("dialetto ligure"))
-        assertTrue(instruction.contains("ALL Italian regional dialects and local varieties"))
+        assertTrue(instruction.contains("parla ceco moravo"))
+        assertTrue(instruction.contains("Moravian Czech"))
+        assertTrue(instruction.contains("Bavarian"))
+        assertTrue(instruction.contains("Andalusian Spanish"))
+        assertTrue(instruction.contains("Quebec French"))
         assertTrue(instruction.contains("whether or not a dedicated preset exists in the app"))
         assertTrue(instruction.contains("make a good-faith attempt immediately"))
         assertTrue(instruction.contains("Do not refuse merely because the dialect is not listed as a preset"))
+        assertTrue(instruction.contains("spoken request overrides the currently selected regional profile"))
         assertTrue(instruction.contains("does not guarantee a native accent"))
-        assertTrue(instruction.contains("A later explicit request for another dialect or standard language overrides"))
+        assertTrue(instruction.contains("A later explicit request for another dialect, variety or standard language overrides"))
     }
 
     @Test
