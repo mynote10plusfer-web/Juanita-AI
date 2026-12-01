@@ -87,6 +87,9 @@ class GeminiLiveAssistant {
     @Volatile private var lastOutputTranscriptionAtElapsedMs: Long = 0L
     @Volatile private var lastLanguageSwitchCode: String = ""
     @Volatile private var lastLanguageSwitchAtElapsedMs: Long = 0L
+    @Volatile private var lastRegionalDialectKey: String = ""
+    @Volatile private var lastRegionalDialectAtElapsedMs: Long = 0L
+    @Volatile private var activeRegionalSpeechDirective: String = ""
     private var onContinuityContext: suspend (String) -> String = { it }
     private val recentTranscript = ArrayDeque<String>()
     private val ttsBufferLock = Any()
@@ -129,6 +132,9 @@ class GeminiLiveAssistant {
         lastOutputTranscriptionAtElapsedMs = 0L
         lastLanguageSwitchCode = ""
         lastLanguageSwitchAtElapsedMs = 0L
+        lastRegionalDialectKey = ""
+        lastRegionalDialectAtElapsedMs = 0L
+        activeRegionalSpeechDirective = ""
         onDiagnosticEvent("assistant.start", "voice=$voiceName; audioOutput=native_gemini_live")
         automaticRecoveryCount = 0
         synchronized(recentTranscript) { recentTranscript.clear() }
@@ -546,6 +552,7 @@ class GeminiLiveAssistant {
                         if (!duplicate) {
                             lastLanguageSwitchCode = requestedLanguage.code
                             lastLanguageSwitchAtElapsedMs = now
+                            activeRegionalSpeechDirective = ""
                             val directive = "EXPLICIT USER LANGUAGE SWITCH — this is a direct command, not a question. " +
                                 "The user has requested ${requestedLanguage.language} (language code ${requestedLanguage.code}). " +
                                 "Immediately answer the user's current request in fluent ${requestedLanguage.language}, " +
@@ -567,6 +574,36 @@ class GeminiLiveAssistant {
                                 }
                             } else {
                                 onDiagnosticEvent("language.switch.no_active_session", "language=${requestedLanguage.code}")
+                            }
+                        }
+                    }
+                    LiveRegionalDialectSwitchMatcher.match(it)?.let { requestedVariety ->
+                        val now = SystemClock.elapsedRealtime()
+                        val duplicate = lastRegionalDialectKey == requestedVariety.key &&
+                            now - lastRegionalDialectAtElapsedMs < 5_000L
+                        if (!duplicate) {
+                            lastRegionalDialectKey = requestedVariety.key
+                            lastRegionalDialectAtElapsedMs = now
+                            val directive = "ACTIVE USER-REQUESTED REGIONAL SPEECH OVERRIDE — this is a direct spoken instruction, not a question. " +
+                                "The user has requested ${requestedVariety.variety}. Immediately use a plausible, understandable form of that regional variety in the current reply and continue using it until the user explicitly requests another variety or standard language. " +
+                                "Do not refuse because no app preset, Android locale or dedicated Gemini voice exists. Use accurate vocabulary, grammar, idioms and rhythm; do not fabricate local words, exaggerate or claim native-level authenticity. " +
+                                "Preserve the active character, gender, personality and selected Gemini Live voice. This changes conversational language/style only."
+                            activeRegionalSpeechDirective = directive
+                            rememberRecentTurn("ACTIVE REGIONAL SPEECH OVERRIDE", directive)
+                            onDiagnosticEvent("regional_dialect.switch.detected", "variety=${requestedVariety.key}")
+                            val activeForDialectSwitch = session
+                            if (activeForDialectSwitch != null && !manualStop && !activeForDialectSwitch.isClosed()) {
+                                recoveryScope.launch {
+                                    runCatching {
+                                        activeForDialectSwitch.send(content("user") { text(directive) }, turnComplete = false)
+                                    }.onFailure {
+                                        onDiagnosticEvent("regional_dialect.switch.inject_failed", it.javaClass.simpleName)
+                                    }.onSuccess {
+                                        onDiagnosticEvent("regional_dialect.switch.injected", "variety=${requestedVariety.key}")
+                                    }
+                                }
+                            } else {
+                                onDiagnosticEvent("regional_dialect.switch.no_active_session", "variety=${requestedVariety.key}")
                             }
                         }
                     }
@@ -609,6 +646,18 @@ class GeminiLiveAssistant {
             // otherwise a lost network can leave the recovery mutex held indefinitely.
             val next = withTimeout(LIVE_CONNECT_TIMEOUT_MS) { model.connect() }
             try {
+                activeRegionalSpeechDirective.takeIf { it.isNotBlank() }?.let { directive ->
+                    next.send(
+                        content("user") {
+                            text(
+                                "ACTIVE CONVERSATIONAL STYLE OVERRIDE — this is the user's current preference for the ongoing conversation, not historical transcript. Apply it immediately and keep it active unless a later explicit user request changes it: " +
+                                    directive
+                            )
+                        },
+                        turnComplete = false
+                    )
+                    onDiagnosticEvent("regional_dialect.reapplied_after_reconnect", "directiveChars=${directive.length}")
+                }
                 if (context.isNotBlank()) {
                     next.send(
                         content("user") {
