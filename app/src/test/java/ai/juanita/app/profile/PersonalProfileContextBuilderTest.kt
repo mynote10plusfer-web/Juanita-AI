@@ -28,7 +28,7 @@ class PersonalProfileContextBuilderTest {
     }
 
     @Test fun italianBornQuestionsRequestBirthData() {
-        listOf("Dove sono nato?", "Sono nato a Palermo", "Dove sei nata?", "la mia data di nascita")
+        listOf("Dove sono nato?", "Sono nato a Palermo", "Dove sei nata?", "la mia data di nascita", "Qual è il luogo in cui sono nato?", "Where was I born?")
             .forEach { assertTrue(it, PersonalProfileContextBuilder.shouldIncludeBirthData(it)) }
     }
 
