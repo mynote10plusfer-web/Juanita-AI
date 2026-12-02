@@ -2466,3 +2466,13 @@ Ogni fase deve avere: analisi del codice reale, implementazione circoscritta, te
 - Il GPS/fused location resta prioritario quando fornisce un fix valido; in caso di permesso assente, fix mancante, scaduto o impreciso viene usata la località configurata.
 - Nessun tracking, nuova autorizzazione o memorizzazione di coordinate GPS; la località viene geocodificata al momento della richiesta meteo.
 - Da verificare con CI e prova reale sulla sveglia del dispositivo: GPS disponibile e GPS non disponibile.
+
+
+## 2026-12-02 — Ultima posizione GPS valida per il meteo della sveglia
+
+- Aggiunto un archivio locale a singolo elemento: conserva soltanto l'ultimo fix GPS valido, con coordinate, data/ora, accuratezza e un'etichetta facoltativa. Ogni nuovo fix valido sostituisce il precedente; nessuna cronologia degli spostamenti, sincronizzazione cloud o tracking continuo.
+- La posizione viene aggiornata quando il normale contesto posizione dell'assistente ottiene un fix recente e anche quando il briefing meteo della sveglia acquisisce un nuovo fix.
+- Al briefing la precedenza è: località esplicita impostata per quella sveglia; altrimenti GPS attuale valido; altrimenti ultima posizione GPS salvata (massimo 7 giorni); infine località di emergenza configurabile (inizialmente Adeje).
+- Il GPS salvato viene validato per coordinate, timestamp e accuratezza; i fix non validi o più vecchi di 7 giorni non vengono usati.
+- Nessuna autorizzazione di localizzazione in background e nessuna richiesta periodica di GPS: se il telefono si sposta e l'app non ottiene un nuovo fix, la sveglia può usare soltanto l'ultima posizione nota. Un aggiornamento garantito a intervalli anche con app non utilizzata richiederebbe una diversa scelta su permessi e consumi.
+- Da completare: test JVM/instrumentation del salvataggio, sostituzione, scadenza e precedenza; CI esatta; prova fisica su Note10+ e S22 Ultra, sia con GPS disponibile sia senza rete/posizione.
