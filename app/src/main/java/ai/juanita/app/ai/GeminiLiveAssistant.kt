@@ -1193,7 +1193,7 @@ class GeminiLiveAssistant {
             // classified as stalled again before the user speaks.
             lastInputTranscriptionAtElapsedMs = 0L
             lastOutputTranscriptionAtElapsedMs = 0L
-            onConnectionState("Connessione ripristinata: Juanita è di nuovo in ascolto.")
+            onConnectionState("Connessione ripristinata.")
             return@withLock
         } catch (failure: Exception) {
             onDiagnosticEvent("recovery.attempt.exception", "${failure.javaClass.simpleName}: ${failure.message.orEmpty()}")
