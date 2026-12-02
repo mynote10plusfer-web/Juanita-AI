@@ -2565,6 +2565,6 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 
 ### Stato di partenza verificato il 2026-12-02
 
-- PR #58: draft/open/unmerged, branch `integration/unified-rollup-2026-11-18`; HEAD sorgente verificato: `317a73828066e37b76bf4cbdd02c0c903bf89c5b`.
+- PR #58: draft/open/unmerged, branch `integration/unified-rollup-2026-11-18`; HEAD del codice applicativo verificato per la build correttiva: `317a73828066e37b76bf4cbdd02c0c903bf89c5b`. Questo aggiornamento documentale della roadmap è il commit `94840f7be62b1c70423639b6e0d66f2c636f615c`.
 - Candidato correttivo: 0.11.19 / versionCode 58. Android CI run 46969164321: build debug di test, test JVM, compilazione strumentali, validazione modello wake e test strumentali API 31 conclusi con successo; Detekt risulta skipped. Signed Release run 46969164363 conclusa con successo, inclusa verifica APK firmata e upload. Questo conferma la CI/release candidate, non il test fisico sui telefoni né l'avvenuta installazione.
 - Nessuna implementazione delle fasi MEM-0–MEM-7 è dichiarata completata da questa voce: la prima attività dopo la build correttiva è l'audit MEM-0 e la matrice di copertura, non una riscrittura alla cieca.
