@@ -57,7 +57,7 @@ object PersonalProfileContextBuilder {
             "tema natale", "carta natale", "segno lunare"
         )
         if (phrases.any { it in normalized }) return true
-        return Regex("""\\b(nato|nata|nati|nate|nascere|nascita)\\b""").containsMatchIn(normalized)
+        return Regex("""\b(nato|nata|nati|nate|nascere|nascita)\b""").containsMatchIn(normalized)
     }
 
     private val BIRTH_KEYS = setOf(
