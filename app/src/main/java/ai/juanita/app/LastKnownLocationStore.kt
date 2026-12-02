@@ -2,6 +2,7 @@ package ai.juanita.app
 
 import android.content.Context
 import android.location.Location
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /**
@@ -37,8 +38,8 @@ object LastKnownLocationStore {
         ) return
 
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_LATITUDE, location.latitude.toString())
-            .putString(KEY_LONGITUDE, location.longitude.toString())
+            .putString(KEY_LATITUDE, String.format(Locale.US, "%.4f", location.latitude))
+            .putString(KEY_LONGITUDE, String.format(Locale.US, "%.4f", location.longitude))
             .putLong(KEY_CAPTURED_AT, location.time)
             .putFloat(KEY_ACCURACY, location.accuracy)
             .putString(KEY_LABEL, label.take(120))
