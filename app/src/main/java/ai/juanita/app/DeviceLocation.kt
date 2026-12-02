@@ -63,6 +63,8 @@ suspend fun readDeviceLocationContext(context: Context): String? = withContext(D
             }
     }.getOrNull().orEmpty().ifBlank { "Località non identificata" }
 
+    LastKnownLocationStore.save(context, location, place)
+
     val latitude = String.format(Locale.US, "%.5f", location.latitude)
     val longitude = String.format(Locale.US, "%.5f", location.longitude)
     val accuracy = if (location.hasAccuracy()) location.accuracy.toInt() else -1
