@@ -1081,11 +1081,34 @@ class GeminiLiveAssistant {
                     recoverAfterServerDisconnect(activeSession)
                     break
                 }
+
+                // The SDK-managed audio helper can remain marked active even when a Live
+                // turn has silently stopped producing a reply. We cannot inspect its PCM
+                // without opening a competing microphone, so use the existing server-side
+                // input/output transcriptions as a conservative stalled-turn signal.
+                val now = SystemClock.elapsedRealtime()
+                if (shouldRecoverForMissingResponse(
+                        lastInputTranscriptionAtElapsedMs,
+                        lastOutputTranscriptionAtElapsedMs,
+                        now
+                    )
+                ) {
+                    onDiagnosticEvent(
+                        "health.response_stalled",
+                        "inputAgeMs=${now - lastInputTranscriptionAtElapsedMs}; outputAfterInput=false"
+                    )
+                    Log.w(TAG, "Live turn produced no assistant transcription before timeout; starting controlled recovery")
+                    recoverAfterServerDisconnect(activeSession, reason = "user_turn_no_response")
+                    break
+                }
             }
         }
     }
 
-    private suspend fun recoverAfterServerDisconnect(expected: LiveSession) = recoveryMutex.withLock {
+    private suspend fun recoverAfterServerDisconnect(
+        expected: LiveSession,
+        reason: String = "server_disconnect"
+    ) = recoveryMutex.withLock {
         if (manualStop || session !== expected) return@withLock
         if (automaticRecoveryCount >= MAX_AUTOMATIC_RECOVERIES) {
             Log.w(TAG, "Automatic Live recovery limit reached; stopping instead of creating more audio pipelines")
@@ -1097,7 +1120,13 @@ class GeminiLiveAssistant {
         automaticRecoveryCount += 1
         onDiagnosticEvent("recovery.begin", "attempt=$automaticRecoveryCount")
         Log.i(TAG, "Starting controlled Live recovery #$automaticRecoveryCount")
-        onConnectionState("La connessione vocale si sta rinnovando…")
+        onConnectionState(
+            if (reason == "user_turn_no_response") {
+                "La risposta vocale sembra essersi bloccata. Ti avviso e provo a riconnettermi…"
+            } else {
+                "La connessione vocale si sta rinnovando…"
+            }
+        )
         healthJob?.cancel()
         stabilityJob?.cancel()
         session = null
@@ -1159,7 +1188,12 @@ class GeminiLiveAssistant {
             if (session !== next || !isAudioPipelineHealthy(next)) {
                 throw IllegalStateException("La nuova sessione Live non ha mantenuto attivo il ricevitore audio")
             }
-            onConnectionState("Juanita è di nuovo in ascolto.")
+            // The interrupted turn has been carried into the continuity context.
+            // Clear its watchdog timestamps so a recovered session is not immediately
+            // classified as stalled again before the user speaks.
+            lastInputTranscriptionAtElapsedMs = 0L
+            lastOutputTranscriptionAtElapsedMs = 0L
+            onConnectionState("Connessione ripristinata: Juanita è di nuovo in ascolto.")
             return@withLock
         } catch (failure: Exception) {
             onDiagnosticEvent("recovery.attempt.exception", "${failure.javaClass.simpleName}: ${failure.message.orEmpty()}")
@@ -1342,6 +1376,17 @@ class GeminiLiveAssistant {
 
         private const val TAG = "GeminiLiveAssistant"
         private const val MAX_AUTOMATIC_RECOVERIES = 1
+        internal const val LIVE_NO_RESPONSE_TIMEOUT_MS = 45_000L
+        internal fun shouldRecoverForMissingResponse(
+            lastInputAtElapsedMs: Long,
+            lastOutputAtElapsedMs: Long,
+            nowElapsedMs: Long
+        ): Boolean =
+            lastInputAtElapsedMs > 0L &&
+                lastInputAtElapsedMs > lastOutputAtElapsedMs &&
+                nowElapsedMs >= lastInputAtElapsedMs &&
+                nowElapsedMs - lastInputAtElapsedMs >= LIVE_NO_RESPONSE_TIMEOUT_MS
+
         private const val LIVE_CONNECT_TIMEOUT_MS = 20_000L
         private const val TTS_TRANSCRIPT_SETTLE_MS = 650L
 
