@@ -46,6 +46,8 @@ import ai.juanita.app.vision.JuanitaImageSearch
 import ai.juanita.app.vision.VisualSearchResult
 import ai.juanita.app.voice.ConfirmedVoiceTermCorrection
 import ai.juanita.app.voice.VoiceTermNormalizer
+import ai.juanita.app.voice.EmergencyConnectionAnnouncer
+import java.util.Locale
 import java.time.LocalDate
 import java.time.Period
 import java.util.UUID
@@ -76,6 +78,7 @@ private enum class VoiceLifecycleState { IDLE, STARTING, ACTIVE, STOPPING, ERROR
 
 /** Owns Gemini Live independently from the Activity; starts only after user consent. */
 class JuanitaVoiceService : Service() {
+    private var emergencyConnectionAnnouncer: EmergencyConnectionAnnouncer? = null
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val assistant = GeminiLiveAssistant()
     private val voiceDiagnostics by lazy { VoiceDiagnosticLog(applicationContext) }
@@ -225,6 +228,7 @@ class JuanitaVoiceService : Service() {
         memoryStore = EncryptedMemoryStore.getInstance(applicationContext)
         automaticMemoryEngine = AutomaticMemoryEngine(memoryStore)
         personalProfileStore = PersonalProfileStore(applicationContext)
+        emergencyConnectionAnnouncer = EmergencyConnectionAnnouncer(applicationContext)
         createNotificationChannel()
         runCatching {
             androidx.core.content.ContextCompat.registerReceiver(
@@ -888,17 +892,26 @@ class JuanitaVoiceService : Service() {
                                     else "Profile fields updated or removed: " + saved.joinToString(", ") + "."
                                 },
                                 onConnectionState = { status ->
-                                    voiceDiagnostics.event("connection.state", status)
-                                    _state.value = status
-                                    updateNotification(status)
+                                    val displayName = selectedIdentity?.displayName?.takeIf { it.isNotBlank() } ?: "Assistente"
+                                    val displayStatus = if (status.startsWith("Connessione ripristinata", ignoreCase = true)) {
+                                        "Connessione ripristinata: $displayName è di nuovo in ascolto."
+                                    } else status
+                                    voiceDiagnostics.event("connection.state", displayStatus)
+                                    _state.value = displayStatus
+                                    updateNotification(displayStatus)
+                                    emergencyConnectionAnnouncer?.announceIfDisplayOff(
+                                        displayStatus,
+                                        displayName,
+                                        selectedIdentity?.preferredLanguageTag ?: Locale.getDefault().toLanguageTag()
+                                    )
                                     // A failed reconnect must not leave a foreground service,
                                     // microphone pipeline or partial CPU wake lock running forever.
-                                    if (status.startsWith("Connessione vocale interrotta", ignoreCase = true)) {
+                                    if (displayStatus.startsWith("Connessione vocale interrotta", ignoreCase = true)) {
                                         // Preserve the encrypted snapshot so a manual restart can
                                         // resume the interrupted topic instead of starting blank.
                                         requestStop(
                                             preserveContinuitySnapshot = true,
-                                            finalMessage = status
+                                            finalMessage = displayStatus
                                         )
                                     }
                                 },
@@ -1800,6 +1813,8 @@ class JuanitaVoiceService : Service() {
 
     override fun onDestroy() {
         voiceDiagnostics.event("service.destroyed", "lifecycle=$lifecycleState")
+        emergencyConnectionAnnouncer?.shutdown()
+        emergencyConnectionAnnouncer = null
         wakeWordRequested = false
         wakeRecoveryJob?.cancel()
         wakeRecoveryJob = null
