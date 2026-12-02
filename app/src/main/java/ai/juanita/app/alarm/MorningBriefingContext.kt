@@ -1,5 +1,7 @@
 package ai.juanita.app.alarm
 
+import ai.juanita.app.LastKnownLocationStore
+
 import android.Manifest
 import android.util.Xml
 import android.app.AlarmManager
