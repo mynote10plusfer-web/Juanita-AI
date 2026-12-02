@@ -206,7 +206,7 @@ fun AlarmSection(panel: Color, gold: Color, assistantName: String) {
         Text("Il saluto, il giorno e l'ora restano sempre attivi. Se disattivi una voce, Juanita non la cercherà e non la leggerà.",
             color = Color(0xFF9A9DA4), fontSize = 11.sp)
 
-        Text("LOCALITÀ METEO PREDEFINITA", color = gold, fontSize = 13.sp)
+        Text("LOCALITÀ METEO DI EMERGENZA", color = gold, fontSize = 13.sp)
         OutlinedTextField(
             value = defaultWeatherLocality,
             onValueChange = { value ->
@@ -216,7 +216,7 @@ fun AlarmSection(panel: Color, gold: Color, assistantName: String) {
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Città o località") },
             placeholder = { Text("Adeje, Tenerife, Spagna") },
-            supportingText = { Text("Preimpostata su Adeje. Se il GPS non è disponibile, Juanita userà questa località. Una località specifica inserita in una singola sveglia ha la precedenza.") },
+            supportingText = { Text("Juanita prova prima il GPS attuale, poi l’ultima posizione valida salvata sul telefono. Usa questa località soltanto se non esiste una posizione GPS utilizzabile. Una località specifica della singola sveglia ha la precedenza.") },
             singleLine = true
         )
 
