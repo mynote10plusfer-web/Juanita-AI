@@ -2458,3 +2458,11 @@ Ogni fase deve avere: analisi del codice reale, implementazione circoscritta, te
 - Il riconoscitore include alias comuni (siciliano/sicilianu, napoletano, ligure, veneto, ceco moravo, bavarese, andaluso, francese del Québec) e un fallback aperto per richieste esplicite del tipo «parla nel dialetto catanese» o «speak in the X dialect», così le varietà non ancora elencate non dipendono da un catalogo chiuso.
 - Aggiunti test JVM per varietà note, un nome locale non presente nel catalogo (catanese) e per evitare attivazioni su semplici menzioni o richieste negate.
 - Verifiche ancora necessarie: CI sull'HEAD aggiornato, revisione dei casi di trascrizione ambigua, test reali Gemini Live con cambio dialetto e riconnessione/riavvio, inclusa una prova prolungata. Il prompt e il matcher non garantiscono la pronuncia nativa o il 100% di accuratezza; l'obiettivo è impedire che il runtime perda un comando regionale esplicito.
+
+
+## 2026-12-02 — Località meteo predefinita per la sveglia
+- La località di riserva non è più lasciata vuota per impostazione iniziale: default locale `Adeje, Tenerife, Spain`.
+- Impostazioni sveglia: campo globale modificabile e persistito sul dispositivo; la località specifica della singola sveglia, se compilata, prevale.
+- Il GPS/fused location resta prioritario quando fornisce un fix valido; in caso di permesso assente, fix mancante, scaduto o impreciso viene usata la località configurata.
+- Nessun tracking, nuova autorizzazione o memorizzazione di coordinate GPS; la località viene geocodificata al momento della richiesta meteo.
+- Da verificare con CI e prova reale sulla sveglia del dispositivo: GPS disponibile e GPS non disponibile.
