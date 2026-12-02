@@ -32,6 +32,7 @@ import ai.juanita.app.identity.CharacterNameMatcher
 import ai.juanita.app.identity.toSystemInstruction
 import ai.juanita.app.profile.PersonalProfile
 import ai.juanita.app.profile.PersonalProfileStore
+import ai.juanita.app.profile.PersonalProfileContextBuilder
 import ai.juanita.app.presence.WakeWordModelInstaller
 import ai.juanita.app.presence.SherpaOfflineWakeWordDetector
 import ai.juanita.app.presence.BackgroundLiveSafetyPolicy
@@ -541,7 +542,7 @@ class JuanitaVoiceService : Service() {
                                     PersonalProfile()
                                 }
                             }
-                            val profileContext = buildPersonalProfileContext(loadedProfile)
+                            val profileContext = PersonalProfileContextBuilder.build(loadedProfile)
                             val (profileOpeningPrompt, profilePromptKey) = if (
                                 initialPrompt.isBlank() && alarmId == null && previewDurationMillis == 0L
                             ) nextProfileOpeningPrompt(loadedProfile) else ("" to null)
@@ -835,17 +836,10 @@ class JuanitaVoiceService : Service() {
                                         activeSessionId = conversationId
                                     )
                                     val profile = personalProfileStore.load()
-                                    val queryText = query.lowercase(java.util.Locale.ROOT)
-                                    val includeBirth = listOf("birth", "birthday", "nasc", "oroscop", "horosc", "astrolog", "ascendente", "ascendant", "luna", "moon", "tema natale", "natal chart")
-                                        .any { it in queryText }
-                                    val selected = profile.fields.filterKeys { key ->
-                                        key !in setOf(PersonalProfile.CURRENT_LOCALITY) &&
-                                            (key !in setOf(PersonalProfile.BIRTH_DATE, PersonalProfile.BIRTH_TIME, PersonalProfile.BIRTH_PLACE) || includeBirth)
-                                    }
-                                    val profileContext = if (selected.isEmpty()) "" else selected.entries.joinToString(
-                                        prefix = "\nProfilo personale salvato (dati confermati dall'utente; non sono inferenze):\n",
-                                        separator = "\n"
-                                    ) { (key, field) -> "- $key: ${field.value}" }
+                                    val profileContext = PersonalProfileContextBuilder.build(
+                                        profile,
+                                        includeBirthData = PersonalProfileContextBuilder.shouldIncludeBirthData(query)
+                                    )
                                     listOf(archive, profileContext).filter { it.isNotBlank() }.joinToString("\n")
                                 },
                                 onContinuityContext = { recentTranscript ->
@@ -1499,38 +1493,6 @@ class JuanitaVoiceService : Service() {
                 startWakeDetector()
             }
         }
-    }
-
-    /**
-     * Build a small, explicit profile context for the next Live session.
-     * The profile is encrypted separately from transcripts and curated memories.
-     */
-    private fun buildPersonalProfileContext(profile: PersonalProfile): String {
-        if (profile.fields.isEmpty()) return ""
-        val labels = mapOf(
-            PersonalProfile.PREFERRED_NAME to "Preferred name",
-            PersonalProfile.BIRTH_DATE to "Birth date",
-            PersonalProfile.LANGUAGES to "Languages",
-            PersonalProfile.HOME_LOCALITY to "Home locality",
-            PersonalProfile.INTERESTS to "Interests",
-            PersonalProfile.LIFESTYLE to "Lifestyle",
-            PersonalProfile.GOALS to "Goals",
-            PersonalProfile.ASSISTANCE_PREFERENCES to "Assistance preferences"
-        )
-        val lines = profile.fields.mapNotNull { (key, field) ->
-            labels[key]?.let { it + ": " + field.value }
-        }.toMutableList()
-        profile.value(PersonalProfile.BIRTH_DATE)?.let { raw ->
-            runCatching {
-                val birthDate = LocalDate.parse(raw)
-                val age = Period.between(birthDate, LocalDate.now()).years
-                if (age in 0..120) lines += "Age calculated from the user's explicitly provided birth date: " + age
-            }
-        }
-        if (lines.isEmpty()) return ""
-        return "CONFIRMED PERSONAL PROFILE (private local profile; use only when relevant):\n" +
-            lines.joinToString("\n") +
-            "\nThese are user-provided details. Respect corrections and do not ask again for information already present."
     }
 
     private fun nextProfileOpeningPrompt(profile: PersonalProfile): Pair<String, String?> {
