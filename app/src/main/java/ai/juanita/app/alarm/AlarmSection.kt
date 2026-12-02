@@ -66,6 +66,11 @@ fun AlarmSection(panel: Color, gold: Color, assistantName: String) {
     var editingId by remember { mutableStateOf<String?>(null) }
     var label by remember { mutableStateOf("") }
     var weatherLocality by remember { mutableStateOf("") }
+    val weatherPrefs = remember { context.getSharedPreferences("juanita_alarm", Context.MODE_PRIVATE) }
+    var defaultWeatherLocality by remember {
+        mutableStateOf(weatherPrefs.getString("weather_fallback_locality", MorningBriefingContext.DEFAULT_WEATHER_LOCALITY)
+            ?: MorningBriefingContext.DEFAULT_WEATHER_LOCALITY)
+    }
     var hour by remember { mutableStateOf(7) }
     var minute by remember { mutableStateOf(0) }
     var days by remember { mutableStateOf(setOf<DayOfWeek>()) }
@@ -200,6 +205,20 @@ fun AlarmSection(panel: Color, gold: Color, assistantName: String) {
         )
         Text("Il saluto, il giorno e l'ora restano sempre attivi. Se disattivi una voce, Juanita non la cercherà e non la leggerà.",
             color = Color(0xFF9A9DA4), fontSize = 11.sp)
+
+        Text("LOCALITÀ METEO PREDEFINITA", color = gold, fontSize = 13.sp)
+        OutlinedTextField(
+            value = defaultWeatherLocality,
+            onValueChange = { value ->
+                defaultWeatherLocality = value.take(120)
+                weatherPrefs.edit().putString("weather_fallback_locality", value.trim().take(120)).apply()
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Città o località") },
+            placeholder = { Text("Adeje, Tenerife, Spagna") },
+            supportingText = { Text("Preimpostata su Adeje. Se il GPS non è disponibile, Juanita userà questa località. Una località specifica inserita in una singola sveglia ha la precedenza.") },
+            singleLine = true
+        )
 
         Text("LE TUE SVEGLIE", color = gold, fontSize = 13.sp)
         Text("Ogni sveglia è indipendente: puoi impostare lunedì alle 07:00 e martedì alle 07:30, oppure una ripetizione settimanale alla stessa ora.",
