@@ -24,6 +24,7 @@ import com.google.android.gms.tasks.Tasks
 
 /** Builds factual device-local morning context. Missing access is never reported as an empty day. */
 object MorningBriefingContext {
+    const val DEFAULT_WEATHER_LOCALITY = "Adeje, Tenerife, Spain"
     fun build(
         context: Context,
         languageTag: String = Locale.getDefault().toLanguageTag(),
@@ -42,7 +43,13 @@ object MorningBriefingContext {
                 alarmTime.format(DateTimeFormatter.ofPattern("EEEE d MMMM 'at' HH:mm", locale)) + "."
         } ?: "Android reports no upcoming external alarm."
         val calendarText = if (options.calendar) readCalendar(context, now, locale) else "Not requested by the user."
-        val savedWeatherLocality = alarmId?.let { JuanitaAlarmStore(context).find(it)?.weatherLocality }.orEmpty()
+        val alarmWeatherLocality = alarmId?.let { JuanitaAlarmStore(context).find(it)?.weatherLocality }.orEmpty()
+        val configuredDefaultLocality = context.getSharedPreferences("juanita_alarm", Context.MODE_PRIVATE)
+            .getString("weather_fallback_locality", DEFAULT_WEATHER_LOCALITY)
+            ?.trim()
+            ?.takeIf { it.isNotBlank() }
+            ?: DEFAULT_WEATHER_LOCALITY
+        val savedWeatherLocality = alarmWeatherLocality.trim().takeIf { it.isNotBlank() } ?: configuredDefaultLocality
         val weatherText = if (options.weather) readWeather(context, locale, fallbackLocality = savedWeatherLocality) else "Not requested by the user."
         val horoscopeText = if (options.horoscope) {
             runCatching { ai.juanita.app.astrology.AstrologyContext.getReading(context, "daily", "") }
@@ -218,7 +225,7 @@ object MorningBriefingContext {
                 if (fallbackLocality.isBlank()) return reason
                 val saved = readWeather(context, locale, locality = fallbackLocality)
                 return if (saved.startsWith("Weather for ")) {
-                    "Current GPS unavailable ($reason). Using the user-entered fallback locality saved with this alarm, not claiming it is the current location. $saved"
+                    "Current GPS unavailable ($reason). Using the configured fallback locality (alarm-specific or default), not claiming it is the current location. $saved"
                 } else {
                     "$reason Saved alarm locality also unavailable: $saved"
                 }
