@@ -49,8 +49,14 @@ object MorningBriefingContext {
             ?.trim()
             ?.takeIf { it.isNotBlank() }
             ?: DEFAULT_WEATHER_LOCALITY
-        val savedWeatherLocality = alarmWeatherLocality.trim().takeIf { it.isNotBlank() } ?: configuredDefaultLocality
-        val weatherText = if (options.weather) readWeather(context, locale, fallbackLocality = savedWeatherLocality) else "Not requested by the user."
+        val explicitAlarmLocality = alarmWeatherLocality.trim().takeIf { it.isNotBlank() }
+        val weatherText = if (!options.weather) {
+            "Not requested by the user."
+        } else if (explicitAlarmLocality != null) {
+            readWeather(context, locale, locality = explicitAlarmLocality)
+        } else {
+            readWeather(context, locale, fallbackLocality = configuredDefaultLocality)
+        }
         val horoscopeText = if (options.horoscope) {
             runCatching { ai.juanita.app.astrology.AstrologyContext.getReading(context, "daily", "") }
                 .getOrElse { "Horoscope unavailable (${it.javaClass.simpleName}); do not invent a reading." }
@@ -191,7 +197,8 @@ object MorningBriefingContext {
         context: Context,
         locale: Locale = Locale.getDefault(),
         locality: String = "",
-        fallbackLocality: String = ""
+        fallbackLocality: String = "",
+        savedLocationOnly: Boolean = false
     ): String {
         val requestedLocality = locality.trim().take(120)
         val coordinates: Pair<Double, Double>
@@ -222,14 +229,28 @@ object MorningBriefingContext {
             placeLabel = resolved.third
         } else {
             fun useSavedLocality(reason: String): String {
+                val cached = LastKnownLocationStore.load(context)
+                if (cached != null && !savedLocationOnly) {
+                    val savedPositionWeather = readWeather(context, locale, savedLocationOnly = true)
+                    if (savedPositionWeather.startsWith("Weather for ")) {
+                        val ageMinutes = ((System.currentTimeMillis() - cached.capturedAtMillis).coerceAtLeast(0L)) / 60_000L
+                        return "Fresh GPS unavailable ($reason). Using the last valid device position, captured $ageMinutes minutes ago; this is not claimed to be live. $savedPositionWeather"
+                    }
+                }
                 if (fallbackLocality.isBlank()) return reason
                 val saved = readWeather(context, locale, locality = fallbackLocality)
                 return if (saved.startsWith("Weather for ")) {
-                    "Current GPS unavailable ($reason). Using the configured fallback locality (alarm-specific or default), not claiming it is the current location. $saved"
+                    "No usable current or saved GPS position ($reason). Using the configured emergency fallback locality, not claiming it is the current location. $saved"
                 } else {
-                    "$reason Saved alarm locality also unavailable: $saved"
+                    "$reason Configured fallback locality also unavailable: $saved"
                 }
             }
+            if (savedLocationOnly) {
+                val cached = LastKnownLocationStore.load(context)
+                    ?: return "Weather unavailable: no saved device position is available."
+                coordinates = cached.latitude to cached.longitude
+                placeLabel = cached.label.ifBlank { "last saved device location" }
+            } else {
             val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
             val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
             if (!fine && !coarse) return useSavedLocality("Weather unavailable: location permission is missing. Ask the user for a town or city; a locality can be checked without GPS.")
@@ -270,8 +291,10 @@ object MorningBriefingContext {
                 val accuracy = if (location.hasAccuracy() && location.accuracy.isFinite()) location.accuracy.toInt() else -1
                 return useSavedLocality("Weather unavailable: the phone location is not accurate enough (accuracy ${accuracy}m). Ask the user for a town or city.")
             }
+            LastKnownLocationStore.save(context, location, "Posizione del dispositivo")
             coordinates = location.latitude to location.longitude
             placeLabel = "current phone location (fresh fused fix, accuracy ${location.accuracy.toInt()}m)"
+            }
         }
 
         val models = listOf(
