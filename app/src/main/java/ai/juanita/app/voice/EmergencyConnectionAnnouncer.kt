@@ -43,6 +43,7 @@ class EmergencyConnectionAnnouncer(context: Context) {
                 if (result != TextToSpeech.SUCCESS || readyEngine == null) {
                     Log.w(TAG, "Local emergency speech engine is unavailable")
                     pending = null
+                    readyEngine?.shutdown()
                     engine = null
                     return@TextToSpeech
                 }
@@ -66,6 +67,9 @@ class EmergencyConnectionAnnouncer(context: Context) {
                 }.onFailure {
                     Log.w(TAG, "Unable to initialize local emergency speech", it)
                     pending = null
+                    initialized = false
+                    engine?.shutdown()
+                    engine = null
                 }
             }
         }
