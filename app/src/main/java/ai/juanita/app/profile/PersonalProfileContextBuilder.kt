@@ -52,6 +52,8 @@ object PersonalProfileContextBuilder {
         val phrases = listOf(
             "birth", "birthday", "born", "birth place", "birthplace",
             "data di nascita", "luogo di nascita", "ora di nascita",
+            "luogo in cui sono nato", "luogo in cui sono nata", "dove sono originario", "dove sono originaria",
+            "where was i born", "what is my birthplace",
             "sono nato", "sono nata", "dove sono nato", "dove sono nata",
             "compleanno", "nascita", "ascendente", "oroscop", "astrolog",
             "tema natale", "carta natale", "segno lunare"
