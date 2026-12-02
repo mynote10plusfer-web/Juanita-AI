@@ -2503,3 +2503,68 @@ Ogni fase deve avere: analisi del codice reale, implementazione circoscritta, te
 - Il nome pronunciato viene preso dal `displayName` dell'identità effettivamente attiva; non è fissato a Juanita o José. La lingua segue la lingua preferita dell'identità quando il motore locale la supporta, altrimenti usa la lingua predefinita del dispositivo.
 - La notifica Android e lo stato visibile restano attivi. Il fallback vocale viene usato solo a display spento e non apre un secondo microfono.
 - Test JVM aggiunti per messaggi, nome dinamico e lingua. Da completare: CI esatta e prove fisiche con schermo spento, schermo acceso, volume silenziato, TTS non disponibile, identità femminile/maschile e lingue diverse. La voce locale può avere timbro diverso da Gemini Live.
+
+
+---
+
+## 2026-12-02 — Programma strutturale di memoria personale e continuità cognitiva (PR #58)
+
+**Decisione di priorità:** la memoria diventa il principale programma di sviluppo dopo la chiusura e la verifica della build correttiva 0.11.19. Non aggiungere nuove funzioni accessorie né avviare il progetto offline avanzato finché i criteri di affidabilità, recupero e continuità qui sotto non sono soddisfatti. Questa sezione consolida e rende eseguibili le precedenti voci M1–M7; non le cancella e non considera completati i lavori ancora da verificare.
+
+### Obiettivo verificabile
+
+Juanita deve poter conservare i fatti e gli episodi, capire riferimenti e parafrasi, recuperare in modo affidabile ciò che è stato detto, collegare informazioni correlate e riconoscere quando non dispone di prove. Non si cerca di replicare letteralmente un cervello umano: si costruisce una memoria artificiale stratificata, leggera, controllabile e verificabile. Il successo si misura con precisione del richiamo, continuità tra sessioni e assenza di ricordi inventati, non con la quantità di testo archiviato.
+
+### Architettura target a livelli
+
+1. **Archivio episodico cifrato (fonte storica):** conservare le conversazioni complete e i relativi metadati in storage locale cifrato. L'archivio non viene caricato interamente in RAM; le query leggono soltanto i record necessari. Conservare compatibilità con i dati già presenti, chiavi e schema cifrato; nessuna migrazione distruttiva.
+2. **Memoria di lavoro / buffer recente:** mantenere in RAM una finestra strettamente limitata degli ultimi turni completi, con snapshot coerente e aggiornamento immediato. Persistenza asincrona nell'archivio; se la scrittura è in ritardo o fallisce, il contesto della sessione attiva resta recuperabile senza dipendere da un'attesa temporizzata o da una tool call spontanea del modello. Definire limiti espliciti per numero di turni e token/byte, espulsione deterministica e comportamento dopo cambio sessione/riavvio. Non mantenere transcript illimitati in memoria.
+3. **Memoria semantica strutturata (fatti durevoli):** distinguere profilo personale, preferenze, persone/relazioni, progetti, decisioni, eventi, abitudini e fatti provvisori. Ogni elemento deve conservare provenienza (ID conversazione/turno), data di acquisizione e aggiornamento, ambito persona, stato (confermato/provvisorio/dedotto), confidenza motivata e collegamento al fatto sostituito. Le informazioni esplicitamente richieste come “ricorda” hanno percorso deterministico di salvataggio e verifica.
+4. **Riassunti episodici e consolidamento:** dopo una conversazione o in momenti opportunistici, generare un riassunto breve con entità, decisioni, eventi, domande aperte e riferimenti alla fonte. Il consolidamento non deve girare continuamente in background, bloccare la UI o consumare rete/batteria. Deve essere ripetibile e idempotente: un riavvio o un errore non crea duplicati né perde l'episodio originale. L'estrazione automatica resta subordinata ai consensi già scelti dall'utente; non attivare implicitamente opzioni SAFE o invii cloud.
+5. **Memoria associativa:** collegare persone, luoghi, oggetti, date, progetti e conversazioni con relazioni esplicite e reversibili. Un riferimento come “quella moto”, “il progetto di cui parlavamo” o “la persona che ti ho nominato ieri” deve poter essere risolto usando contesto recente e archivio; in caso di più candidati plausibili chiedere un chiarimento invece di indovinare.
+6. **Indice e recupero ibrido:** mantenere ricerca lessicale/full-text locale come base deterministica; aggiungere normalizzazione multilingue, sinonimi controllati, entità, recenza e relazioni. Valutare ricerca semantica/embeddings esclusivamente on-device e solo dopo misure su Note10+ e S22 Ultra; nessun embedding cloud, servizio a pagamento o modello locale pesante introdotto senza approvazione esplicita. Il recupero deve restituire estratti con provenienza e punteggio, non soltanto un testo generico.
+7. **Risoluzione dei conflitti e correzioni:** una correzione esplicita dell'utente prevale sul dato precedente e crea una nuova versione collegata alla precedente. Conservare la provenienza storica senza presentare il valore superato come attuale. Se due fonti sono incompatibili e non c'è una correzione chiara, dichiarare il conflitto o chiedere conferma. Non promuovere inferenze a fatti.
+8. **Contesto fornito a Gemini Live:** prima della risposta, comporre un pacchetto piccolo e ordinato con buffer recente, fatti personali pertinenti, riassunti/estratti storici e stato di conferma. Il recupero dei turni recenti non deve dipendere dal fatto che Gemini decida autonomamente di chiamare un tool. Limitare token e duplicati; non inviare l'intero archivio al modello.
+9. **Osservabilità e controllo utente:** schermata “Come mi ricorda Juanita” nel tab Memoria, con dati personali, persone/relazioni, progetti, preferenze, ricordi recenti, elementi provvisori e informazioni da correggere. Ogni ricordo deve poter mostrare origine/data/stato ed essere modificato o cancellato. Diagnostica privacy-safe su esito e latenza del recupero, fonti consultate, risultati vuoti e fallimenti; mai transcript, audio o dati personali nei log.
+
+### Sequenza vincolante di implementazione
+
+- **MEM-0 — Audit e baseline prima di modificare:** mappare tutte le classi e i flussi attuali di archivio cifrato, buffer live, estrazione, profilo personale, ricerca, richiamo tool, cambio identità, reset e UI. Individuare duplicazioni, punti di perdita, chiamate asincrone e dipendenze dal modello. Produrre una matrice “già presente / incompleto / assente / regressione” e non riscrivere componenti che funzionano senza prova. Salvare fixture anonime e test di baseline.
+- **MEM-1 — Affidabilità della memoria personale e delle correzioni:** rendere deterministico il CRUD dei dati personali e dei fatti esplicitamente confermati; verificare lettura immediata, dopo riavvio, dopo cambio persona e dopo aggiornamento APK. Correggere il problema dei fatti che vengono salvati ma non richiamati. Mantenere le memorie condivise per gruppo di genere (tutte le varianti Juanita condividono il dominio femminile; tutte le varianti José il dominio maschile), mantenendo separate identità, biografie e tratti individuali. Definire esplicitamente quali fatti personali sono condivisi e quali episodi restano privati per identità.
+- **MEM-2 — Buffer recente deterministico e leggero:** unificare snapshot live e archivio asincrono; coprire follow-up, pronomi, parafrasi, correzioni e richieste senza cue lessicali. Imporre budget RAM/contesto e misurare latenza, overflow e comportamento in caso di storage lento/pieno.
+- **MEM-3 — Recupero storico affidabile:** ricerca full-text con ranking per pertinenza, entità, data e recenza; query di prova multilingue e parafrasi; risultati con riferimenti agli episodi originali. Distinguere “nessun risultato” da errore di decrittazione, archivio non disponibile o timeout.
+- **MEM-4 — Consolidamento e riassunti:** pipeline idempotente, limitata e rispettosa dei consensi; i riassunti non sostituiscono mai le conversazioni originali. Verificare che un riassunto non alteri date, numeri, nomi, negazioni o decisioni.
+- **MEM-5 — Associazioni e risoluzione dei riferimenti:** introdurre relazioni esplicite e risoluzione contestuale; disambiguare candidati e chiedere chiarimenti quando necessario. La ricerca semantica locale è un esperimento separato, non prerequisito per una memoria affidabile.
+- **MEM-6 — UI di trasparenza e gestione:** estendere il tab Memoria con panoramica, provenienza, stato, modifica/cancellazione e gestione dei conflitti. Separare reset dei ricordi personali, cancellazione archivio e mantenimento delle identità/personas, rispettando le scelte già definite.
+- **MEM-7 — Benchmark, regressione e rilascio:** suite ripetibile su dati sintetici e fixture anonime; benchmark su Note10+ Android 12 e S22 Ultra Android 15; nessuna regressione su wake word, Live, allarmi, GPS/meteo, lingue/dialetti o firme/aggiornamenti. Pubblicare risultati e limiti misurati prima di dichiarare la memoria affidabile.
+
+### Criteri obbligatori di accettazione
+
+- Fatto personale esplicito: salvato, visibile nella schermata Memoria, richiamato con formulazioni diverse, corretto e richiamato nella forma aggiornata.
+- Conversazione recente: richiamata correttamente anche con pronomi/parafrasi e prima che la persistenza asincrona termini.
+- Conversazione passata: ritrovata dopo chiusura forzata, riavvio e nuova sessione, con fonte corretta.
+- Cambio persona: nessuna contaminazione tra episodi privati; memoria semantica condivisa soltanto secondo le regole Juanita/José.
+- Contraddizione: correzione esplicita prevale; conflitto non risolto non viene indovinato.
+- Assenza di prove: Juanita dichiara di non ricordare/non trovare il dato; zero dettagli inventati.
+- Robustezza: database vuoto, corrotto, non decifrabile, pieno o temporaneamente indisponibile producono stati distinti e non vengono mascherati come “nessun ricordo”.
+- Risorse: RAM limitata e misurata; nessun polling continuo, servizio sempre attivo o modello pesante; misurare CPU, batteria, spazio e latenza su entrambi i Samsung.
+- Sicurezza: dati locali cifrati, log minimizzati, nessuna trasmissione cloud non autorizzata, nessuna perdita di dati durante upgrade.
+
+### Backlog esistente da mantenere nella stessa roadmap (non considerare completato)
+
+Oltre al programma memoria, restano aperti e devono essere verificati/chiusi senza creare rami paralleli: GPS e meteo nell'allarme con priorità posizione live → ultima posizione valida con età/accuratezza → località di emergenza esplicita; lingua e dialetti durante sessione e dopo reconnect; riconnessione vocale e annuncio tecnico a schermo spento; blocchi/troncamenti Gemini Live e recupero sessione; wake word, handoff microfono, ascolto in background e misure batteria/termiche; visualizzatore audio di ascolto/risposta senza secondo microfono; popup immagini e corretto flusso camera/video; comprensione/correzione di nomi propri e stringhe alfanumeriche; continuità delle sveglie e voce/lingua della persona selezionata; routing/ETA con limiti dichiarati e senza fingere traffico live; trasferimento/esportazione sicura dei dati tra installazioni quando applicabile; diagnostica locale esportabile; tutte le prove hardware e di aggiornamento firmato ancora pendenti. Le funzionalità offline avanzate restano rinviate fino alla stabilità generale e non entrano nella build correttiva corrente.
+
+### Regole di esecuzione e governance
+
+- Corsia unica PR #58 e branch cumulativo esistente; nessun nuovo PR/branch di sviluppo, nessun merge e nessuna modifica a main/stable senza autorizzazione esplicita.
+- Prima chiudere/verificare la build correttiva corrente; poi MEM-0 audit, quindi una fase alla volta con commit piccoli e test mirati. Non accumulare nuove funzioni mentre una regressione fondamentale è aperta.
+- Ogni fase deve riportare commit/HEAD, file modificati, test eseguiti e non eseguiti, risultati e rischi. La CI deve riferirsi all'HEAD esatto; CI verde non equivale a prova su telefono.
+- Nessun servizio a pagamento, account aggiuntivo, chiave segreta, modello cloud nuovo o costo ricorrente senza approvazione esplicita.
+- Nessuna migrazione distruttiva, cambio package/firma, reset automatico, modifica silenziosa dei consensi o perdita delle memorie esistenti.
+- La modalità offline completa e le migliorie “estreme” restano fuori ambito fino al superamento dei criteri di stabilità e memoria.
+
+### Stato di partenza verificato il 2026-12-02
+
+- PR #58: draft/open/unmerged, branch `integration/unified-rollup-2026-11-18`; HEAD sorgente verificato: `317a73828066e37b76bf4cbdd02c0c903bf89c5b`.
+- Candidato correttivo: 0.11.19 / versionCode 58. Android CI run 46969164321: build debug di test, test JVM, compilazione strumentali, validazione modello wake e test strumentali API 31 conclusi con successo; Detekt risulta skipped. Signed Release run 46969164363 conclusa con successo, inclusa verifica APK firmata e upload. Questo conferma la CI/release candidate, non il test fisico sui telefoni né l'avvenuta installazione.
+- Nessuna implementazione delle fasi MEM-0–MEM-7 è dichiarata completata da questa voce: la prima attività dopo la build correttiva è l'audit MEM-0 e la matrice di copertura, non una riscrittura alla cieca.
