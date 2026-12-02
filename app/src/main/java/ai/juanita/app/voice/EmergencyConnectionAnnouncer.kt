@@ -20,18 +20,18 @@ class EmergencyConnectionAnnouncer(context: Context) {
     @Volatile private var lastMessage = ""
     @Volatile private var lastSpokenAt = 0L
 
-    private data class PendingAnnouncement(val text: String, val languageTag: String)
+    private data class PendingAnnouncement(val text: String, val languageTag: String, val masculine: Boolean)
 
     @Synchronized
-    fun announceIfDisplayOff(status: String, characterName: String, languageTag: String) {
+    fun announceIfDisplayOff(status: String, characterName: String, languageTag: String, masculine: Boolean = false) {
         val power = appContext.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
         if (power.isInteractive) return
-        val message = EmergencyConnectionMessages.forStatus(status, characterName, languageTag) ?: return
+        val message = EmergencyConnectionMessages.forStatus(status, characterName, languageTag, masculine) ?: return
         val now = SystemClock.elapsedRealtime()
         if (message == lastMessage && now - lastSpokenAt < DEDUPLICATION_WINDOW_MS) return
         lastMessage = message
         lastSpokenAt = now
-        val announcement = PendingAnnouncement(message, languageTag)
+        val announcement = PendingAnnouncement(message, languageTag, masculine)
         if (initialized) {
             speak(announcement)
             return
