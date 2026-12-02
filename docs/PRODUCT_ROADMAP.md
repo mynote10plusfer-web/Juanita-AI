@@ -2486,3 +2486,20 @@ Ogni fase deve avere: analisi del codice reale, implementazione circoscritta, te
 - Il watchdog non si attiva quando l'utente non ha parlato o quando Juanita ha già iniziato a produrre una trascrizione. Non apre un secondo microfono, non registra audio aggiuntivo e non crea costi o servizi esterni.
 - Limite noto: con l'audio standard gestito internamente dall'SDK non è disponibile un segnale diretto dei campioni microfonici o della fine del turno. Quindi questo controllo rileva soprattutto i turni senza risposta; non può garantire di identificare ogni blocco a metà frase se l'SDK continua a dichiarare attiva la sessione. Servono test reali su Note10+ e S22 Ultra e confronto dei log diagnostici.
 - Aggiunti test JVM per assenza di input, finestra di tolleranza, timeout, risposta già iniziata e timestamp non validi.
+
+## 2026-12-02 — Scheda del profilo personale e recupero dei dati di nascita
+
+- Verificato un difetto concreto: il profilo cifrato prevedeva data, luogo e ora di nascita, ma il contesto iniziale passato a Gemini includeva soltanto la data. Il luogo e l'ora potevano quindi essere salvati ma non diventare disponibili al ragionamento della sessione.
+- Aggiunto `PersonalProfileContextBuilder`: include esplicitamente luogo e ora di nascita insieme agli altri campi confermati; non include la località corrente come se fosse una residenza.
+- La ricerca locale del profilo riconosce ora domande italiane come «Dove sono nato/a?», oltre alle richieste di data/ora/luogo di nascita, astrologia e tema natale. I dati di nascita restano esclusi dalle risposte non pertinenti.
+- Aggiunta nella sezione Memoria la scheda «I miei dati personali»: mostra i valori effettivamente presenti nel profilo cifrato, distingue i campi registrati da quelli mancanti e consente modifica/cancellazione. Il salvataggio resta locale e cifrato; i campi vuoti vengono rimossi. Data e ora di nascita sono validate.
+- Test JVM aggiunti per contesto con luogo/ora/data, esclusione dei dati di nascita nelle query non pertinenti e riconoscimento delle domande italiane.
+- Da completare: CI sull'HEAD esatto, test UI/strumentali e verifica sul dispositivo che un dato dichiarato venga salvato, mostrato nella scheda e richiamato dopo riavvio e nuova sessione. Nessuna migrazione del profilo esistente.
+
+## 2026-12-02 — Avvisi vocali locali per interruzione e ripristino Gemini Live
+
+- Quando il display è spento, gli stati di riconnessione ora possono essere annunciati con Android TextToSpeech locale sul dispositivo; Gemini Live resta la voce normale della conversazione. Nessuna API TTS cloud o costo aggiuntivo.
+- Gli annunci distinguono tentativo di riconnessione, ripristino riuscito e interruzione definitiva. Sono limitati agli eventi pertinenti e deduplicati per evitare ripetizioni ravvicinate.
+- Il nome pronunciato viene preso dal `displayName` dell'identità effettivamente attiva; non è fissato a Juanita o José. La lingua segue la lingua preferita dell'identità quando il motore locale la supporta, altrimenti usa la lingua predefinita del dispositivo.
+- La notifica Android e lo stato visibile restano attivi. Il fallback vocale viene usato solo a display spento e non apre un secondo microfono.
+- Test JVM aggiunti per messaggi, nome dinamico e lingua. Da completare: CI esatta e prove fisiche con schermo spento, schermo acceso, volume silenziato, TTS non disponibile, identità femminile/maschile e lingue diverse. La voce locale può avere timbro diverso da Gemini Live.
