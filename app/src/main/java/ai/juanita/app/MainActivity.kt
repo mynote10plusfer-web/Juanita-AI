@@ -81,6 +81,7 @@ import ai.juanita.app.alarm.AlarmSection
 import ai.juanita.app.memory.EncryptedMemoryStore
 import ai.juanita.app.memory.MemoryItem
 import ai.juanita.app.profile.PersonalProfileStore
+import ai.juanita.app.profile.PersonalProfileSection
 import ai.juanita.app.memory.ImprovementReport
 import ai.juanita.app.identity.DigitalIdentitySection
 import ai.juanita.app.identity.DigitalIdentity
@@ -1426,6 +1427,7 @@ private fun JuanitaApp(
                         Text(memoryLoadError.orEmpty(), color = Color(0xFF9A9DA4), fontSize = 11.sp)
                     }
                 }
+                PersonalProfileSection(panel = panel, gold = gold)
                 MemoryPrivacySection(
                     panel = panel,
                     gold = gold,
