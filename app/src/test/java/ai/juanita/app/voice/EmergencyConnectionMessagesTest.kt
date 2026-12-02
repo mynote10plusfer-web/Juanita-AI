@@ -20,9 +20,17 @@ class EmergencyConnectionMessagesTest {
         val message = EmergencyConnectionMessages.forStatus(
             "Connessione ripristinata: Assistente è di nuovo in ascolto.",
             "José Moravo",
-            "it-IT"
+            "it-IT",
+            masculine = true
         )
         assertEquals("José Moravo: connessione ripristinata. Sono di nuovo in ascolto.", message)
+    }
+
+    @Test fun masculineItalianFailureUsesMasculineAgreement() {
+        val message = EmergencyConnectionMessages.forStatus(
+            "Connessione vocale interrotta: riprova.", "José", "it-IT", masculine = true
+        )
+        assertTrue(message.orEmpty().contains("non sono riuscito"))
     }
 
     @Test fun unrelatedStatusesAreNotSpoken() {
