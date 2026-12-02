@@ -4,7 +4,7 @@ import java.util.Locale
 
 /** Short, factual emergency phrases. The active character's configured name is always supplied at runtime. */
 internal object EmergencyConnectionMessages {
-    fun forStatus(status: String, characterName: String, languageTag: String): String? {
+    fun forStatus(status: String, characterName: String, languageTag: String, masculine: Boolean = false): String? {
         val state = status.lowercase(Locale.ROOT)
         val name = characterName.trim().take(80).ifBlank { "Assistente" }
         val language = Locale.forLanguageTag(languageTag).language
@@ -21,7 +21,7 @@ internal object EmergencyConnectionMessages {
                 else -> "$name: no he podido restablecer la conexión. La conversación se ha interrumpido. Abre la aplicación y vuelve a iniciar la conversación."
             }
             "cs" -> when {
-                restored -> "$name: spojení bylo obnoveno. Jsem znovu připravena poslouchat."
+                restored -> "$name: spojení bylo obnoveno. Jsem znovu ${if (masculine) "připraven" else "připravena"} poslouchat."
                 reconnecting -> "$name: spojení bylo přerušeno. Pokouším se znovu připojit. Chvíli prosím počkej."
                 else -> "$name: spojení se nepodařilo obnovit. Konverzace byla přerušena. Otevři aplikaci a spusť konverzaci znovu."
             }
@@ -33,7 +33,7 @@ internal object EmergencyConnectionMessages {
             else -> when {
                 restored -> "$name: connessione ripristinata. Sono di nuovo in ascolto."
                 reconnecting -> "$name: la connessione si è interrotta. Sto tentando di riconnettermi. Attendi qualche istante."
-                else -> "$name: non sono riuscita a ripristinare la connessione. La conversazione è interrotta. Apri l'app e riavvia la conversazione."
+                else -> "$name: non sono ${if (masculine) "riuscito" else "riuscita"} a ripristinare la connessione. La conversazione è interrotta. Apri l'app e riavvia la conversazione."
             }
         }
     }
