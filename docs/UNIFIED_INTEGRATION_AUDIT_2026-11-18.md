@@ -115,3 +115,9 @@ This entry supersedes earlier statements in this audit that the wake detector is
 - Added JVM tests for supported phrases, canonical BPE lines and hashes.
 - Current code head before the documentation-only updates: `0c735ebe687422156ac5a17fac082afde2a8be68`. The associated run `44413621021` was cancelled during subsequent branch updates; no complete CI result exists for the current code. Do not offer an APK yet.
 - Remaining: exact-head CI, acoustic false-accept/miss testing, microphone handoff and screen-off/background validation, 5–8 sample suitability flow, physical battery/thermal measurements on both Samsung devices, and localized wake feedback acceptance.
+
+## 2026-12-02 — Eccezione vocale d'emergenza approvata dall'utente
+
+- La regola storica «nessun Android system TTS fallback» resta valida per le conversazioni ordinarie: Gemini Live nativo è l'unica voce normale; il generatore cloud Gemini TTS resta sospeso.
+- Nuova eccezione strettamente limitata: l'utente ha approvato Android TextToSpeech locale per annunciare interruzione/riconnessione/ripristino/fallimento Gemini Live quando il display è spento. Nome, lingua e presentazione vengono dalla persona attiva. Non è un secondo percorso di conversazione e non usa servizi cloud.
+- Il fallback locale non cambia le decisioni su wake word, memoria, identità o costi; richiede collaudo hardware e resta non verificato finché le prove reali non sono completate.
