@@ -2476,3 +2476,13 @@ Ogni fase deve avere: analisi del codice reale, implementazione circoscritta, te
 - Il GPS salvato viene validato per coordinate, timestamp e accuratezza; i fix non validi o più vecchi di 7 giorni non vengono usati.
 - Nessuna autorizzazione di localizzazione in background e nessuna richiesta periodica di GPS: se il telefono si sposta e l'app non ottiene un nuovo fix, la sveglia può usare soltanto l'ultima posizione nota. Un aggiornamento garantito a intervalli anche con app non utilizzata richiederebbe una diversa scelta su permessi e consumi.
 - Da completare: test JVM/instrumentation del salvataggio, sostituzione, scadenza e precedenza; CI esatta; prova fisica su Note10+ e S22 Ultra, sia con GPS disponibile sia senza rete/posizione.
+
+
+## 2026-12-02 — Rilevamento delle risposte Live bloccate
+
+- Il controllo precedente verificava che la sessione e il pipeline audio risultassero attivi, ma non rilevava il caso in cui il servizio Live restasse formalmente attivo senza produrre una risposta.
+- Aggiunto un watchdog prudente basato esclusivamente sulle trascrizioni Live già disponibili: se dopo una trascrizione dell'utente non arriva alcuna trascrizione di Juanita entro 45 secondi, segnala la possibile interruzione e avvia il recupero automatico già esistente.
+- Lo stato viene esposto tramite il callback di connessione, che aggiorna lo stato del servizio e la notifica Android. In caso di successo viene comunicato il ripristino; se il recupero fallisce viene mostrato che la conversazione è interrotta e serve riavviarla.
+- Il watchdog non si attiva quando l'utente non ha parlato o quando Juanita ha già iniziato a produrre una trascrizione. Non apre un secondo microfono, non registra audio aggiuntivo e non crea costi o servizi esterni.
+- Limite noto: con l'audio standard gestito internamente dall'SDK non è disponibile un segnale diretto dei campioni microfonici o della fine del turno. Quindi questo controllo rileva soprattutto i turni senza risposta; non può garantire di identificare ogni blocco a metà frase se l'SDK continua a dichiarare attiva la sessione. Servono test reali su Note10+ e S22 Ultra e confronto dei log diagnostici.
+- Aggiunti test JVM per assenza di input, finestra di tolleranza, timeout, risposta già iniziata e timestamp non validi.
