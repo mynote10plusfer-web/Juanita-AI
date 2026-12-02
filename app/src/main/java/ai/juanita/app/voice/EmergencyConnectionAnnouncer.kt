@@ -43,6 +43,7 @@ class EmergencyConnectionAnnouncer(context: Context) {
                 if (result != TextToSpeech.SUCCESS || readyEngine == null) {
                     Log.w(TAG, "Local emergency speech engine is unavailable")
                     pending = null
+                    engine = null
                     return@TextToSpeech
                 }
                 runCatching {
