@@ -57,6 +57,7 @@ fun PersonalProfileSection(panel: Color, gold: Color) {
     var values by remember { mutableStateOf(definitions.associate { it.key to "" }) }
     var storedKeys by remember { mutableStateOf(emptySet<String>()) }
     var loading by remember { mutableStateOf(true) }
+    var profileReadable by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Caricamento del profilo cifrato…") }
 
@@ -65,6 +66,7 @@ fun PersonalProfileSection(panel: Color, gold: Color) {
             .onSuccess { profile ->
                 values = definitions.associate { it.key to profile.value(it.key).orEmpty() }
                 storedKeys = profile.fields.keys
+                profileReadable = true
                 message = "Mostro esclusivamente i dati realmente presenti nel profilo cifrato."
             }
             .onFailure { message = "Profilo non leggibile: ${it.localizedMessage ?: it.javaClass.simpleName}" }
@@ -103,7 +105,7 @@ fun PersonalProfileSection(panel: Color, gold: Color) {
                         singleLine = field.key !in setOf(PersonalProfile.INTERESTS, PersonalProfile.LIFESTYLE,
                             PersonalProfile.GOALS, PersonalProfile.ASSISTANCE_PREFERENCES),
                         label = { Text(field.hint.ifBlank { field.label }) },
-                        enabled = !loading && !saving
+                        enabled = profileReadable && !loading && !saving
                     )
                 }
             }
@@ -152,7 +154,7 @@ fun PersonalProfileSection(panel: Color, gold: Color) {
                         saving = false
                     }
                 },
-                enabled = !loading && !saving,
+                enabled = profileReadable && !loading && !saving,
                 modifier = Modifier.fillMaxWidth()
             ) { Text(if (saving) "SALVATAGGIO…" else "SALVA I MIEI DATI") }
             Text(message, color = Color(0xFFB9BBC1), fontSize = 10.sp)
