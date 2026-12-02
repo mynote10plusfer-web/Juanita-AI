@@ -74,3 +74,11 @@ Initial acceptance gates (to be validated, not yet achieved): first audio within
 - Physical Note10+ and S22 Ultra tests for microphone start/stop, first response latency, interruption, tool calls, reconnection, background audio routing and thermal/battery behavior.
 - Side-by-side listening for the Live voice and any on-device candidate. Text instructions alone do not establish acoustic accent quality.
 - No APK is considered device-accepted until these checks are performed.
+
+## 2026-12-02 — Eccezione circoscritta: annuncio vocale locale di emergenza
+
+- L'utente ha approvato esplicitamente l'uso del motore Android TextToSpeech **solo** per avvisi tecnici di interruzione, tentativo di riconnessione, ripristino o fallimento di Gemini Live quando il display è spento.
+- Questa eccezione non riattiva il generatore Gemini TTS cloud e non sostituisce la voce nativa Gemini Live nelle conversazioni normali.
+- Il testo dell'avviso usa il nome visualizzato dell'identità attiva; lingua e accordo grammaticale seguono lingua preferita e presentazione del personaggio quando supportate dal motore locale.
+- Nessun secondo microfono, nessun audio utente registrato, nessun provider cloud aggiuntivo. Se il motore TTS locale non è disponibile, l'app conserva notifica e stato visibile.
+- La voce locale può avere timbro diverso da Gemini Live. Restano obbligatori test reali con display spento, volume, Bluetooth, lingua, identità femminile/maschile e indisponibilità del motore.
