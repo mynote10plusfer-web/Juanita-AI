@@ -29,6 +29,7 @@ import ai.juanita.app.memory.EncryptedMemoryStore
 import ai.juanita.app.memory.AutomaticMemoryEngine
 import ai.juanita.app.identity.DigitalIdentityStore
 import ai.juanita.app.identity.CharacterNameMatcher
+import ai.juanita.app.identity.IdentityPresentation
 import ai.juanita.app.identity.toSystemInstruction
 import ai.juanita.app.profile.PersonalProfile
 import ai.juanita.app.profile.PersonalProfileStore
@@ -902,7 +903,8 @@ class JuanitaVoiceService : Service() {
                                     emergencyConnectionAnnouncer?.announceIfDisplayOff(
                                         displayStatus,
                                         displayName,
-                                        selectedIdentity?.preferredLanguageTag ?: Locale.getDefault().toLanguageTag()
+                                        selectedIdentity?.preferredLanguageTag ?: Locale.getDefault().toLanguageTag(),
+                                        masculine = selectedIdentity?.presentation == IdentityPresentation.MASCULINE
                                     )
                                     // A failed reconnect must not leave a foreground service,
                                     // microphone pipeline or partial CPU wake lock running forever.
