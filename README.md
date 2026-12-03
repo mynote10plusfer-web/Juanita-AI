@@ -6,9 +6,9 @@ Android voice assistant for natural multilingual, multi-turn conversations, conf
 
 Production application ID: `ai.juanita.app`, protected by the permanent signing certificate.
 
-## Current development candidate — PR #58: 0.11.19 (versionCode 58)
+## Current development candidate — PR #58: 0.11.20 (versionCode 59)
 
-The cumulative integration branch is the sole active development line: `integration/unified-rollup-2026-11-18`. The app-code candidate was built from `c667d518fcc5bd4211d380c2d375a9a84bcbe32a`; subsequent commits in the branch are documentation-only. Exact-head Android API 31 instrumentation, JVM tests, test build, wake-model/tokenizer validation and signed Release workflow passed on 2026-12-03. Detekt was skipped. The signed artifact is uploaded in [Release run 47214021286](https://github.com/mynote10plusfer-web/Juanita-AI/actions/runs/47214021286). Physical Note10+ / S22 Ultra validation remains outstanding.
+The cumulative integration branch is the sole active development line: `integration/unified-rollup-2026-11-18`. The The alarm-cutoff code and regression tests are present on the cumulative branch. A fresh exact-head Android CI and signed Release are required for this version bump; the previous `0.11.19` candidate used versionCode 58. The new candidate must retain the permanent signer and use versionCode 59 so it can update either the stable baseline or the prior candidate. Physical Note10+ / S22 Ultra validation remains outstanding.
 
 The candidate includes identity-aware encrypted memory, separate encrypted personal profile, encrypted conversation archive and continuity, native Gemini Live voice, opt-in foreground Sherpa wake phrase runtime and pinned model/tokenizer provisioning, regional language/dialect switching, configurable morning briefing, fused GPS plus last-known-location/locality fallback for alarm weather, screen-off emergency-only local Android TTS announcements, image search/visual analysis and experimental base route estimates using public OpenStreetMap/OSRM data. Route estimates are not live traffic, motorcycle-specific routing or turn-by-turn navigation. Do not claim physical-device reliability, battery improvement or wake-word accuracy before device testing.
 
