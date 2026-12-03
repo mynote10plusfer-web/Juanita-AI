@@ -26,7 +26,7 @@ This candidate adds opt-in Android notification reading, increments versionCode,
 - Separate language and regional profile selectors.
 - Experimental regional profiles: Sicilian (Palermo area), Canarian Spanish, and Colombian Paisa (Antioquia/Medellin).
 - Regional instructions are included in the Gemini Live system prompt. This guides language and vocabulary but does not guarantee a native regional voice.
-- No Android system TextToSpeech playback is used. The configured Gemini Live voice is used for live conversations; standalone voice preview and notification read-aloud remain deferred until they can use that same voice path.
+- Gemini Live remains the ordinary conversation voice. Local Android TextToSpeech is permitted only for emergency connection-status announcements while the display is off; it is not a conversation fallback. Separate cloud TTS remains disabled.
 - Gemini Live response voice selector with seven documented female voices; selection is saved locally and applied when a new Live session starts.
 - Android speech-recognition intent remains available as a separate microphone test.
 - Android requests foreground location permission on first launch (precise GPS or approximate location). It reads a fresh device location automatically on app launch and again before each Gemini Live session, then includes the locality and coordinates in that session context. No weather screen/provider, background tracking, or persistent coordinate history.
@@ -59,7 +59,7 @@ The debug provider is reserved for internal CI/developer diagnostics only; do no
 - Native regional neural voices guaranteed to sound authentically Sicilian, Canarian or Paisa.
 - Local familiar-person speaker identification and diarization; Gemini Live transcription alone does not identify a speaker.
 - Familiar-person visual profiles and live face matching; ordinary photo memory and biometric recognition are separate features.
-- Always-on wake phrase detection (not implemented; the current foreground service is user-started and does not listen for a wake phrase).
+- Physical validation of the opt-in foreground wake phrase runtime: false accepts/misses, background continuity, microphone handoff, CPU, battery and thermal behavior remain unverified. No DSP-level low-power claim is made.
 - Offline ASR/TTS runtime and model downloads.
 - Multilingual semantic/vector retrieval beyond the current on-device lexical archive search; a dedicated editable biography/timeline screen.
 - Background location tracking (intentionally not requested).
