@@ -6,11 +6,13 @@ Android voice assistant for natural multilingual, multi-turn conversations, conf
 
 Production application ID: `ai.juanita.app`, protected by the permanent signing certificate.
 
-## Current development candidate — PR #58: 0.11.17 (versionCode 56)
+## Current development candidate — PR #58: 0.11.19 (versionCode 58)
 
-The cumulative integration branch is the sole active development line. Its signed Release workflow builds the production package and verifies the permanent certificate, exact application ID and monotonically increasing version before uploading an APK artifact. Debug is used only as an internal CI test target; no debug APK is published for installation.
+The cumulative integration branch is the sole active development line: `integration/unified-rollup-2026-11-18`. The app-code candidate was built from `c667d518fcc5bd4211d380c2d375a9a84bcbe32a`; subsequent commits in the branch are documentation-only. Exact-head Android API 31 instrumentation, JVM tests, test build, wake-model/tokenizer validation and signed Release workflow passed on 2026-12-03. Detekt was skipped. The signed artifact is uploaded in [Release run 47214021286](https://github.com/mynote10plusfer-web/Juanita-AI/actions/runs/47214021286). Physical Note10+ / S22 Ultra validation remains outstanding.
 
-Current candidate includes identity-aware encrypted memory and archive, native Gemini Live voice, offline wake phrase source integration, reliability/battery safeguards, alarms, vision/image search, and conversational weather. The new route estimate is an experimental base route using public OpenStreetMap/OSRM data: no live traffic, no motorcycle-specific routing and no turn-by-turn navigation. It is not release-accepted until exact-head CI and device tests pass.
+The candidate includes identity-aware encrypted memory, separate encrypted personal profile, encrypted conversation archive and continuity, native Gemini Live voice, opt-in foreground Sherpa wake phrase runtime and pinned model/tokenizer provisioning, regional language/dialect switching, configurable morning briefing, fused GPS plus last-known-location/locality fallback for alarm weather, screen-off emergency-only local Android TTS announcements, image search/visual analysis and experimental base route estimates using public OpenStreetMap/OSRM data. Route estimates are not live traffic, motorcycle-specific routing or turn-by-turn navigation. Do not claim physical-device reliability, battery improvement or wake-word accuracy before device testing.
+
+PR #58 remains draft/open/unmerged. Do not merge or modify `main`/`stable` without explicit user approval. Debug is used only as an internal CI test target; no debug APK is published for installation.
 
 Do not uninstall an older `.debug` installation containing personal memory/archive until encrypted export/import or a verified migration is available. Android treats `ai.juanita.app.debug` and `ai.juanita.app` as separate apps with separate private data.
 
