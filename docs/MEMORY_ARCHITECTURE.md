@@ -18,10 +18,10 @@ Shared durable user knowledge is available to selectable Juanita/José personas,
 
 The encrypted local store has two logical ownership levels:
 
-- **Shared user knowledge** (personaId = null): durable facts about the user, stable preferences, corrections, goals and projects that every character may use.
-- **Character-private memory** (personaId = stable DigitalIdentity.id): memories and episodes belonging to one exact saved character. A second Juanita profile is not automatically allowed to read the first Juanita's private episodes; José cannot claim Juanita's conversations as his own.
+- **Presentation-group shared user knowledge** (`shared:feminine` or `shared:masculine`): durable facts about the user, stable preferences, corrections, goals and projects shared only by characters in the same presentation group. This matches the current `DigitalIdentity.sharedMemoryScopeId()` implementation.
+- **Character-private memory** (personaId = stable DigitalIdentity.id): transcript episodes and private memories belonging to one exact saved character. A second Juanita profile is not automatically allowed to read the first Juanita's private episodes; José cannot claim Juanita's conversations as his own. The feminine/masculine group scope applies to durable shared user knowledge only, never to private episodes.
 - **Conversation transcripts and continuity snapshots** are tagged with the active character ID and retrieved only by that exact ID. An untagged legacy transcript is retained on disk but is not injected into a character's private recall, because its original speaker identity cannot be proven.
-- **Automatic factual extraction** currently promotes eligible user facts into the shared layer. Character-private semantic extraction and user controls for reviewing/moving a memory between scopes remain future work; private conversational continuity is already isolated at the transcript and recall layer.
+- **Automatic factual extraction** currently promotes eligible user facts into the active presentation-group shared layer. Character-private semantic extraction and user controls for reviewing/moving a memory between scopes remain future work; private conversational continuity is already isolated at the transcript and recall layer.
 
 A memory record must carry its ownership scope through encryption, persistence, recall, editing, deletion, export and migration. Never infer ownership from the display name or gender alone: use the stable identity ID. Gender/presentation controls voice and grammatical self-reference; it is not a security boundary or a substitute for identity ownership.
 
