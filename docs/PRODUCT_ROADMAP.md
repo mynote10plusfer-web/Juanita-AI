@@ -2580,3 +2580,11 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 - Sveglia: commit `0823b26272d03798c9299b1dfdeef28f0c9a1680` aumenta la finestra idle da 20 a 90 secondi e il limite di sicurezza da 3 a 10 minuti; `c667d518fcc5bd4211d380c2d375a9a84bcbe32a` aggiunge test di regressione per briefing lunghi. Android API 31, test JVM, validazione modelli/tokenizer e Release firmata passano sulle run `47214021765` e `47214021286`; Detekt è skipped.
 - Limite noto: Gemini Live SDK non espone nel percorso vocale standard un callback verificato di fine riproduzione effettiva dell'audio. Il timer resta quindi una protezione basata sulle trascrizioni e su una finestra di sicurezza, non una prova che la voce abbia finito. Collaudo fisico necessario su Note10+ e S22 Ultra.
 - Candidato corrente: `0.11.19`, versionCode `58`, package `ai.juanita.app`; artefatto Release firmato caricato nella run `47214021286` (artifact ID `15777957588`). Non dichiarare la correzione sveglia validata su hardware prima del test reale.
+
+
+## 2026-12-03 — Incremento versione per aggiornamento sicuro
+
+- Dopo il candidato `0.11.19` / versionCode `58`, è stato creato il candidato `0.11.20` / versionCode `59` per garantire un aggiornamento in-place anche a chi avesse già installato la build precedente.
+- Il controllo della Release ora rifiuta versionCode `<=58`, non soltanto versioni inferiori alla vecchia baseline 56. Package e firma permanenti restano invariati.
+- Commit di configurazione versione: `ae3199e0ed2fb08dc2c6474671cf76195a1adc9d`; controllo Release: `8fdb23974cab8ec9b47009a0e899e44cd2863254`.
+- Head corrente per la build candidata: `523304fe5bb60a5e472e9a8250ecc5e23762fc43`. Android CI run `47220730408` e signed Release run `47220730306` sono in esecuzione. Non consegnare l'APK finché entrambe le run non terminano con successo e package, versionCode 59 e certificato permanente non risultano verificati.
