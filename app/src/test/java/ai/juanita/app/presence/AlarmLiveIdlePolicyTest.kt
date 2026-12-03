@@ -5,26 +5,34 @@ import org.junit.Test
 
 class AlarmLiveIdlePolicyTest {
     @Test
-    fun allowsTwentySecondsAfterLastRecognizedVoiceActivity() {
+    fun allowsNinetySecondsAfterLastRecognizedVoiceActivity() {
         assertEquals(
-            12_000L,
-            AlarmLiveIdlePolicy.remainingTimeoutMillis(10_000L, 28_000L, 36_000L)
+            54_000L,
+            AlarmLiveIdlePolicy.remainingTimeoutMillis(10_000L, 28_000L, 64_000L)
         )
     }
 
     @Test
     fun refreshesIdleWindowWhenAnotherTurnIsRecognized() {
         assertEquals(
-            20_000L,
+            90_000L,
             AlarmLiveIdlePolicy.remainingTimeoutMillis(10_000L, 50_000L, 50_000L)
         )
     }
 
     @Test
-    fun hardSessionCeilingWinsEvenWhenVoiceActivityContinues() {
+    fun allowsLongMultiSectionBriefingBeyondFormerThreeMinuteCeiling() {
+        assertEquals(
+            90_000L,
+            AlarmLiveIdlePolicy.remainingTimeoutMillis(1_000L, 241_000L, 241_000L)
+        )
+    }
+
+    @Test
+    fun tenMinuteSafetyCeilingWinsEvenWhenVoiceActivityContinues() {
         assertEquals(
             0L,
-            AlarmLiveIdlePolicy.remainingTimeoutMillis(1_000L, 170_000L, 181_000L)
+            AlarmLiveIdlePolicy.remainingTimeoutMillis(1_000L, 601_000L, 601_000L)
         )
     }
 
@@ -32,7 +40,7 @@ class AlarmLiveIdlePolicyTest {
     fun neverReturnsNegativeDelay() {
         assertEquals(
             0L,
-            AlarmLiveIdlePolicy.remainingTimeoutMillis(0L, 0L, 60_000L)
+            AlarmLiveIdlePolicy.remainingTimeoutMillis(0L, 0L, 120_000L)
         )
     }
 }
