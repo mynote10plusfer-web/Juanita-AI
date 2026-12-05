@@ -154,6 +154,10 @@ class AlarmRingingActivity : ComponentActivity() {
             return
         }
         voiceStarted = true
+        // Once the spoken briefing starts, stop drawing over Android's keyguard.
+        // This lets the user unlock with fingerprint while the alarm notification
+        // and voice session continue normally.
+        applyAlarmWindowOverrides()
         statusText?.text = "Mi collego alla voce Gemini Live…"
         lifecycleScope.launch {
             val preferences = AssistantPreferences(this@AlarmRingingActivity)
@@ -265,6 +269,20 @@ class AlarmRingingActivity : ComponentActivity() {
     }
 
     private fun applyAlarmWindowOverrides() {
+        if (voiceStarted) {
+            // Keep the display awake for the briefing, but never keep the alarm
+            // Activity above the lock screen once the user may need biometrics.
+            window.clearFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                setShowWhenLocked(false)
+                setTurnScreenOn(false)
+            }
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            return
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
