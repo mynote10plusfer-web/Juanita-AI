@@ -533,8 +533,26 @@ class JuanitaVoiceService : Service() {
                     lastBackgroundUserActivityAtElapsedRealtime = 0L
                     startRequested = true
                     sessionJob = serviceScope.launch {
-                        _state.value = "Connessione a Gemini Live…"
+                        _state.value = if (alarmId != null) {
+                            "Sveglia: rilascio del microfono dell’ascolto automatico…"
+                        } else {
+                            "Connessione a Gemini Live…"
+                        }
                         try {
+                            // Sherpa owns AudioRecord while the offline wake listener is armed.
+                            // A scheduled alarm must release that recorder before Gemini Live
+                            // opens its own microphone, even when no Live session was active.
+                            // Lifecycle is already STARTING, so a racing wake callback cannot
+                            // start another session while this hand-off is in progress.
+                            if (alarmId != null) {
+                                voiceDiagnostics.event(
+                                    "alarm.wake_listener.release_requested",
+                                    "detectorActive=\${wakeDetector != null}; setupActive=\${wakeSetupJob?.isActive == true}"
+                                )
+                                stopWakeDetector()
+                                voiceDiagnostics.event("alarm.wake_listener.released")
+                            }
+                            _state.value = "Connessione a Gemini Live…"
                             // Resolve the one selected character for this session. All characters
                             // intentionally read and write the same encrypted user-memory archive.
                             val selectedIdentity = identityId?.let { requestedId ->
