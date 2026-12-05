@@ -50,11 +50,34 @@ object AstrologyContext {
     }
 
     private fun fetchHoroscope(period: String, sign: String): String {
-        val data = requestJson(HOROSCOPE_BASE + period + "?sign=" + sign).optJSONObject("data")
-            ?: return "Il provider non ha restituito dati astrologici."
-        val horoscope = data.optString("horoscope").takeIf { it.isNotBlank() }
-            ?: return "Il provider non ha restituito il testo dell'oroscopo."
-        return "Oroscopo $period (${data.optString("date")}), segno solare $sign: $horoscope. Fonte: FreeHoroscopeAPI (freehoroscopeapi.com)."
+        val endpoint = HOROSCOPE_BASE + period + "?sign=" + sign
+        var lastFailure: Exception? = null
+        repeat(2) { attempt ->
+            val data = try {
+                requestJson(
+                    endpoint,
+                    connectTimeoutMillis = 6_000,
+                    readTimeoutMillis = 8_000
+                ).optJSONObject("data")
+            } catch (failure: Exception) {
+                lastFailure = failure
+                null
+            }
+            val horoscope = data?.optString("horoscope")?.takeIf { it.isNotBlank() }
+            if (horoscope != null) {
+                return "Oroscopo $period (${data.optString("date")}), segno solare $sign: $horoscope. Fonte: FreeHoroscopeAPI (freehoroscopeapi.com)."
+            }
+            if (attempt == 0) {
+                try {
+                    Thread.sleep(350L)
+                } catch (interrupted: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    return "Oroscopo non disponibile: richiesta interrotta durante il tentativo di recupero."
+                }
+            }
+        }
+        val reason = lastFailure?.let { " (${it.javaClass.simpleName})" }.orEmpty()
+        return "Oroscopo non disponibile: il servizio gratuito FreeHoroscopeAPI non ha restituito una lettura valida dopo un nuovo tentativo$reason. Non ho inventato una previsione; riprova più tardi."
     }
 
     private fun fetchNatal(date: LocalDate, time: LocalTime, place: String): String {
@@ -142,17 +165,28 @@ object AstrologyContext {
         return Double.NaN
     }
 
-    private fun requestJson(url: String, method: String = "GET", body: String? = null): JSONObject =
-        JSONObject(requestBody(url, method, body))
+    private fun requestJson(
+        url: String,
+        method: String = "GET",
+        body: String? = null,
+        connectTimeoutMillis: Int = 12_000,
+        readTimeoutMillis: Int = 15_000
+    ): JSONObject = JSONObject(requestBody(url, method, body, connectTimeoutMillis, readTimeoutMillis))
 
     private fun requestJsonArray(url: String): JSONArray = JSONArray(requestBody(url, "GET", null))
 
-    private fun requestBody(url: String, method: String, body: String?): String {
+    private fun requestBody(
+        url: String,
+        method: String,
+        body: String?,
+        connectTimeoutMillis: Int = 12_000,
+        readTimeoutMillis: Int = 15_000
+    ): String {
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = method
-            connection.connectTimeout = 12_000
-            connection.readTimeout = 15_000
+            connection.connectTimeout = connectTimeoutMillis
+            connection.readTimeout = readTimeoutMillis
             connection.setRequestProperty("Accept", "application/json")
             connection.setRequestProperty("User-Agent", "Juanita-AI/0.11.20 (Android astrology client)")
             if (body != null) {
