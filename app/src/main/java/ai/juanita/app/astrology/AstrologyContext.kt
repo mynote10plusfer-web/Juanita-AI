@@ -65,7 +65,7 @@ object AstrologyContext {
             }
             val horoscope = data?.optString("horoscope")?.takeIf { it.isNotBlank() }
             if (horoscope != null) {
-                return "Oroscopo $period (${data.optString("date")}), segno solare $sign: $horoscope. Fonte: FreeHoroscopeAPI (freehoroscopeapi.com)."
+                return "Oroscopo $period (${data?.optString("date").orEmpty()}), segno solare $sign: $horoscope. Fonte: FreeHoroscopeAPI (freehoroscopeapi.com)."
             }
             if (attempt == 0) {
                 try {
