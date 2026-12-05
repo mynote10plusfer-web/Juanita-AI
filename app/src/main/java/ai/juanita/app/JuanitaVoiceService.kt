@@ -474,6 +474,25 @@ class JuanitaVoiceService : Service() {
                     return START_NOT_STICKY
                 }
                 if (startRequested || lifecycleState != VoiceLifecycleState.IDLE) {
+                    // A scheduled alarm has priority over an ordinary Live session. If a
+                    // wake-word hit races the alarm start, never discard the briefing as a
+                    // same-personality duplicate: close the current recorder/Live session
+                    // first, then start the alarm only after shutdown is confirmed.
+                    if (alarmId != null && activeAlarmId != alarmId) {
+                        pendingStartIntent = Intent(intent)
+                        pendingStartId = startId
+                        voiceDiagnostics.event(
+                            "alarm.live.preempt_requested",
+                            "previousLifecycle=$lifecycleState; sameIdentity=${activeIdentityId == identityId}"
+                        )
+                        _state.value = "Sveglia prioritaria · chiusura della sessione vocale precedente…"
+                        updateNotification("Sveglia prioritaria · passaggio sicuro del microfono")
+                        requestStop(
+                            preserveContinuitySnapshot = true,
+                            finalMessage = "Sessione vocale precedente sospesa per il briefing della sveglia."
+                        )
+                        return START_NOT_STICKY
+                    }
                     if (activeIdentityId == identityId && lifecycleState != VoiceLifecycleState.ERROR) {
                         voiceDiagnostics.event(
                             "session.start.duplicate_ignored",
@@ -1056,8 +1075,15 @@ class JuanitaVoiceService : Service() {
                                 activeIdentityId = null
                                 activeAlarmId = null
                                 releaseCpuWakeLock()
-                                stopForeground(STOP_FOREGROUND_REMOVE)
-                                stopSelf(startId)
+                                if (wakeWordRequested) {
+                                    // A failed alarm/Live startup must return microphone
+                                    // ownership to the opted-in offline listener.
+                                    updateNotification("Voce non avviata · ripristino ascolto offline")
+                                    startWakeDetector()
+                                } else {
+                                    stopForeground(STOP_FOREGROUND_REMOVE)
+                                    stopSelf(startId)
+                                }
                             } else {
                                 // Startup can fail after the SDK has already opened AudioRecord.
                                 // Keep the foreground notification and block another start until
