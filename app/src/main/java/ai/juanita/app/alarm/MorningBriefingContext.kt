@@ -7,6 +7,7 @@ import android.util.Xml
 import android.app.AlarmManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Geocoder
 import android.provider.CalendarContract
 import androidx.core.content.ContextCompat
 import org.json.JSONObject
@@ -19,6 +20,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import com.google.android.gms.location.Priority
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
@@ -63,7 +65,7 @@ object MorningBriefingContext {
             runCatching { ai.juanita.app.astrology.AstrologyContext.getReading(context, "daily", "") }
                 .getOrElse { "Horoscope unavailable (${it.javaClass.simpleName}); do not invent a reading." }
         } else "Not requested by the user."
-        val newsText = if (options.news) readNews(locale) else "Not requested by the user."
+        val newsText = if (options.news) readNews(context, locale) else "Not requested by the user."
         return """
             MORNING BRIEFING CONTEXT — verified data:
             LOCAL DATE: $date. LOCAL TIME: $time. TIME ZONE: $zone.
@@ -136,20 +138,97 @@ object MorningBriefingContext {
         }.getOrElse { "Calendar temporarily unreadable (${it.javaClass.simpleName}); do not assume it is empty." }
     }
 
+    private data class NewsLocality(
+        val label: String,
+        val searchQuery: String,
+        val countryCode: String,
+        val capturedAtMillis: Long,
+        val accuracyMeters: Float,
+        val isCurrent: Boolean
+    )
+
     /**
-     * Reads a few headlines from the public Google News RSS edition for the configured locale.
+     * Resolve news geography from a validated device position.
+     * The selected language controls presentation only, never the geographic edition.
+     */
+    private fun resolveNewsLocality(context: Context, locale: Locale): NewsLocality? {
+        val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val now = System.currentTimeMillis()
+        val client = LocationServices.getFusedLocationProviderClient(context)
+
+        val fresh = if (fine || coarse) {
+            runCatching {
+                val cancellation = com.google.android.gms.tasks.CancellationTokenSource()
+                try {
+                    val priority = if (fine) Priority.PRIORITY_HIGH_ACCURACY else Priority.PRIORITY_BALANCED_POWER_ACCURACY
+                    val current = runCatching {
+                        com.google.android.gms.tasks.Tasks.await(client.getCurrentLocation(priority, cancellation.token), 8, TimeUnit.SECONDS)
+                    }.getOrNull()
+                    current ?: runCatching { com.google.android.gms.tasks.Tasks.await(client.lastLocation, 2, TimeUnit.SECONDS) }.getOrNull()
+                } finally {
+                    cancellation.cancel()
+                }
+            }.getOrNull()?.takeIf { location ->
+                val age = now - location.time
+                location.latitude.isFinite() && location.latitude in -90.0..90.0 &&
+                    location.longitude.isFinite() && location.longitude in -180.0..180.0 &&
+                    location.time > 0L && age in -30_000L..TimeUnit.MINUTES.toMillis(30) &&
+                    location.hasAccuracy() && location.accuracy.isFinite() && location.accuracy <= 20_000f
+            }
+        } else null
+
+        val saved = if (fresh == null) {
+            LastKnownLocationStore.load(context)?.takeIf { cached ->
+                val age = now - cached.capturedAtMillis
+                age in 0L..TimeUnit.DAYS.toMillis(7) &&
+                    cached.accuracyMeters.isFinite() && cached.accuracyMeters <= 20_000f
+            }
+        } else null
+
+        val coordinates = fresh?.let { it.latitude to it.longitude }
+            ?: saved?.let { it.latitude to it.longitude }
+            ?: return null
+        val capturedAt = fresh?.time ?: saved!!.capturedAtMillis
+        val accuracy = fresh?.accuracy ?: saved!!.accuracyMeters
+        val isCurrent = fresh != null
+
+        val address = runCatching {
+            @Suppress("DEPRECATION")
+            Geocoder(context, locale).getFromLocation(coordinates.first, coordinates.second, 1)?.firstOrNull()
+        }.getOrNull() ?: return null
+
+        val locality = address.locality?.takeIf { it.isNotBlank() }
+            ?: address.subAdminArea?.takeIf { it.isNotBlank() }
+            ?: address.adminArea?.takeIf { it.isNotBlank() }
+            ?: return null
+        val countryName = address.countryName?.takeIf { it.isNotBlank() } ?: return null
+        val countryCode = address.countryCode?.takeIf { it.length == 2 }?.uppercase(Locale.ROOT) ?: return null
+        val label = listOf(locality, address.adminArea, countryName).filterNotNull().filter { it.isNotBlank() }.distinct().joinToString(", ")
+        val query = listOf(locality, address.adminArea, countryName).filterNotNull().filter { it.isNotBlank() }.distinct().joinToString(" ")
+
+        if (fresh != null) LastKnownLocationStore.save(context, fresh, label)
+        return NewsLocality(label, query, countryCode, capturedAt, accuracy, isCurrent)
+    }
+
+    /**
+     * Reads local headlines from the public Google News RSS search feed.
+     * Geography comes from the current/last valid GPS position, never persona or language region.
      * This is an observed, undocumented feed, not an official API; failure is non-fatal.
      * Headlines are spoken for the user's personal briefing and are not persisted.
      */
-    private fun readNews(locale: Locale): String {
+    private fun readNews(context: Context, locale: Locale): String {
+        val locality = resolveNewsLocality(context, locale)
+            ?: return "Local news unavailable: no sufficiently recent and accurate device location could be resolved. No regional feed was guessed."
         val language = locale.language.takeIf { it.isNotBlank() } ?: "es"
-        val country = locale.country.takeIf { it.isNotBlank() }
-            ?: Locale.getDefault().country.takeIf { it.isNotBlank() }
-            ?: "ES"
-        val hl = if (locale.country.isBlank()) "$language-$country" else locale.toLanguageTag()
+        val country = locality.countryCode
+        val hl = "$language-$country"
         val edition = "$country:$language"
+        val ageMinutes = ((System.currentTimeMillis() - locality.capturedAtMillis).coerceAtLeast(0L)) / 60_000L
+        val positionStatus = if (locality.isCurrent) "current device position" else "last valid saved device position, $ageMinutes minutes old"
         val url = URL(
-            "https://news.google.com/rss?hl=${URLEncoder.encode(hl, "UTF-8")}" +
+            "https://news.google.com/rss/search?q=${URLEncoder.encode(locality.searchQuery, "UTF-8")}" +
+                "&hl=${URLEncoder.encode(hl, "UTF-8")}" +
                 "&gl=${URLEncoder.encode(country, "UTF-8")}" +
                 "&ceid=${URLEncoder.encode(edition, "UTF-8")}"
         )
@@ -193,10 +272,10 @@ object MorningBriefingContext {
                 if (headlines.isEmpty()) {
                     "News unavailable: the RSS feed returned no headlines."
                 } else {
-                    "Latest headlines (Google News RSS, edition $edition): " +
+                    "Latest local headlines for ${locality.label} (Google News RSS search, presentation language $language, geographic country $country). " +
+                        "Geography resolved from $positionStatus with estimated accuracy ${locality.accuracyMeters.toInt()} metres. " +
                         headlines.joinToString("; ") +
-                        ". Source: Google News RSS and the publishers named beside each headline. " +
-                        "Feed is unofficial and may change."
+                        ". Source: Google News RSS and the publishers named beside each headline. Feed is unofficial and may change."
                 }
             }
         } catch (failure: Exception) {
