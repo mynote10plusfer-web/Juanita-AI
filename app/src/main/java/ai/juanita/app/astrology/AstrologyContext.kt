@@ -70,7 +70,6 @@ object AstrologyContext {
                 response.optJSONObject("data")?.optString("horoscope")?.takeIf { it.isNotBlank() }
             }
         )
-        val failures = mutableListOf<String>()
         for ((provider, load) in providers) {
             val reading = runCatching { load() }.getOrNull()?.trim()?.takeIf { it.length >= 25 }
             if (reading != null) {
@@ -82,7 +81,6 @@ object AstrologyContext {
                 }
                 return "Oroscopo $period ($date), segno solare $sign: $reading $attribution"
             }
-            failures += provider
         }
         return "Oroscopo non disponibile: non hanno risposto né CosmyDay né FreeHoroscopeAPI. Non ho inventato una previsione; riproverò al prossimo briefing."
     }
@@ -98,10 +96,13 @@ object AstrologyContext {
                         if (!found.isNullOrBlank()) return found
                     }
                 }
-                val keys = value.keys()
-                while (keys.hasNext()) {
-                    val found = extractHoroscopeText(value.opt(keys.next()))
-                    if (!found.isNullOrBlank()) return found
+                // Some API versions wrap the payload in a structural "data" or
+                // "daily" object. Do not scan arbitrary metadata fields such as dates.
+                for (key in listOf("data", "daily", "horoscopes", "signs", "result")) {
+                    if (value.has(key)) {
+                        val found = extractHoroscopeText(value.opt(key))
+                        if (!found.isNullOrBlank()) return found
+                    }
                 }
                 null
             }
