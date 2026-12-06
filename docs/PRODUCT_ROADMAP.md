@@ -1,3 +1,4 @@
+- Briefing preparation now runs during the initial five-second tone, so weather/calendar preparation does not add avoidable silent time after the lead-in. If preparation or Live connection is slow, the tone remains active until the first assistant output transcript.
 ## 2026-12-06 — Sveglia 0.11.23 regression correction (0.11.24 candidate)
 
 - The five-second lead-in now starts the morning voice request without stopping the alarm tone. The tone remains audible during briefing preparation and the Gemini Live connection attempt.

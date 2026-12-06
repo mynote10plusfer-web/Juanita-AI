@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
@@ -23,6 +24,7 @@ import ai.juanita.app.JuanitaVoiceService
 import ai.juanita.app.data.AssistantPreferences
 import ai.juanita.app.identity.DigitalIdentityStore
 import ai.juanita.app.identity.toSystemInstruction
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -33,6 +35,8 @@ class AlarmRingingActivity : ComponentActivity() {
     private lateinit var root: LinearLayout
     private lateinit var alarmId: String
     private var voiceStarted = false
+    private var voiceStartInProgress = false
+    private var alarmStartedAtElapsedRealtime = 0L
     private var testMode = false
     private var snoozeButton: Button? = null
     private var retryButton: Button? = null
@@ -48,6 +52,7 @@ class AlarmRingingActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        alarmStartedAtElapsedRealtime = SystemClock.elapsedRealtime()
         alarmId = intent.getStringExtra(JuanitaAlarmScheduler.EXTRA_ALARM_ID)
             ?: JuanitaAlarmStore.LEGACY_ID
         testMode = intent.getBooleanExtra(JuanitaAlarmRingingService.EXTRA_TEST_MODE, false)
@@ -113,12 +118,10 @@ class AlarmRingingActivity : ComponentActivity() {
             )
         ) {
             statusText?.text = "Buongiorno in preparazione…"
-            // Five seconds are the minimum audible lead-in, not a connection timeout.
-            // Keep the alarm tone running until Gemini produces its first response.
-            lifecycleScope.launch {
-                delay(AlarmVoiceHandoffPolicy.RINGTONE_LEAD_IN_MS)
-                if (!isFinishing && !isDestroyed) startMorningVoice()
-            }
+            // Prepare identity and briefing immediately while the local tone plays.
+            // The voice service starts as soon as preparation is done and the five-second
+            // minimum audible lead-in has elapsed.
+            startMorningVoice()
         } else if (!testMode && voiceEnabled) {
             statusText?.text = "Per il buongiorno vocale serve il permesso microfono. La sveglia sonora continua."
             addRetryButton("Apri ${AssistantPreferences(this).assistantName}") {
@@ -149,7 +152,7 @@ class AlarmRingingActivity : ComponentActivity() {
     }
 
     private fun startMorningVoice() {
-        if (voiceStarted) return
+        if (voiceStarted || voiceStartInProgress) return
         val microphoneGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         if (!microphoneGranted) {
             statusText?.text = "Microfono non autorizzato: la sveglia sonora resta attiva."
@@ -159,45 +162,56 @@ class AlarmRingingActivity : ComponentActivity() {
             }
             return
         }
-        voiceStarted = true
-        // Once the spoken briefing starts, stop drawing over Android's keyguard.
-        // This lets the user unlock with fingerprint while the alarm notification
-        // and voice session continue normally.
-        applyAlarmWindowOverrides()
-        statusText?.text = "Mi collego alla voce Gemini Live…"
+        voiceStartInProgress = true
+        statusText?.text = "Preparo il buongiorno…"
         lifecycleScope.launch {
-            val preferences = AssistantPreferences(this@AlarmRingingActivity)
-            val selectedIdentity = withContext(Dispatchers.IO) {
-                preferences.activeDigitalIdentityId?.let { identityId ->
-                    runCatching { DigitalIdentityStore(applicationContext).get(identityId) }.getOrNull()
-                        ?.takeUnless { it.archived }
+            try {
+                val preferences = AssistantPreferences(this@AlarmRingingActivity)
+                val selectedIdentity = withContext(Dispatchers.IO) {
+                    preferences.activeDigitalIdentityId?.let { identityId ->
+                        runCatching { DigitalIdentityStore(applicationContext).get(identityId) }.getOrNull()
+                            ?.takeUnless { it.archived }
+                    }
                 }
-            }
-            val languageTag = selectedIdentity?.preferredLanguageTag ?: preferences.languageTag
-            val selectedVoice = selectedIdentity?.voiceName ?: preferences.liveVoiceName
-            val assistantName = selectedIdentity?.displayName
-                ?: preferences.assistantName.ifBlank { AssistantPreferences.DEFAULT_ASSISTANT_NAME }
-            val briefing = withContext(Dispatchers.IO) {
-                MorningBriefingContext.build(this@AlarmRingingActivity, languageTag, alarmId = alarmId)
-            }
-            val identityGuidance = selectedIdentity?.toSystemInstruction() ?: """
-                ASSISTANT IDENTITY: You are $assistantName, a personal voice assistant.
-                Use the configured response language tag: $languageTag. Keep grammatical self-reference
-                consistent with the configured assistant identity.
-            """.trimIndent()
-            val instruction = """
-                $identityGuidance
-                This is the user's explicitly enabled morning alarm greeting.
-                Use the selected Gemini Live voice only; never use Android TTS or a fallback voice.
-                Speak in the configured response language ($languageTag) throughout the greeting.
-                Keep the tone warm, natural, positive and reassuring.
-                Briefly say good morning and the local day/date/time, then read only the morning
-                briefing sections explicitly marked as requested in the supplied context. Include
-                horoscope and news only when their verified content is present. If a selected source
-                is unavailable, say so briefly; never invent weather, headlines or appointments.
-                After the short briefing, remain available for conversation.
-            """.trimIndent()
-            runCatching {
+                val languageTag = selectedIdentity?.preferredLanguageTag ?: preferences.languageTag
+                val selectedVoice = selectedIdentity?.voiceName ?: preferences.liveVoiceName
+                val assistantName = selectedIdentity?.displayName
+                    ?: preferences.assistantName.ifBlank { AssistantPreferences.DEFAULT_ASSISTANT_NAME }
+                val briefing = withContext(Dispatchers.IO) {
+                    MorningBriefingContext.build(this@AlarmRingingActivity, languageTag, alarmId = alarmId)
+                }
+                val identityGuidance = selectedIdentity?.toSystemInstruction() ?: """
+                    ASSISTANT IDENTITY: You are $assistantName, a personal voice assistant.
+                    Use the configured response language tag: $languageTag. Keep grammatical self-reference
+                    consistent with the configured assistant identity.
+                """.trimIndent()
+                val instruction = """
+                    $identityGuidance
+                    This is the user's explicitly enabled morning alarm greeting.
+                    Use the selected Gemini Live voice only; never use Android TTS or a fallback voice.
+                    Speak in the configured response language ($languageTag) throughout the greeting.
+                    Keep the tone warm, natural, positive and reassuring.
+                    Briefly say good morning and the local day/date/time, then read only the morning
+                    briefing sections explicitly marked as requested in the supplied context. Include
+                    horoscope and news only when their verified content is present. If a selected source
+                    is unavailable, say so briefly; never invent weather, headlines or appointments.
+                    After the short briefing, remain available for conversation.
+                """.trimIndent()
+
+                val elapsed = SystemClock.elapsedRealtime() - alarmStartedAtElapsedRealtime
+                val remainingLeadIn = (AlarmVoiceHandoffPolicy.RINGTONE_LEAD_IN_MS - elapsed).coerceAtLeast(0L)
+                if (remainingLeadIn > 0L) delay(remainingLeadIn)
+                if (isFinishing || isDestroyed) {
+                    voiceStartInProgress = false
+                    return@launch
+                }
+
+                voiceStarted = true
+                voiceStartInProgress = false
+                // Release lock-screen overrides only when the prepared Live request is
+                // actually handed to the foreground voice service.
+                applyAlarmWindowOverrides()
+                statusText?.text = "Mi collego alla voce Gemini Live…"
                 JuanitaVoiceService.start(
                     this@AlarmRingingActivity,
                     instruction,
@@ -206,9 +220,13 @@ class AlarmRingingActivity : ComponentActivity() {
                     alarmId,
                     identityId = selectedIdentity?.id
                 )
-            }.onFailure { error ->
+            } catch (cancelled: CancellationException) {
+                voiceStartInProgress = false
+                throw cancelled
+            } catch (error: Exception) {
+                voiceStartInProgress = false
                 voiceStarted = false
-                statusText?.text = "Non riesco ad avviare la voce: ${error.localizedMessage ?: error.javaClass.simpleName}. Il suono continua."
+                statusText?.text = "Non riesco a preparare la voce: ${error.localizedMessage ?: error.javaClass.simpleName}. Il suono continua."
                 addRetryButton("Riprova buongiorno") { startMorningVoice() }
             }
         }
