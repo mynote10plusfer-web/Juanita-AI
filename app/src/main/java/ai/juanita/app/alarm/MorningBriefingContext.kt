@@ -206,10 +206,18 @@ object MorningBriefingContext {
         val countryName = address.countryName?.takeIf { it.isNotBlank() } ?: return null
         val countryCode = address.countryCode?.takeIf { it.length == 2 }?.uppercase(Locale.ROOT) ?: return null
         val label = listOf(locality, address.adminArea, countryName).filterNotNull().filter { it.isNotBlank() }.distinct().joinToString(", ")
-        val query = listOf(locality, address.adminArea, countryName).filterNotNull().filter { it.isNotBlank() }.distinct().joinToString(" ")
 
         if (fresh != null) LastKnownLocationStore.save(context, fresh, label)
-        return NewsLocality(label, query, countryCode, capturedAt, accuracy, isCurrent)
+        return NewsLocality(
+            label = label,
+            locality = locality,
+            adminArea = address.adminArea.orEmpty(),
+            country = countryName,
+            countryCode = countryCode,
+            capturedAtMillis = capturedAt,
+            accuracyMeters = accuracy,
+            isCurrent = isCurrent
+        )
     }
 
     /**
