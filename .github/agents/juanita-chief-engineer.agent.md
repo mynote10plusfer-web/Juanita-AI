@@ -35,7 +35,7 @@ Before changing code, read:
 4. `.github/copilot-instructions.md` (if present)
 5. Relevant implementation, tests, manifest, Gradle configuration and recent PR diff.
 
-Stable installed release: v0.11.12, versionCode 51, application ID `ai.juanita.app`.
+Protected production baseline: v0.11.12, versionCode 51, application ID `ai.juanita.app`. Latest user-verified functional checkpoint on the cumulative development line: v0.11.25, versionCode 64 (alarm and morning briefing tested on device 2026-12-06). Current development candidate is tracked separately in PR #58; never treat a candidate as physically verified without user testing.
 Development PR: #58, branch `integration/unified-rollup-2026-11-18`. PR #58 remains draft/open/unmerged.
 Debug application ID must remain `ai.juanita.app.debug`.
 The stable signing certificate fingerprint and upgrade path must not change.
