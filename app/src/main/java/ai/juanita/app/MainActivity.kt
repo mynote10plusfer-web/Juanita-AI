@@ -279,6 +279,7 @@ class MainActivity : ComponentActivity() {
                 initialAssistantGender = preferences.assistantGender,
                 initialLiveVoiceName = preferences.liveVoiceName,
                 initialWakePhrase = preferences.wakePhrase,
+                initialAllowColorfulLanguage = preferences.allowColorfulLanguage,
                 initialPersona = savedPersona,
                 initialDigitalIdentities = initialDigitalIdentities,
                 initialActiveDigitalIdentityId = initialActiveDigitalIdentityId,
@@ -339,7 +340,7 @@ class MainActivity : ComponentActivity() {
                             preferences.irony, preferences.sweetness, preferences.sensuality,
                             preferences.seriousness, preferences.friendliness, preferences.curiosity,
                             preferences.expressiveness, preferences.formality, preferences.empathy,
-                            preferences.activeDigitalIdentityId
+                            preferences.activeDigitalIdentityId, preferences.allowColorfulLanguage
                         )
                     } else null
                     if (!preserveCharacters) {
@@ -401,6 +402,7 @@ class MainActivity : ComponentActivity() {
                         preferences.formality = values[13] as Float
                         preferences.empathy = values[14] as Float
                         preferences.activeDigitalIdentityId = values[15] as String?
+                        preferences.allowColorfulLanguage = values[16] as Boolean
                     }
                     check(applicationContext.cacheDir.deleteRecursively() || !applicationContext.cacheDir.exists()) {
                         "Impossibile eliminare la cache dell'app"
@@ -468,6 +470,7 @@ private fun JuanitaApp(
     initialAssistantGender: String,
     initialLiveVoiceName: String,
     initialWakePhrase: String,
+    initialAllowColorfulLanguage: Boolean,
     initialPersona: PersonaProfile,
     initialDigitalIdentities: List<DigitalIdentity>,
     initialActiveDigitalIdentityId: String?,
@@ -556,6 +559,7 @@ private fun JuanitaApp(
     var assistantGender by remember { mutableStateOf(if (initialAssistantGender == "MASCHILE") "MASCHILE" else "FEMMINILE") }
     var assistantGenderMenuExpanded by remember { mutableStateOf(false) }
     var wakePhrase by remember { mutableStateOf(initialWakePhrase) }
+    var allowColorfulLanguage by remember { mutableStateOf(initialAllowColorfulLanguage) }
     var persona by remember { mutableStateOf(initialPersona.copy(name = initialName, gender = assistantGender)) }
 
     fun syncWakePhraseForIdentity(identityId: String?) {
@@ -698,8 +702,9 @@ private fun JuanitaApp(
     val wakeWordStatus by JuanitaVoiceService.wakeWordStatus.collectAsState()
 
     fun startOfflineWakeWord() {
-        val instruction = activeDigitalIdentity?.toSystemInstruction()
+        val baseInstruction = activeDigitalIdentity?.toSystemInstruction()
             ?: persona.toSystemInstruction(selectedLanguage.label, selectedDialect.label)
+        val instruction = baseInstruction + "\n\n" + colorfulLanguageInstruction(allowColorfulLanguage)
         JuanitaVoiceService.enableWakeWord(
             context = context,
             instruction = instruction,
@@ -785,6 +790,8 @@ private fun JuanitaApp(
                 try {
                     val instruction = buildString {
                         append(activeDigitalIdentity?.toSystemInstruction() ?: persona.toSystemInstruction(selectedLanguage.label, selectedDialect.label))
+                        append("\n\n")
+                        append(colorfulLanguageInstruction(allowColorfulLanguage))
                         if (activeDigitalIdentity != null) {
                             val origin = activeDigitalIdentity.origin
                             val hasIdentityDialect = activeDigitalIdentity.preferredLanguageTag.startsWith("cs", ignoreCase = true) ||
@@ -871,7 +878,7 @@ private fun JuanitaApp(
             else -> "Hello, I'm ${identity.displayName}. This is a short sample of my voice. It's lovely to meet you."
         }
         val regionalDelivery = RegionalTtsTargetCatalog.byId(identity.regionalTtsTargetId)?.delivery
-        val instruction = identity.toSystemInstruction() +
+        val instruction = identity.toSystemInstruction() + "\n\n" + colorfulLanguageInstruction(allowColorfulLanguage) +
             (regionalDelivery?.let { "\n\nREGIONAL SPEECH DELIVERY PREFERENCE:\n$it" } ?: "") +
             "\nANTEPRIMA VOCALE: pronuncia soltanto il breve testo iniziale fornito. Usa la voce Gemini Live selezionata e le indicazioni linguistiche di questo profilo. Non avviare una conversazione, non chiedere informazioni e poi resta in silenzio."
         liveSessionIdentityName = identity.displayName
@@ -1012,6 +1019,29 @@ private fun JuanitaApp(
                     ) { Text("Apri impostazioni permessi") }
                     Text("Puoi revocare o modificare gli accessi in qualsiasi momento. Le funzioni facoltative non bloccano il resto dell'app.",
                         color = Color(0xFF9A9DA4), fontSize = 11.sp)
+                }
+                SettingsCard(panel, gold, "LINGUAGGIO COLORITO") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Consenti espressioni colloquiali e imprecazioni leggere", color = Color.White, fontSize = 13.sp)
+                            Text(
+                                if (allowColorfulLanguage)
+                                    "Attivo per Juanita e José: possono usare ogni tanto espressioni tipiche della lingua e del dialetto correnti, senza forzarle."
+                                else
+                                    "Disattivato: linguaggio pulito. La preferenza vale per tutti i personaggi e resta salvata sul dispositivo.",
+                                color = Color(0xFF9A9DA4), fontSize = 11.sp
+                            )
+                        }
+                        Switch(checked = allowColorfulLanguage, onCheckedChange = { enabled ->
+                            AssistantPreferences(context).allowColorfulLanguage = enabled
+                            allowColorfulLanguage = enabled
+                            status = if (enabled) "Espressioni colloquiali abilitate" else "Linguaggio pulito attivato"
+                        })
+                    }
+                    Text(
+                        "È un permesso, non un obbligo di imprecare. Le espressioni devono essere appropriate alla lingua e alla variante attive; sono sempre esclusi insulti mirati, slur, minacce e linguaggio discriminatorio. In situazioni delicate o professionali resta un tono rispettoso.",
+                        color = Color(0xFF9A9DA4), fontSize = 11.sp
+                    )
                 }
                 SettingsCard(panel, gold, "PRIVACY ASTROLOGICA") {
                     Row(verticalAlignment = Alignment.CenterVertically) {
