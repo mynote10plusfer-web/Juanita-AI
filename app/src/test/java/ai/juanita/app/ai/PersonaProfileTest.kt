@@ -6,6 +6,26 @@ import org.junit.Test
 
 class PersonaProfileTest {
     @Test
+    fun colorfulLanguageIsCleanByDefaultAndWhenDisabled() {
+        val instruction = colorfulLanguageInstruction(false)
+        assertTrue(instruction.contains("CLEAN MODE"))
+        assertTrue(instruction.contains("Avoid profanity"))
+        assertFalse(instruction.contains("USER ENABLED"))
+    }
+
+    @Test
+    fun colorfulLanguageOptInAllowsContextualDialectExpressionsWithoutForcingThem() {
+        val instruction = colorfulLanguageInstruction(true)
+        assertTrue(instruction.contains("USER ENABLED"))
+        assertTrue(instruction.contains("Italian \"minchia\""))
+        assertTrue(instruction.contains("Spanish \"coño\""))
+        assertTrue(instruction.contains("permission, not a requirement"))
+        assertTrue(instruction.contains("Never use slurs"))
+        assertTrue(instruction.contains("health/safety guidance"))
+        assertTrue(instruction.contains("clean language in the moment"))
+    }
+
+    @Test
     fun paisaProfileExplainsTheThreeFormsOfAddress() {
         val instruction = PersonaProfile().regionalDialectInstruction("Colombiano paisa")
 
