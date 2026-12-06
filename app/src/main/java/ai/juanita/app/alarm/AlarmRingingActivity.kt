@@ -201,7 +201,7 @@ class AlarmRingingActivity : ComponentActivity() {
                     horoscope and news only when their verified content is present. If a selected source
                     is unavailable, say so briefly; never invent weather, headlines or appointments.
                     After the short briefing, remain available for conversation.
-                """.trimIndent() + "\\n\\n" + colorfulLanguageInstruction(preferences.allowColorfulLanguage)
+                """.trimIndent() + "\n\n" + colorfulLanguageInstruction(preferences.allowColorfulLanguage)
 
                 val elapsed = SystemClock.elapsedRealtime() - alarmStartedAtElapsedRealtime
                 val remainingLeadIn = (AlarmVoiceHandoffPolicy.RINGTONE_LEAD_IN_MS - elapsed).coerceAtLeast(0L)
