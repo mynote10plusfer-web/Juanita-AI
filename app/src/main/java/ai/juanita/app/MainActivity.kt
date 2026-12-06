@@ -1027,7 +1027,7 @@ private fun JuanitaApp(
                             Text("Consenti espressioni colloquiali e imprecazioni leggere", color = Color.White, fontSize = 13.sp)
                             Text(
                                 if (allowColorfulLanguage)
-                                    "Attivo per Juanita e José: possono usare ogni tanto espressioni tipiche della lingua e del dialetto correnti, senza forzarle."
+                                    "Attivo per Juanita e José: possono usare con naturalezza e regolarità intercalari ed espressioni tipiche della lingua e del dialetto correnti, anche nelle chiacchiere e nelle battute, senza inserirle meccanicamente."
                                 else
                                     "Disattivato: linguaggio pulito. La preferenza vale per tutti i personaggi e resta salvata sul dispositivo.",
                                 color = Color(0xFF9A9DA4), fontSize = 11.sp
