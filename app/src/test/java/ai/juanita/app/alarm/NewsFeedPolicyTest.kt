@@ -40,6 +40,22 @@ class NewsFeedPolicyTest {
     }
 
     @Test
+    fun freshLocationMustBeRecentAndAccurate() {
+        assertEquals(true, NewsLocationFreshnessPolicy.isFresh(5 * 60 * 1000L, 80f))
+        assertEquals(false, NewsLocationFreshnessPolicy.isFresh(31 * 60 * 1000L, 80f))
+        assertEquals(false, NewsLocationFreshnessPolicy.isFresh(5 * 60 * 1000L, 20_001f))
+        assertEquals(false, NewsLocationFreshnessPolicy.isFresh(5 * 60 * 1000L, Float.NaN))
+    }
+
+    @Test
+    fun savedLocationIsFallbackOnlyWithinSevenDaysAndAccuracyLimit() {
+        assertEquals(true, NewsLocationFreshnessPolicy.isSavedUsable(6 * 24 * 60 * 60 * 1000L, 500f))
+        assertEquals(false, NewsLocationFreshnessPolicy.isSavedUsable(8 * 24 * 60 * 60 * 1000L, 500f))
+        assertEquals(false, NewsLocationFreshnessPolicy.isSavedUsable(60_000L, 20_001f))
+        assertEquals(false, NewsLocationFreshnessPolicy.isSavedUsable(-1L, 20f))
+    }
+
+    @Test
     fun geographyComesFromResolvedRegionRatherThanLocaleCountry() {
         val colombia = NewsFeedPolicy.create(
             NewsRegion("Medellín", "Antioquia", "Colombia", "CO"),
