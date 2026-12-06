@@ -140,7 +140,9 @@ object MorningBriefingContext {
 
     private data class NewsLocality(
         val label: String,
-        val searchQuery: String,
+        val locality: String,
+        val adminArea: String,
+        val country: String,
         val countryCode: String,
         val capturedAtMillis: Long,
         val accuracyMeters: Float,
@@ -221,9 +223,9 @@ object MorningBriefingContext {
         val locality = resolveNewsLocality(context, locale)
             ?: return "Local news unavailable: no sufficiently recent and accurate device location could be resolved. No regional feed was guessed."
         val region = NewsRegion(
-            locality = locality.label.substringBefore(","),
-            adminArea = locality.label.split(",").drop(1).firstOrNull()?.trim().orEmpty(),
-            country = locality.label.substringAfterLast(",").trim(),
+            locality = locality.locality,
+            adminArea = locality.adminArea,
+            country = locality.country,
             countryCode = locality.countryCode
         )
         val feed = NewsFeedPolicy.create(region, locale)
