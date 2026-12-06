@@ -92,7 +92,13 @@ object MorningBriefingContext {
         val start = now.toLocalDate().atStartOfDay(now.zone).toInstant().toEpochMilli()
         val end = now.toLocalDate().plusDays(1).atStartOfDay(now.zone).toInstant().toEpochMilli()
         return runCatching {
-            val projection = arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.EVENT_LOCATION)
+            val projection = arrayOf(
+                CalendarContract.Instances.TITLE,
+                CalendarContract.Instances.BEGIN,
+                CalendarContract.Instances.END,
+                CalendarContract.Instances.EVENT_LOCATION,
+                CalendarContract.Instances.ALL_DAY
+            )
             val builder = CalendarContract.Instances.CONTENT_URI.buildUpon()
             android.content.ContentUris.appendId(builder, start)
             android.content.ContentUris.appendId(builder, end)
@@ -100,13 +106,29 @@ object MorningBriefingContext {
             context.contentResolver.query(builder.build(), projection, null, null, CalendarContract.Instances.BEGIN + " ASC")?.use { cursor ->
                 val titleIndex = cursor.getColumnIndex(CalendarContract.Instances.TITLE)
                 val beginIndex = cursor.getColumnIndex(CalendarContract.Instances.BEGIN)
+                val endIndex = cursor.getColumnIndex(CalendarContract.Instances.END)
                 val locationIndex = cursor.getColumnIndex(CalendarContract.Instances.EVENT_LOCATION)
+                val allDayIndex = cursor.getColumnIndex(CalendarContract.Instances.ALL_DAY)
                 while (cursor.moveToNext() && events.size < 12) {
+                    if (titleIndex < 0 || beginIndex < 0 || endIndex < 0) continue
+                    val beginMillis = cursor.getLong(beginIndex)
+                    val endMillis = cursor.getLong(endIndex)
+
+                    // Instances can include a previous-day all-day item when its end
+                    // boundary is midnight. Include only events that truly overlap today.
+                    // An event ending exactly at today's start belongs to yesterday.
+                    if (beginMillis >= end || endMillis <= start || endMillis <= beginMillis) continue
+
                     val title = cursor.getString(titleIndex)?.takeIf { it.isNotBlank() } ?: "Calendar event"
-                    val begin = java.time.Instant.ofEpochMilli(cursor.getLong(beginIndex)).atZone(now.zone)
-                        .format(DateTimeFormatter.ofPattern("HH:mm", locale))
+                    val allDay = allDayIndex >= 0 && cursor.getInt(allDayIndex) != 0
+                    val beginInstant = java.time.Instant.ofEpochMilli(beginMillis).atZone(now.zone)
+                    val timeLabel = when {
+                        allDay -> "All day"
+                        beginMillis < start -> "In corso"
+                        else -> beginInstant.format(DateTimeFormatter.ofPattern("HH:mm", locale))
+                    }
                     val place = if (locationIndex >= 0) cursor.getString(locationIndex)?.takeIf { it.isNotBlank() } else null
-                    events += if (place == null) "$begin — $title" else "$begin — $title, $place"
+                    events += if (place == null) "$timeLabel — $title" else "$timeLabel — $title, $place"
                 }
             }
             if (events.isEmpty()) "No events found today in the authorized calendar."
