@@ -191,7 +191,7 @@ fun AlarmSection(panel: Color, gold: Color, assistantName: String) {
         )
         BriefingOptionRow(
             label = "Notizie",
-            description = "Brevi titoli nell'edizione della lingua configurata",
+            description = "Notizie della zona rilevata dal GPS, lette nella lingua selezionata",
             checked = briefingOptions.news,
             gold = gold,
             onCheckedChange = { briefingOptions = briefingOptions.copy(news = it).also { it.save(context) } }
