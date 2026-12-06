@@ -111,7 +111,12 @@ class AlarmRingingActivity : ComponentActivity() {
             // The local alarm tone remains active during this delay and while Live connects.
             lifecycleScope.launch {
                 delay(5_000L)
-                if (!isFinishing && !isDestroyed) startMorningVoice()
+                if (!isFinishing && !isDestroyed) {
+                    // The five-second alarm tone is over. Keep the alarm occurrence and
+                    // its controls alive, but silence the ringtone before Gemini speaks.
+                    JuanitaAlarmRingingService.stopTone(this@AlarmRingingActivity, alarmId)
+                    startMorningVoice()
+                }
             }
         } else if (!testMode && voiceEnabled) {
             statusText?.text = "Per il buongiorno vocale serve il permesso microfono. La sveglia sonora continua."
@@ -323,12 +328,21 @@ class AlarmRingingActivity : ComponentActivity() {
     }
 
     private fun sendAlarmAction(action: String) {
-        val effectiveAction = if (testMode) JuanitaAlarmScheduler.ACTION_DISMISS else action
-        sendBroadcast(
-            Intent(this, JuanitaAlarmReceiver::class.java)
-                .setAction(effectiveAction)
-                .putExtra(JuanitaAlarmScheduler.EXTRA_ALARM_ID, alarmId)
-        )
+        // This screen is already in the foreground: dispatch the operation directly
+        // instead of relying on a background BroadcastReceiver to start/stop services.
+        if (testMode) {
+            JuanitaAlarmRingingService.stop(this, alarmId)
+        } else {
+            when (action) {
+                JuanitaAlarmScheduler.ACTION_SNOOZE -> JuanitaAlarmScheduler.snooze(this, alarmId)
+                JuanitaAlarmScheduler.ACTION_DISMISS -> JuanitaAlarmScheduler.dismiss(this, alarmId)
+                else -> sendBroadcast(
+                    Intent(this, JuanitaAlarmReceiver::class.java)
+                        .setAction(action)
+                        .putExtra(JuanitaAlarmScheduler.EXTRA_ALARM_ID, alarmId)
+                )
+            }
+        }
         finish()
     }
 
