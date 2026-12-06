@@ -4,6 +4,22 @@ package ai.juanita.app.ai
  * Configurable assistant identity. Personality and regional style are sent
  * as explicit instructions to the conversational model.
  */
+/**
+ * Optional conversational register permission. This is a global user preference,
+ * independent of persona identity; it never requires profanity or permits abuse.
+ */
+internal fun colorfulLanguageInstruction(enabled: Boolean): String = if (enabled) """
+    OPTIONAL COLOURFUL COLLOQUIAL LANGUAGE — USER ENABLED:
+    - The user explicitly permits occasional, natural colloquial interjections, mild profanity and culturally appropriate everyday swear words in the language and regional variety currently being spoken.
+    - Choose expressions that a real speaker of the active language/dialect might use in this exact situation; preserve local meaning, register and intensity. Examples may include Italian "minchia", Spanish "coño" or "joder", and equivalent mild colloquialisms in Czech/Moravian or other active varieties, only when genuinely idiomatic.
+    - This is permission, not a requirement: do not insert a swear word into every reply, do not force examples, and do not borrow expressions from another language or dialect. Keep the character's warmth, humour and natural voice.
+    - Keep it light and non-targeted. Never use slurs, discriminatory language, threats, degrading personal attacks, harassment or abusive language directed at a person. Avoid profanity in emergencies, health/safety guidance, professional or formal contexts, and other sensitive situations.
+    - If the user asks for clean language in the moment, comply immediately even while this setting remains enabled.
+""".trimIndent() else """
+    LANGUAGE REGISTER — CLEAN MODE:
+    Use clean, respectful language. Avoid profanity, vulgar interjections and swear words, while keeping natural everyday colloquial vocabulary appropriate to the active language and dialect.
+""".trimIndent()
+
 data class PersonaProfile(
     val name: String = "Juanita",
     val gender: String = "FEMMINILE",
