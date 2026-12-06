@@ -2,13 +2,17 @@
 
 Android voice assistant for natural multilingual, multi-turn conversations, configurable personality and regional speech profiles.
 
-## Stable production baseline: 0.11.12 (versionCode 51)
+## Protected production baseline: 0.11.12 (versionCode 51)
 
-Production application ID: `ai.juanita.app`, protected by the permanent signing certificate.
+The protected production baseline and its permanent signing identity remain unchanged. Production application ID: `ai.juanita.app`.
 
-## Current development candidate — PR #58: 0.11.20 (versionCode 59)
+## User-verified functional checkpoint: 0.11.25 (versionCode 64)
 
-The cumulative integration branch is the sole active development line: `integration/unified-rollup-2026-11-18`. The The alarm-cutoff code and regression tests are present on the cumulative branch. A fresh exact-head Android CI and signed Release are required for this version bump; the previous `0.11.19` candidate used versionCode 58. The new candidate must retain the permanent signer and use versionCode 59 so it can update either the stable baseline or the prior candidate. Physical Note10+ / S22 Ultra validation remains outstanding.
+On 2026-12-06 the user installed and tested the signed 0.11.25 candidate and reported the alarm and morning briefing working correctly. This is the functional regression reference; it does not authorize changes to `main` / `stable` or a PR merge.
+
+## Current development candidate — PR #58: 0.11.28 (versionCode 67)
+
+The cumulative integration branch is the sole active development line: `integration/unified-rollup-2026-11-18`. Candidate 0.11.28 combines GPS-derived local news geography with language-independent regional selection and the opt-in, more expressive dialect-aware colloquial register. The global colorful-language preference remains shared by Juanita/José and is also applied to alarm briefings. Current/last-valid fused location is bounded by age and accuracy; when no reliable locality can be resolved, the app must report that local news is unavailable rather than guess a region. Exact-head Android CI, instrumentation and signed Release verification are required before distributing the APK. Physical Note10+ / S22 Ultra validation remains outstanding.
 
 The candidate includes identity-aware encrypted memory, separate encrypted personal profile, encrypted conversation archive and continuity, native Gemini Live voice, opt-in foreground Sherpa wake phrase runtime and pinned model/tokenizer provisioning, regional language/dialect switching, configurable morning briefing, fused GPS plus last-known-location/locality fallback for alarm weather, screen-off emergency-only local Android TTS announcements, image search/visual analysis and experimental base route estimates using public OpenStreetMap/OSRM data. Route estimates are not live traffic, motorcycle-specific routing or turn-by-turn navigation. Do not claim physical-device reliability, battery improvement or wake-word accuracy before device testing.
 
