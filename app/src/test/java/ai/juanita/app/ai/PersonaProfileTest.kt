@@ -23,7 +23,7 @@ class PersonaProfileTest {
         assertTrue(instruction.contains("\"minchia\""))
         assertTrue(instruction.contains("may appear regularly"))
         assertTrue(instruction.contains("not as forbidden words"))
-        assertTrue(instruction.contains("never mix cultures or languages randomly"))
+        assertTrue(instruction.contains("Never mix cultures or languages randomly"))
         assertTrue(instruction.contains("slurs, discriminatory abuse, threats"))
         assertTrue(instruction.contains("asks for clean language in the moment"))
     }
