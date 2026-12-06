@@ -174,16 +174,15 @@ object MorningBriefingContext {
                 val age = now - location.time
                 location.latitude.isFinite() && location.latitude in -90.0..90.0 &&
                     location.longitude.isFinite() && location.longitude in -180.0..180.0 &&
-                    location.time > 0L && age in -30_000L..TimeUnit.MINUTES.toMillis(30) &&
-                    location.hasAccuracy() && location.accuracy.isFinite() && location.accuracy <= 20_000f
+                    location.time > 0L && location.hasAccuracy() &&
+                    NewsLocationFreshnessPolicy.isFresh(age, location.accuracy)
             }
         } else null
 
         val saved = if (fresh == null) {
             LastKnownLocationStore.load(context)?.takeIf { cached ->
                 val age = now - cached.capturedAtMillis
-                age in 0L..TimeUnit.DAYS.toMillis(7) &&
-                    cached.accuracyMeters.isFinite() && cached.accuracyMeters <= 20_000f
+                NewsLocationFreshnessPolicy.isSavedUsable(age, cached.accuracyMeters)
             }
         } else null
 
