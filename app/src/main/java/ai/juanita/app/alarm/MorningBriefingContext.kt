@@ -22,7 +22,6 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import com.google.android.gms.location.Priority
 import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.android.gms.tasks.Tasks
 
