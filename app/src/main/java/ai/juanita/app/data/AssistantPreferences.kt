@@ -23,6 +23,11 @@ class AssistantPreferences(context: Context) {
         get() = storage.getBoolean(KEY_ASTROLOGY_NATAL_CONSENT, false)
         set(value) { storage.edit().putBoolean(KEY_ASTROLOGY_NATAL_CONSENT, value).apply() }
 
+    /** Global style permission shared by every Juanita/José identity; conservative default is OFF. */
+    var allowColorfulLanguage: Boolean
+        get() = storage.getBoolean(KEY_ALLOW_COLORFUL_LANGUAGE, false)
+        set(value) { storage.edit().putBoolean(KEY_ALLOW_COLORFUL_LANGUAGE, value).apply() }
+
     var wakePhrase: String
         get() = storage.getString(KEY_WAKE_PHRASE, DEFAULT_WAKE_PHRASE) ?: DEFAULT_WAKE_PHRASE
         set(value) { storage.edit().putString(KEY_WAKE_PHRASE, value.trim()).apply() }
@@ -84,6 +89,7 @@ class AssistantPreferences(context: Context) {
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         private const val KEY_WAKE_PHRASE = "wake_phrase"
         private const val KEY_ASTROLOGY_NATAL_CONSENT = "astrology_natal_data_consent"
+        private const val KEY_ALLOW_COLORFUL_LANGUAGE = "allow_colorful_language"
         private const val KEY_DIALECT_ID = "dialect_id"
         private const val KEY_ASSISTANT_NAME = "assistant_name"
         private const val KEY_ASSISTANT_GENDER = "assistant_gender"
