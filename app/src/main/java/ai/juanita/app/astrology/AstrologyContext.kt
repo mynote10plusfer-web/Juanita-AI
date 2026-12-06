@@ -50,34 +50,73 @@ object AstrologyContext {
     }
 
     private fun fetchHoroscope(period: String, sign: String): String {
-        val endpoint = HOROSCOPE_BASE + period + "?sign=" + sign
-        var lastFailure: Exception? = null
-        repeat(2) { attempt ->
-            val data = try {
-                requestJson(
-                    endpoint,
+        // Prefer the documented no-key CosmyDay content endpoint. Keep the existing
+        // FreeHoroscopeAPI endpoint as an independent fallback, not as the only source.
+        val providers = listOf(
+            "CosmyDay" to {
+                val response = requestJson(
+                    COSMYDAY_CONTENT + period + "/" + sign,
                     connectTimeoutMillis = 6_000,
                     readTimeoutMillis = 8_000
-                ).optJSONObject("data")
-            } catch (failure: Exception) {
-                lastFailure = failure
+                )
+                extractHoroscopeText(response)
+            },
+            "FreeHoroscopeAPI" to {
+                val response = requestJson(
+                    HOROSCOPE_BASE + period + "?sign=" + sign,
+                    connectTimeoutMillis = 6_000,
+                    readTimeoutMillis = 8_000
+                )
+                response.optJSONObject("data")?.optString("horoscope")?.takeIf { it.isNotBlank() }
+            }
+        )
+        val failures = mutableListOf<String>()
+        for ((provider, load) in providers) {
+            val reading = runCatching { load() }.getOrNull()?.trim()?.takeIf { it.length >= 25 }
+            if (reading != null) {
+                val date = LocalDate.now().toString()
+                val attribution = if (provider == "CosmyDay") {
+                    "Fonte: CosmyDay (cosmyday.com; contenuto giornaliero aggiornato dal servizio)."
+                } else {
+                    "Fonte: FreeHoroscopeAPI (freehoroscopeapi.com), servizio di riserva."
+                }
+                return "Oroscopo $period ($date), segno solare $sign: $reading $attribution"
+            }
+            failures += provider
+        }
+        return "Oroscopo non disponibile: non hanno risposto né CosmyDay né FreeHoroscopeAPI. Non ho inventato una previsione; riproverò al prossimo briefing."
+    }
+
+    /** Extract only an actual text reading from the provider response; never stringify raw JSON as speech. */
+    private fun extractHoroscopeText(value: Any?): String? {
+        val preferredKeys = listOf("horoscope", "reading", "prediction", "content", "text", "description", "forecast", "result")
+        return when (value) {
+            is JSONObject -> {
+                for (key in preferredKeys) {
+                    if (value.has(key)) {
+                        val found = extractHoroscopeText(value.opt(key))
+                        if (!found.isNullOrBlank()) return found
+                    }
+                }
+                val keys = value.keys()
+                while (keys.hasNext()) {
+                    val found = extractHoroscopeText(value.opt(keys.next()))
+                    if (!found.isNullOrBlank()) return found
+                }
                 null
             }
-            val horoscope = data?.optString("horoscope")?.takeIf { it.isNotBlank() }
-            if (horoscope != null) {
-                return "Oroscopo $period (${data?.optString("date").orEmpty()}), segno solare $sign: $horoscope. Fonte: FreeHoroscopeAPI (freehoroscopeapi.com)."
-            }
-            if (attempt == 0) {
-                try {
-                    Thread.sleep(350L)
-                } catch (interrupted: InterruptedException) {
-                    Thread.currentThread().interrupt()
-                    return "Oroscopo non disponibile: richiesta interrotta durante il tentativo di recupero."
+            is JSONArray -> {
+                for (index in 0 until value.length()) {
+                    val found = extractHoroscopeText(value.opt(index))
+                    if (!found.isNullOrBlank()) return found
                 }
+                null
             }
+            is String -> value.trim().takeIf {
+                it.length >= 25 && !it.startsWith("http", ignoreCase = true)
+            }
+            else -> null
         }
-        val reason = lastFailure?.let { " (${it.javaClass.simpleName})" }.orEmpty()
-        return "Oroscopo non disponibile: il servizio gratuito FreeHoroscopeAPI non ha restituito una lettura valida dopo un nuovo tentativo$reason. Non ho inventato una previsione; riprova più tardi."
     }
 
     private fun fetchNatal(date: LocalDate, time: LocalTime, place: String): String {
