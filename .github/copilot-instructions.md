@@ -5,7 +5,7 @@ All AI coding agents and human contributors must follow these rules.
 ## Protected project invariants
 - The sole cumulative development lane is PR #58 on `integration/unified-rollup-2026-11-18`. Do not work on superseded PRs or branches.
 - PR #58 must remain open/draft and must never be merged, released or published without explicit user approval.
-- Stable release v0.11.12 / versionCode 51 / application ID `ai.juanita.app` is protected. Debug application ID remains `ai.juanita.app.debug`.
+- Protected production baseline v0.11.12 / versionCode 51 / application ID `ai.juanita.app` remains unchanged. The latest user-verified functional checkpoint on PR #58 is v0.11.25 / versionCode 64 (alarm and morning briefing tested on device 2026-12-06); distinguish this from later unverified candidates. Debug application ID remains `ai.juanita.app.debug`.
 - Preserve production signing identity, upgrade compatibility, existing Android Keystore keys, encrypted schemas and all user data.
 - Exactly one character identity is active per voice session. Shared durable user knowledge may be visible to all characters; transcript episodes and private memories remain scoped to the exact stable DigitalIdentity ID. Never infer ownership from display name or gender.
 - Character voice, language, dialect and personality are independent configuration. Gemini Live native voice is the active speech path; separate cloud TTS remains disabled.
