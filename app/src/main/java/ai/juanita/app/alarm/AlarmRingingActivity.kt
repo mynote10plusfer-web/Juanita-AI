@@ -106,17 +106,18 @@ class AlarmRingingActivity : ComponentActivity() {
         val alarmPrefs = getSharedPreferences("juanita_alarm", MODE_PRIVATE)
         val voiceEnabled = alarmPrefs.getBoolean("morning_voice_enabled", true)
         val microphoneGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        if (!testMode && voiceEnabled && microphoneGranted) {
+        if (AlarmVoiceHandoffPolicy.shouldScheduleMorningVoice(
+                testMode = testMode,
+                voiceEnabled = voiceEnabled,
+                microphoneGranted = microphoneGranted
+            )
+        ) {
             statusText?.text = "Buongiorno in preparazione…"
-            // The local alarm tone remains active during this delay and while Live connects.
+            // Five seconds are the minimum audible lead-in, not a connection timeout.
+            // Keep the alarm tone running until Gemini produces its first response.
             lifecycleScope.launch {
-                delay(5_000L)
-                if (!isFinishing && !isDestroyed) {
-                    // The five-second alarm tone is over. Keep the alarm occurrence and
-                    // its controls alive, but silence the ringtone before Gemini speaks.
-                    JuanitaAlarmRingingService.stopTone(this@AlarmRingingActivity, alarmId)
-                    startMorningVoice()
-                }
+                delay(AlarmVoiceHandoffPolicy.RINGTONE_LEAD_IN_MS)
+                if (!isFinishing && !isDestroyed) startMorningVoice()
             }
         } else if (!testMode && voiceEnabled) {
             statusText?.text = "Per il buongiorno vocale serve il permesso microfono. La sveglia sonora continua."
@@ -275,17 +276,10 @@ class AlarmRingingActivity : ComponentActivity() {
 
     private fun applyAlarmWindowOverrides() {
         if (voiceStarted) {
-            // Keep the display awake for the briefing, but never keep the alarm
-            // Activity above the lock screen once the user may need biometrics.
-            window.clearFlags(
-                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-            )
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-                setShowWhenLocked(false)
-                setTurnScreenOn(false)
-            }
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            // Once Live startup begins, release all alarm window overrides.
+            // The foreground voice service continues independently; Android owns
+            // keyguard and biometric unlock from this point onward.
+            clearAlarmWindowOverrides()
             return
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {

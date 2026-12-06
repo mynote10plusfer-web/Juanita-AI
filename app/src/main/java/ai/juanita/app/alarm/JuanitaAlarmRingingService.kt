@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.Ringtone
 import android.media.RingtoneManager
 import android.os.Build
 import android.os.IBinder
@@ -31,6 +32,8 @@ class JuanitaAlarmRingingService : Service() {
     /** Alarms whose five-second tone has ended and whose voice briefing may now speak. */
     private val toneSuppressedAlarmIds = linkedSetOf<String>()
     private var player: MediaPlayer? = null
+    private var fallbackRingtone: Ringtone? = null
+    private var fallbackRingtoneJob: Job? = null
     private var volumeJob: Job? = null
     private var autoStopJob: Job? = null
     private var autoStopAlarmId: String? = null
@@ -82,7 +85,7 @@ class JuanitaAlarmRingingService : Service() {
                         activeAlarmIds.size == 1 && testMode
                     getSystemService(NotificationManager::class.java)
                         .notify(JuanitaAlarmScheduler.NOTIFICATION_ID, buildNotification())
-                    if (player == null && activeAlarmIds.any { it !in toneSuppressedAlarmIds }) startAlarmTone()
+                    if (player == null && fallbackRingtone == null && activeAlarmIds.any { it !in toneSuppressedAlarmIds }) startAlarmTone()
                 } else {
                     stopRinging()
                     stopSelf(startId)
@@ -126,7 +129,7 @@ class JuanitaAlarmRingingService : Service() {
                 testMode = intent.getBooleanExtra(EXTRA_TEST_MODE, false)
                 if (activeAlarmIds.size == 1) volumeNotice = AlarmVolumeController.ensureAudible(this)
                 startForeground(JuanitaAlarmScheduler.NOTIFICATION_ID, buildNotification())
-                if (player == null && activeAlarmIds.any { it !in toneSuppressedAlarmIds }) startAlarmTone()
+                if (player == null && fallbackRingtone == null && activeAlarmIds.any { it !in toneSuppressedAlarmIds }) startAlarmTone()
             }
         }
         return START_NOT_STICKY
@@ -172,8 +175,7 @@ class JuanitaAlarmRingingService : Service() {
                     completed.seekTo(0)
                     completed.start()
                 }.onFailure {
-                    stopRinging()
-                    stopSelf()
+                    startFallbackTone("MediaPlayer restart failed")
                 }
             }
             media.setOnPreparedListener {
@@ -181,7 +183,10 @@ class JuanitaAlarmRingingService : Service() {
                     runCatching { it.release() }
                     return@setOnPreparedListener
                 }
-                it.start()
+                runCatching { it.start() }.onFailure {
+                    startFallbackTone("MediaPlayer start failed")
+                    return@setOnPreparedListener
+                }
                 volumeJob?.cancel()
                 volumeJob = scope.launch {
                     for (step in 1..24) {
@@ -193,15 +198,67 @@ class JuanitaAlarmRingingService : Service() {
                 }
             }
             media.setOnErrorListener { _, _, _ ->
-                stopRinging()
-                stopSelf()
+                startFallbackTone("MediaPlayer reported a playback error")
                 true
             }
             player = media
             media.prepareAsync()
         }.onFailure {
-            stopRinging()
-            stopSelf()
+            startFallbackTone("MediaPlayer preparation failed")
+        }
+    }
+
+    /**
+     * Recover from a broken MediaPlayer without clearing the alarm occurrence,
+     * notification, snooze/dismiss controls or scheduled recurrence.
+     */
+    private fun startFallbackTone(reason: String) {
+        stopAlarmTone()
+        if (activeAlarmIds.isEmpty() || activeAlarmIds.all { it in toneSuppressedAlarmIds }) return
+        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+        val fallback = uri?.let { runCatching { RingtoneManager.getRingtone(this, it) }.getOrNull() }
+        if (fallback == null) {
+            volumeNotice = "Tono di riserva non disponibile ($reason)."
+            getSystemService(NotificationManager::class.java)
+                .notify(JuanitaAlarmScheduler.NOTIFICATION_ID, buildNotification())
+            return
+        }
+        runCatching {
+            fallback.audioAttributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) fallback.isLooping = true
+            fallback.play()
+            fallbackRingtone = fallback
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+                fallbackRingtoneJob = scope.launch {
+                    while (
+                        isActive && fallbackRingtone === fallback &&
+                        activeAlarmIds.any { it !in toneSuppressedAlarmIds }
+                    ) {
+                        delay(750L)
+                        if (fallbackRingtone === fallback && !fallback.isPlaying) {
+                            runCatching { fallback.play() }.onFailure {
+                                volumeNotice = "Riproduzione di riserva interrotta."
+                                getSystemService(NotificationManager::class.java)
+                                    .notify(JuanitaAlarmScheduler.NOTIFICATION_ID, buildNotification())
+                                fallbackRingtoneJob?.cancel()
+                            }
+                        }
+                    }
+                }
+            }
+            volumeNotice = "Suoneria di riserva attiva."
+            getSystemService(NotificationManager::class.java)
+                .notify(JuanitaAlarmScheduler.NOTIFICATION_ID, buildNotification())
+        }.onFailure {
+            runCatching { fallback.stop() }
+            fallbackRingtone = null
+            volumeNotice = "Tono di riserva non disponibile (${it.javaClass.simpleName})."
+            getSystemService(NotificationManager::class.java)
+                .notify(JuanitaAlarmScheduler.NOTIFICATION_ID, buildNotification())
         }
     }
 
@@ -279,6 +336,11 @@ class JuanitaAlarmRingingService : Service() {
     private fun stopAlarmTone() {
         volumeJob?.cancel()
         volumeJob = null
+        fallbackRingtoneJob?.cancel()
+        fallbackRingtoneJob = null
+        val fallback = fallbackRingtone
+        fallbackRingtone = null
+        if (fallback != null) runCatching { fallback.stop() }
         val current = player
         player = null
         if (current != null) {

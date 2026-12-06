@@ -1,3 +1,11 @@
+## 2026-12-06 — Sveglia 0.11.23 regression correction (0.11.24 candidate)
+
+- The five-second lead-in now starts the morning voice request without stopping the alarm tone. The tone remains audible during briefing preparation and the Gemini Live connection attempt.
+- The alarm is stopped only after the first assistant output transcript, with a short anti-clipping delay. This is the best available signal in the SDK-managed audio path; it is not represented as a confirmed speaker-playback callback.
+- MediaPlayer preparation/playback failures no longer clear the active alarm occurrence. The service attempts Android Ringtone playback as a fallback and preserves notification controls and recurrence.
+- Alarm window overrides are released when voice startup begins; the Activity no longer forces the display to remain awake during the briefing.
+- Automated policy tests and CI are required. Physical validation on Samsung Note10+ and S22 Ultra remains mandatory before calling the alarm fixed.
+
 # 2026-11-19 — Roadmap esecutiva fissata e correzioni di affidabilità
 
 ## 2026-11-30 — Cambio lingua vocale durante Gemini Live

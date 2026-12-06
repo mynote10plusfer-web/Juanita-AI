@@ -761,6 +761,7 @@ class JuanitaVoiceService : Service() {
                             // Accumulate the current user utterance before matching spoken stop/exit commands.
                             val commandTranscript = VoiceSessionCommandMatcher.TranscriptAccumulator()
                             val spokenCommandHandled = AtomicBoolean(false)
+                            val alarmToneStopScheduled = AtomicBoolean(false)
                             voiceDiagnostics.event("assistant.start.call", "audioOutput=native_gemini_live")
                             // One-turn, in-memory consent gate: model arguments alone are not consent.
                             val awaitingAstrologyConsent = AtomicBoolean(false)
@@ -842,9 +843,39 @@ class JuanitaVoiceService : Service() {
                                     } else if (role.equals("ASSISTANT", ignoreCase = true)) {
                                         commandTranscript.clear()
                                     }
-                                    if (initialPrompt.isNotBlank() && alarmId != null && role.equals("ASSISTANT", ignoreCase = true)) {
-                                        // Keep the local alarm sounding until Gemini's first spoken response transcript.
-                                        JuanitaAlarmRingingService.stop(this@JuanitaVoiceService, alarmId)
+                                    if (
+                                        AlarmVoiceHandoffPolicy.shouldStopRingingAfterAssistantTranscript(
+                                            isAlarmSession = initialPrompt.isNotBlank() && alarmId != null,
+                                            isAssistantTranscript = role.equals("ASSISTANT", ignoreCase = true),
+                                            stopAlreadyScheduled = alarmToneStopScheduled.get()
+                                        ) && alarmToneStopScheduled.compareAndSet(false, true)
+                                    ) {
+                                        // The SDK-managed Live audio path does not expose a reliable
+                                        // "speaker playback started" callback. Use its first output
+                                        // transcript as the best available signal, then allow a short
+                                        // margin so the first syllable is not cut off.
+                                        voiceDiagnostics.event(
+                                            "alarm.ringing.stop_deferred",
+                                            "signal=assistant_output_transcript; delayMs=${AlarmVoiceHandoffPolicy.OUTPUT_TRANSCRIPT_STOP_DELAY_MS}; sdkPlaybackCallback=unavailable"
+                                        )
+                                        serviceScope.launch {
+                                            delay(AlarmVoiceHandoffPolicy.OUTPUT_TRANSCRIPT_STOP_DELAY_MS)
+                                            if (
+                                                activeAlarmId == alarmId && startRequested &&
+                                                alarmId in JuanitaAlarmRingingService.activeAlarmIds(this@JuanitaVoiceService)
+                                            ) {
+                                                JuanitaAlarmRingingService.stop(this@JuanitaVoiceService, alarmId)
+                                                voiceDiagnostics.event(
+                                                    "alarm.ringing.stop_requested",
+                                                    "trigger=first_assistant_output_transcript"
+                                                )
+                                            } else {
+                                                voiceDiagnostics.event(
+                                                    "alarm.ringing.stop_skipped",
+                                                    "alarm_no_longer_active_or_voice_session_closed"
+                                                )
+                                            }
+                                        }
                                     }
                                     if (previewDurationMillis == 0L) {
                                         val sent = transcriptQueue.trySend(role to text)
