@@ -163,6 +163,10 @@ class AlarmRingingActivity : ComponentActivity() {
             return
         }
         voiceStartInProgress = true
+        voiceStarted = true
+        // Release lock-screen overrides immediately; preparation and Live startup
+        // continue in the foreground service path without covering biometric unlock.
+        applyAlarmWindowOverrides()
         statusText?.text = "Preparo il buongiorno…"
         lifecycleScope.launch {
             try {
@@ -206,11 +210,7 @@ class AlarmRingingActivity : ComponentActivity() {
                     return@launch
                 }
 
-                voiceStarted = true
                 voiceStartInProgress = false
-                // Release lock-screen overrides only when the prepared Live request is
-                // actually handed to the foreground voice service.
-                applyAlarmWindowOverrides()
                 statusText?.text = "Mi collego alla voce Gemini Live…"
                 JuanitaVoiceService.start(
                     this@AlarmRingingActivity,
