@@ -2597,3 +2597,34 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 - Il controllo della Release ora rifiuta versionCode `<=58`, non soltanto versioni inferiori alla vecchia baseline 56. Package e firma permanenti restano invariati.
 - Commit di configurazione versione: `ae3199e0ed2fb08dc2c6474671cf76195a1adc9d`; controllo Release: `8fdb23974cab8ec9b47009a0e899e44cd2863254`.
 - Head corrente per la build candidata: `523304fe5bb60a5e472e9a8250ecc5e23762fc43`. Android CI run `47220730408` e signed Release run `47220730306` sono in esecuzione. Non consegnare l'APK finché entrambe le run non terminano con successo e package, versionCode 59 e certificato permanente non risultano verificati.
+
+
+## 2026-12-06 — Baseline utente verificata 0.11.25 e prossime due correzioni
+
+### Punto di riferimento funzionante
+- L'utente ha installato e provato sul dispositivo la versione **0.11.25**, package `ai.juanita.app`, `versionCode=64`, e riferisce il 2026-12-06 che ora la sveglia e il briefing sembrano funzionare correttamente.
+- Questa versione è il **checkpoint funzionale di riferimento** per le prossime modifiche. Non sovrascrivere né alterare retroattivamente questo riferimento; ogni build successiva deve essere confrontata con il comportamento verificato qui.
+- Release source commit: `daaa44b502f25b6665216d887f4e65d4a69f2234` (parent applicativo `c54b7f2741498962b188d52f2e4eba11721665ff`). APK Release firmata con certificato permanente compatibile; SHA-256 APK: `11b8b3478fd4a351138875d887e1970335d079012c01b84776837f43dcac893e`.
+- Verifica utente: sveglia/briefing provati e riferiti funzionanti. CI: build Release e verifica firma/package/versione riuscite; test JVM e validazione modello wake riusciti. Il job strumentale API 31 risultava ancora in esecuzione all'ultimo controllo; Detekt è stato saltato. Non descrivere questi controlli come tutti superati.
+- Il checkpoint non autorizza merge o modifiche a `main`/`stable`; la sola corsia di sviluppo resta PR #58 e il branch cumulativo esistente.
+
+### Prossime correzioni approvate
+
+**NEWS-LOCAL — Notizie determinate dalla posizione corrente**
+- Difetto osservato: con identità regionale Juanita Colombiana, il briefing propone notizie della Colombia anche quando l'utente si trova a Tenerife.
+- Regola richiesta: la località delle notizie deve dipendere dalla posizione geografica attuale dell'utente, non da nazionalità, biografia, lingua, accento, dialetto o nome della persona attiva. Juanita e José devono seguire la stessa regola.
+- Priorità delle fonti di località: fix GPS/Fused Location recente e sufficientemente accurato → ultima posizione valida salvata con età/accuratezza controllate → fallback geografico esplicito già configurato, senza assumere la Colombia dal profilo persona. Non fissare Adeje o Tenerife come valore universale.
+- Costruire la query/feed per località (area/città e paese) e lingua di lettura coerente con la lingua corrente, mantenendo separati **luogo delle notizie** e **lingua del notiziario**. Se la posizione non è disponibile o non è abbastanza affidabile, dichiararlo e usare il fallback consentito; non presentare notizie di una regione arbitraria come locali.
+- Test di regressione: Juanita Colombiana a Tenerife → notizie Tenerife/Canarie/Spagna; José in stessa posizione → stessa area; cambio di posizione → aggiornamento area; GPS indisponibile → ultima posizione valida; posizione vecchia/inesatta → non trattarla come live; lingua ceca/italiana/spagnola → cambia lingua di presentazione ma non la geografia.
+
+**PERSONA-EXPRESSIONS — Interruttore per espressioni colloquiali e imprecazioni leggere**
+- Aggiungere in Settaggi un controllo esplicito, persistente e disattivabile, per permettere o evitare espressioni colloquiali colorite, intercalari e imprecazioni leggere appropriate alla lingua e al dialetto effettivamente parlati.
+- La preferenza deve essere comune a Juanita e José (impostazione globale dell'utente), non modificare le biografie/personality dei personaggi e non cambiare la lingua o il dialetto attivi. Valore iniziale conservativo: disattivato.
+- Quando attivo, il modello può usare espressioni naturali e contestuali (es. spagnolo delle Canarie, colombiano paisa, italiano e ceco/moravo), senza inserire parole a caso, forzare volgarità o tradurre letteralmente intercalari da un'altra cultura. Quando disattivo, mantenere linguaggio pulito/neutro.
+- Limitare la funzione a linguaggio informale non aggressivo: niente insulti mirati, molestie, minacce o linguaggio discriminatorio; non deve alterare risposte professionali, di emergenza o sensibili. Deve essere un permesso stilistico, non un obbligo di imprecare.
+- Test: preferenza OFF/ON persistente dopo riavvio e cambio persona; ON produce al massimo espressioni appropriate al dialetto attivo; OFF le sopprime; cambio lingua/dialetto aggiorna il repertorio; nessuna contaminazione tra identità né modifica della voce/lingua.
+
+### Metodo per la prossima iterazione
+- Prima dell'implementazione leggere l'HEAD esatto della PR #58, questa roadmap, le istruzioni agent, `MorningBriefingContext` e i relativi test; verificare dove la feed news riceve oggi regione/lingua e dove è possibile ottenere la località senza duplicare richieste GPS.
+- Implementare i due interventi come modifiche piccole e separate, con test di regressione; preservare la sveglia/briefing verificati nella 0.11.25.
+- Non cambiare schema cifrato, firma, package, dati utente, numero di tab o servizi esterni a pagamento. Nessuna modifica a `main`/`stable`, nessun merge della PR #58 e nessuna distribuzione senza il normale controllo Release.
