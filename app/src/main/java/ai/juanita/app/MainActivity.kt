@@ -72,6 +72,7 @@ import androidx.core.content.FileProvider
 import android.widget.Toast
 import java.io.File
 import ai.juanita.app.ai.PersonaProfile
+import ai.juanita.app.ai.colorfulLanguageInstruction
 import ai.juanita.app.avatar.AvatarProfile
 import ai.juanita.app.avatar.AvatarProfileStore
 import ai.juanita.app.avatar.AvatarStudioSection
