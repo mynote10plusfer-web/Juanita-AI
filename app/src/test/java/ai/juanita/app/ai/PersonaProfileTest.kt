@@ -14,15 +14,18 @@ class PersonaProfileTest {
     }
 
     @Test
-    fun colorfulLanguageOptInAllowsContextualDialectExpressionsWithoutForcingThem() {
+    fun colorfulLanguageOptInActivelyAllowsLocalEverydayExpressions() {
         val instruction = colorfulLanguageInstruction(true)
         assertTrue(instruction.contains("USER ENABLED"))
-        assertTrue(instruction.contains("Italian \"minchia\""))
-        assertTrue(instruction.contains("Spanish \"coño\""))
-        assertTrue(instruction.contains("permission, not a requirement"))
-        assertTrue(instruction.contains("Never use slurs"))
-        assertTrue(instruction.contains("health/safety guidance"))
-        assertTrue(instruction.contains("clean language in the moment"))
+        assertTrue(instruction.contains("noticeably more colloquial"))
+        assertTrue(instruction.contains("Canarian Spanish"))
+        assertTrue(instruction.contains("\"coño\""))
+        assertTrue(instruction.contains("\"minchia\""))
+        assertTrue(instruction.contains("may appear regularly"))
+        assertTrue(instruction.contains("not as forbidden words"))
+        assertTrue(instruction.contains("never mix cultures or languages randomly"))
+        assertTrue(instruction.contains("slurs, discriminatory abuse, threats"))
+        assertTrue(instruction.contains("asks for clean language in the moment"))
     }
 
     @Test
