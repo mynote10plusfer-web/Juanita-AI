@@ -21,6 +21,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import ai.juanita.app.JuanitaVoiceService
+import ai.juanita.app.ai.colorfulLanguageInstruction
 import ai.juanita.app.data.AssistantPreferences
 import ai.juanita.app.identity.DigitalIdentityStore
 import ai.juanita.app.identity.toSystemInstruction
@@ -200,7 +201,7 @@ class AlarmRingingActivity : ComponentActivity() {
                     horoscope and news only when their verified content is present. If a selected source
                     is unavailable, say so briefly; never invent weather, headlines or appointments.
                     After the short briefing, remain available for conversation.
-                """.trimIndent()
+                """.trimIndent() + "\\n\\n" + colorfulLanguageInstruction(preferences.allowColorfulLanguage)
 
                 val elapsed = SystemClock.elapsedRealtime() - alarmStartedAtElapsedRealtime
                 val remainingLeadIn = (AlarmVoiceHandoffPolicy.RINGTONE_LEAD_IN_MS - elapsed).coerceAtLeast(0L)
