@@ -28,6 +28,8 @@ import kotlinx.coroutines.launch
 class JuanitaAlarmRingingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val activeAlarmIds = linkedSetOf<String>()
+    /** Alarms whose five-second tone has ended and whose voice briefing may now speak. */
+    private val toneSuppressedAlarmIds = linkedSetOf<String>()
     private var player: MediaPlayer? = null
     private var volumeJob: Job? = null
     private var autoStopJob: Job? = null
@@ -49,6 +51,7 @@ class JuanitaAlarmRingingService : Service() {
                     else JuanitaVoiceService.stopForAlarm(this, alarmId)
                 }
                 if (alarmId.isNullOrBlank()) {
+                    toneSuppressedAlarmIds.clear()
                     autoStopJob?.cancel()
                     autoStopJob = null
                     autoStopAlarmId = null
@@ -57,6 +60,7 @@ class JuanitaAlarmRingingService : Service() {
                     activeAlarmIds.clear()
                 } else {
                     activeAlarmIds.remove(alarmId)
+                    toneSuppressedAlarmIds.remove(alarmId)
                     if (autoStopAlarmId == alarmId) {
                         autoStopJob?.cancel()
                         autoStopJob = null
@@ -78,10 +82,19 @@ class JuanitaAlarmRingingService : Service() {
                         activeAlarmIds.size == 1 && testMode
                     getSystemService(NotificationManager::class.java)
                         .notify(JuanitaAlarmScheduler.NOTIFICATION_ID, buildNotification())
+                    if (player == null && activeAlarmIds.any { it !in toneSuppressedAlarmIds }) startAlarmTone()
                 } else {
                     stopRinging()
                     stopSelf(startId)
                 }
+                return START_NOT_STICKY
+            }
+            ACTION_STOP_TONE -> {
+                val alarmId = intent.getStringExtra(JuanitaAlarmScheduler.EXTRA_ALARM_ID)
+                    ?: return START_NOT_STICKY
+                if (alarmId in activeAlarmIds) toneSuppressedAlarmIds.add(alarmId)
+                // Keep the alarm occurrence and its notification active; silence only its tone.
+                if (activeAlarmIds.none { it !in toneSuppressedAlarmIds }) stopAlarmTone()
                 return START_NOT_STICKY
             }
             ACTION_STOP_AFTER -> {
@@ -107,12 +120,13 @@ class JuanitaAlarmRingingService : Service() {
                 val alarmId = intent.getStringExtra(JuanitaAlarmScheduler.EXTRA_ALARM_ID)
                     ?: JuanitaAlarmStore.LEGACY_ID
                 activeAlarmIds.add(alarmId)
+                toneSuppressedAlarmIds.remove(alarmId)
                 persistActiveAlarmIds()
                 activeAlarmId = alarmId
                 testMode = intent.getBooleanExtra(EXTRA_TEST_MODE, false)
                 if (activeAlarmIds.size == 1) volumeNotice = AlarmVolumeController.ensureAudible(this)
                 startForeground(JuanitaAlarmScheduler.NOTIFICATION_ID, buildNotification())
-                if (player == null) startAlarmTone()
+                if (player == null && activeAlarmIds.any { it !in toneSuppressedAlarmIds }) startAlarmTone()
             }
         }
         return START_NOT_STICKY
@@ -261,17 +275,26 @@ class JuanitaAlarmRingingService : Service() {
         }
     }
 
-    private fun stopRinging() {
+    /** Stops only the audible ringtone, leaving the alarm occurrence active. */
+    private fun stopAlarmTone() {
         volumeJob?.cancel()
         volumeJob = null
+        val current = player
+        player = null
+        if (current != null) {
+            runCatching { current.stop() }
+            runCatching { current.release() }
+        }
+    }
+
+    private fun stopRinging() {
+        stopAlarmTone()
+        toneSuppressedAlarmIds.clear()
         autoStopJob?.cancel()
         autoStopJob = null
         autoStopAlarmId = null
         ringCountAlarmId = null
         remainingRingCycles = null
-        runCatching { player?.stop() }
-        runCatching { player?.release() }
-        player = null
         activeAlarmIds.clear()
         persistActiveAlarmIds()
         AlarmVolumeController.restore(this)
@@ -289,6 +312,7 @@ class JuanitaAlarmRingingService : Service() {
         const val ACTION_START = "ai.juanita.app.alarm.RING"
         const val ACTION_STOP = "ai.juanita.app.alarm.STOP_RING"
         const val ACTION_STOP_AFTER = "ai.juanita.app.alarm.STOP_AFTER"
+        const val ACTION_STOP_TONE = "ai.juanita.app.alarm.STOP_TONE"
         const val EXTRA_STOP_AFTER_SECONDS = "stop_after_seconds"
         const val EXTRA_STOP_AFTER_RINGS = "stop_after_rings"
         const val EXTRA_TEST_MODE = "alarm_test_mode"
@@ -309,6 +333,13 @@ class JuanitaAlarmRingingService : Service() {
             else context.startService(intent)
         }
         fun startTest(context: Context) = start(context, JuanitaAlarmStore.LEGACY_ID, testMode = true)
+        fun stopTone(context: Context, alarmId: String) {
+            if (alarmId.isBlank()) return
+            val intent = Intent(context, JuanitaAlarmRingingService::class.java)
+                .setAction(ACTION_STOP_TONE)
+                .putExtra(JuanitaAlarmScheduler.EXTRA_ALARM_ID, alarmId)
+            runCatching { context.startService(intent) }
+        }
         fun stopAfter(context: Context, alarmId: String, seconds: Int = 0, rings: Int = 0) {
             val intent = Intent(context, JuanitaAlarmRingingService::class.java)
                 .setAction(ACTION_STOP_AFTER)
