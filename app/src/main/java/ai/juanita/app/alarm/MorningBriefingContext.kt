@@ -220,17 +220,20 @@ object MorningBriefingContext {
     private fun readNews(context: Context, locale: Locale): String {
         val locality = resolveNewsLocality(context, locale)
             ?: return "Local news unavailable: no sufficiently recent and accurate device location could be resolved. No regional feed was guessed."
-        val language = locale.language.takeIf { it.isNotBlank() } ?: "es"
-        val country = locality.countryCode
-        val hl = "$language-$country"
-        val edition = "$country:$language"
+        val region = NewsRegion(
+            locality = locality.label.substringBefore(","),
+            adminArea = locality.label.split(",").drop(1).firstOrNull()?.trim().orEmpty(),
+            country = locality.label.substringAfterLast(",").trim(),
+            countryCode = locality.countryCode
+        )
+        val feed = NewsFeedPolicy.create(region, locale)
         val ageMinutes = ((System.currentTimeMillis() - locality.capturedAtMillis).coerceAtLeast(0L)) / 60_000L
         val positionStatus = if (locality.isCurrent) "current device position" else "last valid saved device position, $ageMinutes minutes old"
         val url = URL(
-            "https://news.google.com/rss/search?q=${URLEncoder.encode(locality.searchQuery, "UTF-8")}" +
-                "&hl=${URLEncoder.encode(hl, "UTF-8")}" +
-                "&gl=${URLEncoder.encode(country, "UTF-8")}" +
-                "&ceid=${URLEncoder.encode(edition, "UTF-8")}"
+            "https://news.google.com/rss/search?q=${URLEncoder.encode(feed.searchQuery, "UTF-8")}" +
+                "&hl=${URLEncoder.encode(feed.hl, "UTF-8")}" +
+                "&gl=${URLEncoder.encode(feed.countryCode, "UTF-8")}" +
+                "&ceid=${URLEncoder.encode(feed.edition, "UTF-8")}"
         )
         val connection = (url.openConnection() as HttpURLConnection).apply {
             connectTimeout = 5_000
@@ -272,7 +275,7 @@ object MorningBriefingContext {
                 if (headlines.isEmpty()) {
                     "News unavailable: the RSS feed returned no headlines."
                 } else {
-                    "Latest local headlines for ${locality.label} (Google News RSS search, presentation language $language, geographic country $country). " +
+                    "Latest local headlines for ${locality.label} (Google News RSS search, presentation language ${feed.language}, geographic country ${feed.countryCode}). " +
                         "Geography resolved from $positionStatus with estimated accuracy ${locality.accuracyMeters.toInt()} metres. " +
                         headlines.joinToString("; ") +
                         ". Source: Google News RSS and the publishers named beside each headline. Feed is unofficial and may change."
