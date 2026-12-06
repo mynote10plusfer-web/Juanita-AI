@@ -8,6 +8,16 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PersonaProfileBehaviorTest {
     @Test
+    fun colorfulLanguagePolicyIsExplicitAndCanBeSwitchedOff() {
+        val enabled = colorfulLanguageInstruction(true)
+        val disabled = colorfulLanguageInstruction(false)
+        assertTrue(enabled.contains("active language/dialect"))
+        assertTrue(enabled.contains("Never use slurs"))
+        assertTrue(disabled.contains("Use clean, respectful language"))
+        assertTrue(disabled.contains("Avoid profanity"))
+    }
+
+    @Test
     fun systemInstructionHonorsRegionalVarietyRequestsAcrossLanguages() {
         val instruction = PersonaProfile().toSystemInstruction("Italiano", "Italiano")
 
