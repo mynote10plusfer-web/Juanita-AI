@@ -155,7 +155,7 @@ class AutomaticMemoryEngine(
                         batchVersion,
                         confirmedByUser = !ranked.requiresUserConfirmation,
                         memoryScopeId = memoryScopeId,
-                        idempotencyKey = "$batchId|\${ranked.candidate.category}|\${ranked.candidate.text.trim().lowercase().replace(Regex("\\s+"), " ")}"
+                        idempotencyKey = "$batchId|${ranked.candidate.category}|${ranked.candidate.text.trim().lowercase().replace(Regex("\\s+"), " ")}"
                     ) != null
                 ) savedCount++
             }
