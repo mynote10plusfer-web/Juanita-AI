@@ -108,6 +108,31 @@ class IdentityMemoryNamespaceTest {
     }
 
     @Test
+    fun automaticQueueIoDoesNotEnumerateOrDecryptCuratedMemoryFiles() {
+        val context = isolatedContext()
+        val preferences = context.getSharedPreferences("juanita_encrypted_memory", Context.MODE_PRIVATE)
+        preferences.edit().clear().commit()
+        val store = EncryptedMemoryStore(context)
+        try {
+            store.setAutomaticMemoryEnabled(true)
+            val memoryDirectory = File(context.filesDir, "encrypted_memories").apply { mkdirs() }
+            // A deliberately unreadable memory file proves that queue-only operations do
+            // not enumerate/decrypt the curated-memory directory on the hot transcript path.
+            File(memoryDirectory, "unreadable-sentinel.mem").writeBytes(byteArrayOf(1, 2, 3))
+
+            val clearVersion = store.memoryClearVersion
+            val turn = "Turno di prova della coda isolata ${UUID.randomUUID()}"
+            assertEquals(1, store.enqueuePendingAutomaticMemoryTurn(turn, clearVersion))
+            assertEquals(listOf(turn), store.readPendingAutomaticMemoryTurns(clearVersion))
+            store.removeProcessedAutomaticMemoryTurns(listOf(turn), clearVersion)
+            assertTrue(store.readPendingAutomaticMemoryTurns(clearVersion).isEmpty())
+        } finally {
+            store.clearAll()
+            preferences.edit().clear().commit()
+        }
+    }
+
+    @Test
     fun sharedKnowledgeIsVisibleToEveryCharacterWhileConversationHistoryIsIdentityScoped() {
         val context = isolatedContext()
         val juanitaMemory = EncryptedMemoryStore(context)
