@@ -2686,3 +2686,15 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 - The encrypted queue acknowledgement continues to remove only the exact processed prefix, preserving turns appended while Gemini is extracting.
 - Added Android instrumentation coverage for interrupted-batch idempotency and concurrent-arrival acknowledgement safety. Automatic extraction remains OFF by default and still requires explicit user opt-in; no consent, key, storage format, or migration policy was changed.
 - Next: verify CI on the exact PR #58 head, then continue bounded recovery/overflow and historical-memory retrieval work without changing the existing encrypted data format.
+
+
+## 2026-12-07 — MEM-2 slice 1: safer conversational recall triggers
+
+- Implemented on the existing PR #58 cumulative branch: `RecentReferenceDetector` now matches normalized explicit recall phrases as complete token-bounded phrases instead of arbitrary substrings. This prevents ordinary reminders such as “remember to call tomorrow” / “ricordati di comprare il latte” from injecting unrelated historical context into Gemini Live.
+- Expanded deterministic recall cues for Italian and Spanish historical references (e.g. “come si chiamava?”, “quale avevamo scelto?”, “la volta scorsa”, “¿cómo se llamaba?”, “la otra vez”) and English references (e.g. “which one did we choose?”, “last time”, “what was the name”).
+- Increased the bounded elliptical follow-up window from 10 to 12 words; existing conservative continuation/reference/topic rules remain unchanged.
+- Added JVM regression tests for new Italian/English/Spanish recall phrases, ordinary reminder false positives, and existing explicit recall phrases.
+- Commits: detector fix `5c27a43e5d73b2c0a70d415a298ec982f1f623b1`; tests `ebd273b7be65d8c30b44545a7a02545a5299d99a`.
+- Scope is intentionally limited to deciding when to inject existing local recall context. It does not change encrypted storage, archive formats, persona routing, memory scopes, automatic-memory consent, profile data, or network services.
+- Validation pending: exact-head Android CI/JVM/instrumentation and signed Release checks. Do not distribute an APK until all required checks pass and a new versionCode / permanent signature are verified.
+- Next MEM-2 work: test and correct archive retrieval boundaries (especially active-session de-duplication, exact character ownership, shared gender-group durable memories, and source/date provenance) before considering semantic retrieval or any storage migration.
