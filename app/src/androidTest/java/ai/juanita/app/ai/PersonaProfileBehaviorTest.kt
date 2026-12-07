@@ -11,8 +11,8 @@ class PersonaProfileBehaviorTest {
     fun colorfulLanguagePolicyIsExplicitAndCanBeSwitchedOff() {
         val enabled = colorfulLanguageInstruction(true)
         val disabled = colorfulLanguageInstruction(false)
-        assertTrue(enabled.contains("active language/dialect"))
-        assertTrue(enabled.contains("Never use slurs"))
+        assertTrue(enabled.contains("ACTIVE language and selected regional variety"))
+        assertTrue(enabled.contains("slurs, discriminatory abuse, threats"))
         assertTrue(disabled.contains("Use clean, respectful language"))
         assertTrue(disabled.contains("Avoid profanity"))
     }
