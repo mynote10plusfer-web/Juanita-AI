@@ -2669,3 +2669,12 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 - VOICE-EMOTION acceptance: emotion cues are treated as uncertain; delivery changes are audible but natural; persona identity and selected language/dialect remain stable; no unexpected paid service or second microphone path.
 - VOICE-IDENTITY acceptance: Riccardo can enroll; unknown speakers are not identified by guess; the app asks for name and explicit consent before profile creation; refusal stores no profile; revocation/deletion removes the profile; voice profile and conversational memory remain separate; spoofing and multi-speaker limitations are documented and tested.
 - Governance: implement only on PR #58's existing cumulative branch after prerequisite stability work; no changes to main/stable, no merge, no schema migration or deletion of existing user data, and no new paid service without explicit approval.
+
+
+## 2026-12-07 — Protezione ritratto avatar e rimozione volontaria
+
+- Segnalazione utente: dopo aver selezionato una fotografia ad alta risoluzione scattata con Galaxy S22 Ultra, l'applicazione andava in crash a ogni avvio; svuotare la cache non risolveva, mentre disinstallazione/reinstallazione eliminava il problema. L'ipotesi principale è un picco di memoria durante `BitmapFactory.decodeFile()` del ritratto persistente; la causa definitiva richiede un log del crash.
+- In `JuanitaAvatarCard`, lettura del ritratto aggiornata per controllare prima le dimensioni e decodificare con `inSampleSize`, limitando il lato maggiore a 1600 px. Un file mancante, vuoto o non decodificabile mostra il segnaposto senza interrompere l'avvio.
+- Importazione aggiornata con file temporaneo: la nuova fotografia viene decodificata e validata prima di sostituire quella precedente; in caso di errore il vecchio ritratto resta disponibile.
+- Aggiunta l'opzione **Rimuovi ritratto**, con conferma esplicita e ritorno al segnaposto predefinito. Non modifica profili, memoria personale, voce o altri dati.
+- Commit sorgente: `86ef4e30336bb7e194149de4c8a82e58e8cb3587`. CI Android e Signed Release avviate sull'HEAD esatto; entrambe ancora in esecuzione al momento della nota. Nessun APK è dichiarato pronto e nessuna prova fisica su Note10+/S22 Ultra è ancora stata eseguita.
