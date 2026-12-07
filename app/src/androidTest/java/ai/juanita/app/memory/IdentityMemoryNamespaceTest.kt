@@ -108,6 +108,67 @@ class IdentityMemoryNamespaceTest {
     }
 
     @Test
+    fun automaticMemoryCandidateCommitIsIdempotentAcrossInterruptedBatchRetry() {
+        val context = isolatedContext()
+        val preferences = context.getSharedPreferences("juanita_encrypted_memory", Context.MODE_PRIVATE)
+        preferences.edit().clear().commit()
+        val store = EncryptedMemoryStore(context)
+        val fact = "La preferenza di prova \${UUID.randomUUID()}"
+        val stableBatchCandidateKey = "batch-retry-test|preference|$fact"
+        try {
+            store.setAutomaticMemoryEnabled(true)
+            val clearVersion = store.memoryClearVersion
+            val first = store.addAutomaticMemory(
+                fact, "preference", 0.94f, clearVersion,
+                confirmedByUser = false, memoryScopeId = "shared",
+                idempotencyKey = stableBatchCandidateKey
+            )
+            assertTrue("The first candidate must be committed", first != null)
+
+            // Simulate process death after the memory commit but before queue ACK:
+            // a newly constructed store retries the same model candidate.
+            val recreated = EncryptedMemoryStore(isolatedContext())
+            val retried = recreated.addAutomaticMemory(
+                fact, "preference", 0.94f, clearVersion,
+                confirmedByUser = false, memoryScopeId = "shared",
+                idempotencyKey = stableBatchCandidateKey
+            )
+            assertEquals("Retry must resolve to the original durable memory ID", first?.id, retried?.id)
+            assertEquals("A retried batch must not create duplicate memory entries", 1,
+                recreated.listMemories().count { it.text == fact })
+        } finally {
+            store.clearAll()
+            preferences.edit().clear().commit()
+        }
+    }
+
+    @Test
+    fun automaticQueueAcknowledgementPreservesTurnsAddedDuringExtraction() {
+        val context = isolatedContext()
+        val preferences = context.getSharedPreferences("juanita_encrypted_memory", Context.MODE_PRIVATE)
+        preferences.edit().clear().commit()
+        val store = EncryptedMemoryStore(context)
+        try {
+            store.setAutomaticMemoryEnabled(true)
+            val clearVersion = store.memoryClearVersion
+            val processed = listOf("USER: primo", "USER: secondo", "USER: terzo")
+            processed.forEach { store.enqueuePendingAutomaticMemoryTurn(it, clearVersion) }
+            val arrivedWhileExtracting = "USER: arrivato durante Gemini"
+            assertEquals(4, store.enqueuePendingAutomaticMemoryTurn(arrivedWhileExtracting, clearVersion))
+
+            store.removeProcessedAutomaticMemoryTurns(processed, clearVersion)
+            assertEquals(
+                "Acknowledging the captured prefix must not discard newer transcript turns",
+                listOf(arrivedWhileExtracting),
+                store.readPendingAutomaticMemoryTurns(clearVersion)
+            )
+        } finally {
+            store.clearAll()
+            preferences.edit().clear().commit()
+        }
+    }
+
+    @Test
     fun automaticQueueIoDoesNotEnumerateOrDecryptCuratedMemoryFiles() {
         val context = isolatedContext()
         val preferences = context.getSharedPreferences("juanita_encrypted_memory", Context.MODE_PRIVATE)
