@@ -2678,3 +2678,11 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 - Importazione aggiornata con file temporaneo: la nuova fotografia viene decodificata e validata prima di sostituire quella precedente; in caso di errore il vecchio ritratto resta disponibile.
 - Aggiunta l'opzione **Rimuovi ritratto**, con conferma esplicita e ritorno al segnaposto predefinito. Non modifica profili, memoria personale, voce o altri dati.
 - Commit sorgente: `86ef4e30336bb7e194149de4c8a82e58e8cb3587`. CI Android e Signed Release avviate sull'HEAD esatto; entrambe ancora in esecuzione al momento della nota. Nessun APK è dichiarato pronto e nessuna prova fisica su Note10+/S22 Ultra è ancora stata eseguita.
+
+
+### 2026-12-07 — MEM-1: retry-safe automatic memory commits
+
+- Automatic-memory candidate IDs are now deterministic for the same encrypted batch, memory scope, category, and normalized candidate text. If Android is stopped after a candidate is durably saved but before the queue acknowledgement, retrying that candidate resolves to the existing encrypted record instead of creating a duplicate.
+- The encrypted queue acknowledgement continues to remove only the exact processed prefix, preserving turns appended while Gemini is extracting.
+- Added Android instrumentation coverage for interrupted-batch idempotency and concurrent-arrival acknowledgement safety. Automatic extraction remains OFF by default and still requires explicit user opt-in; no consent, key, storage format, or migration policy was changed.
+- Next: verify CI on the exact PR #58 head, then continue bounded recovery/overflow and historical-memory retrieval work without changing the existing encrypted data format.
