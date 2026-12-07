@@ -72,6 +72,12 @@ class AutomaticMemoryEngine(
         val batchTurns = store.readPendingAutomaticMemoryTurns(batchVersion, memoryScopeId)
         if (batchTurns.isEmpty()) return 0
         val batch = batchTurns.joinToString("\n")
+        // A deterministic batch fingerprint lets the store recognize a candidate that
+        // was durably committed immediately before a process death, even if queue ACK
+        // had not yet run. The same encrypted turns therefore cannot create a second item.
+        val batchId = java.util.UUID.nameUUIDFromBytes(
+            "juanita-memory-batch:$batchVersion:$memoryScopeId:$batch".toByteArray(Charsets.UTF_8)
+        ).toString()
 
         return try {
             val model = Firebase.ai(backend = GenerativeBackend.googleAI())
@@ -148,7 +154,8 @@ class AutomaticMemoryEngine(
                         ranked.candidate.confidence,
                         batchVersion,
                         confirmedByUser = !ranked.requiresUserConfirmation,
-                        memoryScopeId = memoryScopeId
+                        memoryScopeId = memoryScopeId,
+                        idempotencyKey = "$batchId|\${ranked.candidate.category}|\${ranked.candidate.text.trim().lowercase().replace(Regex("\\s+"), " ")}"
                     ) != null
                 ) savedCount++
             }
