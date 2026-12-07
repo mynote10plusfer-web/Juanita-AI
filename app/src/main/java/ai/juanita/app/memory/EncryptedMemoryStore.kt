@@ -77,12 +77,12 @@ class EncryptedMemoryStore(context: Context) {
     /**
      * Durable encrypted queue for automatic-memory extraction. Unlike the old
      * in-memory buffer, these short transcript snippets survive process death.
-     * They share the AES-GCM encrypted record file and are never exposed in logs.
+     * They use the AES-GCM encrypted metadata envelope and are never exposed in logs.
      */
     @Synchronized
     fun readPendingAutomaticMemoryTurns(expectedClearVersion: Long = memoryClearVersion, memoryScopeId: String = "shared"): List<String> {
         if (!isAutomaticMemoryEnabled || memoryClearVersion != expectedClearVersion) return emptyList()
-        val records = readRecords()
+        val records = readMetadataRecords()
         for (index in 0 until records.length()) {
             val record = records.optJSONObject(index) ?: continue
             if (record.optString("kind") == "pending_memory_batch" &&
@@ -112,7 +112,7 @@ class EncryptedMemoryStore(context: Context) {
         memoryScopeId: String = "shared"
     ): Int {
         if (!isAutomaticMemoryEnabled || memoryClearVersion != expectedClearVersion || turn.isBlank()) return 0
-        val records = readRecords()
+        val records = readMetadataRecords()
         val pendingRecord = (0 until records.length())
             .mapNotNull { records.optJSONObject(it) }
             .firstOrNull {
@@ -141,14 +141,14 @@ class EncryptedMemoryStore(context: Context) {
             put("updatedAt", System.currentTimeMillis())
             put("turns", JSONArray(updated))
         })
-        writeRecords(kept, synchronous = true)
+        writeMetadataRecords(kept, synchronous = true)
         return updated.size
     }
 
     @Synchronized
     fun savePendingAutomaticMemoryTurns(turns: List<String>, expectedClearVersion: Long = memoryClearVersion, memoryScopeId: String = "shared") {
         if (!isAutomaticMemoryEnabled || memoryClearVersion != expectedClearVersion) return
-        val records = readRecords()
+        val records = readMetadataRecords()
         val kept = JSONArray()
         for (index in 0 until records.length()) {
             val record = records.optJSONObject(index) ?: continue
@@ -165,7 +165,7 @@ class EncryptedMemoryStore(context: Context) {
                 put("turns", JSONArray(bounded))
             })
         }
-        writeRecords(kept, synchronous = true)
+        writeMetadataRecords(kept, synchronous = true)
     }
 
     /**
@@ -179,7 +179,7 @@ class EncryptedMemoryStore(context: Context) {
         memoryScopeId: String = "shared"
     ) {
         if (processedTurns.isEmpty() || memoryClearVersion != expectedClearVersion) return
-        val records = readRecords()
+        val records = readMetadataRecords()
         val kept = JSONArray()
         for (index in 0 until records.length()) {
             val record = records.optJSONObject(index) ?: continue
@@ -210,19 +210,19 @@ class EncryptedMemoryStore(context: Context) {
                 kept.put(record)
             }
         }
-        writeRecords(kept, synchronous = true)
+        writeMetadataRecords(kept, synchronous = true)
     }
 
     @Synchronized
     fun clearPendingAutomaticMemoryTurns(expectedClearVersion: Long = memoryClearVersion, memoryScopeId: String? = null) {
         if (memoryClearVersion != expectedClearVersion) return
-        val records = readRecords()
+        val records = readMetadataRecords()
         val kept = JSONArray()
         for (index in 0 until records.length()) {
             val record = records.optJSONObject(index) ?: continue
             if (record.optString("kind") != "pending_memory_batch" || (memoryScopeId != null && record.optString("memoryScopeId", "shared") != memoryScopeId)) kept.put(record)
         }
-        writeRecords(kept, synchronous = true)
+        writeMetadataRecords(kept, synchronous = true)
     }
 
     @Synchronized
@@ -233,13 +233,13 @@ class EncryptedMemoryStore(context: Context) {
             .putLong(KEY_MEMORY_CLEAR_VERSION, nextVersion)
             .apply()
         // A pause/resume invalidates any queued text from the previous state.
-        val records = readRecords()
+        val records = readMetadataRecords()
         val kept = JSONArray()
         for (index in 0 until records.length()) {
             val record = records.optJSONObject(index) ?: continue
             if (record.optString("kind") != "pending_memory_batch") kept.put(record)
         }
-        writeRecords(kept)
+        writeMetadataRecords(kept)
     }
 
     /** Disabling pauses future transcript storage but preserves existing records. */
