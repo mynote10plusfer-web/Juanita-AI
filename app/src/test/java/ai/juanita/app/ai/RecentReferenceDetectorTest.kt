@@ -12,6 +12,9 @@ class RecentReferenceDetectorTest {
         assertTrue(RecentReferenceDetector.shouldRecall("E la batteria?"))
         assertTrue(RecentReferenceDetector.shouldRecall("E quanto costa?"))
         assertTrue(RecentReferenceDetector.shouldRecall("Come ti dicevo, la GSX-8TT"))
+        assertTrue(RecentReferenceDetector.shouldRecall("Come si chiamava?"))
+        assertTrue(RecentReferenceDetector.shouldRecall("Quale avevamo scelto?"))
+        assertTrue(RecentReferenceDetector.shouldRecall("La volta scorsa cosa avevamo deciso?"))
     }
 
     @Test
@@ -20,6 +23,9 @@ class RecentReferenceDetectorTest {
         assertTrue(RecentReferenceDetector.shouldRecall("And this model?"))
         assertTrue(RecentReferenceDetector.shouldRecall("Y esa?"))
         assertTrue(RecentReferenceDetector.shouldRecall("En base a eso"))
+        assertTrue(RecentReferenceDetector.shouldRecall("Which one did we choose?"))
+        assertTrue(RecentReferenceDetector.shouldRecall("¿Cómo se llamaba?"))
+        assertTrue(RecentReferenceDetector.shouldRecall("La otra vez, ¿qué te conté?"))
     }
 
     @Test
@@ -32,10 +38,19 @@ class RecentReferenceDetectorTest {
     }
 
     @Test
+    fun ordinaryRemindersDoNotTriggerHistoricalRecall() {
+        assertFalse(RecentReferenceDetector.shouldRecall("Ricordati di comprare il latte"))
+        assertFalse(RecentReferenceDetector.shouldRecall("Ricordami di chiamarti domani"))
+        assertFalse(RecentReferenceDetector.shouldRecall("Remember to call me tomorrow"))
+        assertFalse(RecentReferenceDetector.shouldRecall("Please remember to bring the keys"))
+    }
+
+    @Test
     fun explicitRecallCuesRemainSupported() {
         assertTrue(RecentReferenceDetector.shouldRecall("Te l'ho appena detto"))
         assertTrue(RecentReferenceDetector.shouldRecall("Cosa avevamo deciso pochi minuti fa?"))
         assertTrue(RecentReferenceDetector.shouldRecall("I just told you a few minutes ago"))
         assertTrue(RecentReferenceDetector.shouldRecall("¿Qué te dije hace un momento?"))
+        assertTrue(RecentReferenceDetector.shouldRecall("Ti ricordi?"))
     }
 }
