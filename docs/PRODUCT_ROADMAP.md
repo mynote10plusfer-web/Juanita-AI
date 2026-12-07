@@ -2645,3 +2645,27 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 - **0.11.26 / versionCode 65** added the initial global colorful-language switch; **0.11.27 / versionCode 66** strengthened its regional register instruction but had the JVM test assertion failure described above.
 - The next engineering slice after NEWS-LOCAL + PERSONA-EXPRESSIONS passes exact-head CI and user device testing remains **MEM-1**: isolate the encrypted automatic-memory queue from the general memory-store reconciliation path; make queued-turn processing idempotent and recoverable after overflow/crash; add saturation, retry, concurrency and correction regressions. Do not begin a broad memory rewrite.
 - PR #58 remains the sole draft/open/unmerged development lane. No changes to main / stable, no merge, no new branch, no paid service, no schema migration, no loss of local data.
+
+## 2026-12-07 — VOICE-EMOTION + VOICE-IDENTITY (approved roadmap direction; not implemented)
+
+### VOICE-EMOTION — emotional awareness and expressive speech
+- Goal: Juanita/José should infer the interlocutor's likely conversational/emotional state from available speech prosody and spoken content, then adapt response delivery appropriately (pace, pauses, intonation, vocal energy, warmth and perceived softness/depth) while retaining the selected persona's recognizable vocal identity.
+- Treat emotion as a probabilistic conversational cue, never as a diagnosis or certainty. Avoid overconfident labels; ask gently when the signal is ambiguous. Do not infer sensitive traits or build psychological/health profiles.
+- Preserve one stable recognizable persona voice. Adapt expression and prosody to context; allow only subtle timbral adjustment so the assistant does not sound like a different person.
+- Keep Gemini Live as the primary conversational audio path unless a separately approved, free-only, no-billing evaluation proves a clear benefit. Do not add a paid service, new account, billing-enabled cloud project, API key, or recurring cost without explicit approval.
+- First audit the exact Firebase AI Logic / Gemini Live model and SDK capabilities currently used. Do not assume features documented for another model or endpoint are available in the current integration. Prefer existing Live audio and supported prompting/controls over a TTS cascade that adds latency or breaks duplex interruption.
+
+### VOICE-IDENTITY — consent-based speaker profiles
+- Initial enrollment: Riccardo is the first speaker to enroll, using a short guided set of spoken phrases and an explicit confirmation that a voice profile is being created.
+- Later unknown speaker: Juanita may ask their name, then ask explicit permission in natural language to create and store a voice profile (e.g. “Vuoi che memorizzi il tuo profilo vocale per riconoscerti le prossime volte?”). No profile is created before an unambiguous affirmative consent.
+- Refusal: continue the conversation as an unregistered/guest speaker without storing a voice identity. Do not pressure or repeatedly prompt. A person can revoke consent later and request deletion of their profile.
+- Profiles must be protected and preferably stored locally in app-private encrypted storage. Keep voice identity/profile data separate from personal conversation memory and from conversation transcripts. Consent to voice recognition is not consent to remember conversation content.
+- Never guess or assert identity from weak evidence. Use confidence thresholds and an “unknown / ask to confirm” state. Voice recognition is not secure authentication: account for replay, synthetic voice/spoofing, similar voices, noisy rooms and device microphone variation; never use voice identity alone to authorize sensitive actions.
+- Plan for multiple speakers and diarization/turn attribution, but do not attribute words or memories to a person unless attribution is sufficiently reliable. Provide profile management, consent status, revocation and deletion.
+- Before implementation, perform a privacy/security and feasibility audit of on-device speaker embeddings/recognition, supported languages, CPU/RAM/battery impact on Note10+ Android 12 and S22 Ultra Android 15, and data-retention behavior. Do not retain raw enrollment audio by default; document exactly what derived voice data is stored and how it is deleted.
+
+### Sequencing and acceptance
+- This is a future roadmap feature, not part of the current corrective build. First resolve the outstanding exact-head 0.11.28 instrumentation failure and validate that candidate; then proceed with the already planned MEM-1 reliability slice. Revisit VOICE-EMOTION / VOICE-IDENTITY after the memory slice is stable, without opening a parallel development branch.
+- VOICE-EMOTION acceptance: emotion cues are treated as uncertain; delivery changes are audible but natural; persona identity and selected language/dialect remain stable; no unexpected paid service or second microphone path.
+- VOICE-IDENTITY acceptance: Riccardo can enroll; unknown speakers are not identified by guess; the app asks for name and explicit consent before profile creation; refusal stores no profile; revocation/deletion removes the profile; voice profile and conversational memory remain separate; spoofing and multi-speaker limitations are documented and tested.
+- Governance: implement only on PR #58's existing cumulative branch after prerequisite stability work; no changes to main/stable, no merge, no schema migration or deletion of existing user data, and no new paid service without explicit approval.
