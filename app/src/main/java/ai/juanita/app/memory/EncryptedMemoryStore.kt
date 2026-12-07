@@ -408,11 +408,23 @@ class EncryptedMemoryStore(context: Context) {
         confidence: Float,
         expectedClearVersion: Long = memoryClearVersion,
         confirmedByUser: Boolean = false,
-        memoryScopeId: String = "shared"
+        memoryScopeId: String = "shared",
+        idempotencyKey: String? = null
     ): MemoryItem? {
         if (!isAutomaticMemoryEnabled || memoryClearVersion != expectedClearVersion || text.isBlank()) return null
         val normalized = normalizeMemoryText(text)
         val records = readRecords()
+        val stableId = idempotencyKey?.takeIf { it.isNotBlank() }?.let {
+            UUID.nameUUIDFromBytes("juanita-automatic-memory:$it".toByteArray(Charsets.UTF_8)).toString()
+        }
+        if (stableId != null) {
+            for (index in 0 until records.length()) {
+                val record = records.optJSONObject(index) ?: continue
+                if (record.optString("kind") == "memory" && record.optString("id") == stableId) {
+                    return runCatching { jsonToMemory(record) }.getOrNull()
+                }
+            }
+        }
         for (index in 0 until records.length()) {
             val record = records.optJSONObject(index) ?: continue
             if (record.optString("kind") == "memory" &&
@@ -431,7 +443,7 @@ class EncryptedMemoryStore(context: Context) {
             }
         }
         val item = MemoryItem(
-            id = UUID.randomUUID().toString(),
+            id = stableId ?: UUID.randomUUID().toString(),
             text = text.trim(),
             category = category.take(80),
             source = "automatic",
