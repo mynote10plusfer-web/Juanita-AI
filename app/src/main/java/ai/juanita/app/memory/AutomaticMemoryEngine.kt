@@ -69,7 +69,9 @@ class AutomaticMemoryEngine(
             return 0
         }
 
-        val batchTurns = store.readPendingAutomaticMemoryTurns(batchVersion, memoryScopeId)
+        // Always capture a fixed-size prefix. Turns appended while Gemini is working
+        // remain behind this prefix, so a process-death retry sees the same batch fingerprint.
+        val batchTurns = store.readPendingAutomaticMemoryTurns(batchVersion, memoryScopeId).take(BATCH_TURNS)
         if (batchTurns.isEmpty()) return 0
         val batch = batchTurns.joinToString("\n")
         // A deterministic batch fingerprint lets the store recognize a candidate that
