@@ -113,7 +113,7 @@ class IdentityMemoryNamespaceTest {
         val preferences = context.getSharedPreferences("juanita_encrypted_memory", Context.MODE_PRIVATE)
         preferences.edit().clear().commit()
         val store = EncryptedMemoryStore(context)
-        val fact = "La preferenza di prova \${UUID.randomUUID()}"
+        val fact = "La preferenza di prova ${UUID.randomUUID()}"
         val stableBatchCandidateKey = "batch-retry-test|preference|$fact"
         try {
             store.setAutomaticMemoryEnabled(true)
