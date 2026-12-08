@@ -2715,3 +2715,12 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 - Candidate version advanced to **0.11.32 / versionCode 71** so every source/test change remains an in-place update over the installed 0.11.30 baseline and the unissued 0.11.31 candidate.
 - The previous 0.11.31 signed-release workflow completed successfully and produced an artifact, but its Android instrumentation workflow had not yet completed at the time this slice began. Do not distribute that artifact. The new exact-head CI must validate the complete cumulative change set before any APK is offered.
 - Next acceptance checks: exact-head JVM and Android instrumentation, source/date provenance assertions for recalled episodes and durable memories, legacy archive migration fidelity, persona isolation, and correction precedence. Keep lexical retrieval deterministic; no embeddings, storage migration, billing, telemetry, or additional cloud extraction.
+
+## 2026-12-08 — Ripristino anteprima voce Gemini Live (0.11.33 candidato)
+
+- Segnalazione utente: nella scheda Settaggi era possibile cambiare e salvare la voce Gemini Live, ma non provarla prima/dopo la selezione.
+- Causa verificata: il percorso di anteprima breve esisteva per i profili nell'editor personaggi, ma mancava un collegamento nella scheda generale **Voce** di Settaggi; inoltre il testo della sezione dialetto dichiarava ancora l'anteprima autonoma non disponibile.
+- Ripristino: aggiunto il pulsante **Prova questa voce** nella scheda della voce attiva. Il test usa lo stesso percorso nativo Gemini Live e il voiceName selezionato; non usa Android TextToSpeech né il percorso Gemini TTS separato.
+- La prova richiede il permesso microfono, controlla che non sia già attiva una sessione vocale/chiusura in corso e avvia un singolo campione con arresto automatico dopo 25 secondi. Nessuna voce viene salvata o cambiata dal solo ascolto; la selezione continua a essere salvata tramite **Cambia voce**.
+- Il campione segue la lingua e, per la configurazione standard, la variante regionale selezionata; aggiunto un campione ceco e corretto il contesto geografico temporaneo per le anteprime in spagnolo colombiano/canario e ceco.
+- Versione candidata incrementata a 0.11.33 / versionCode 72. CI esatta sull'HEAD e firma Release devono passare prima di distribuire l'APK. La qualità effettiva del campione resta da verificare sul telefono.
