@@ -1517,7 +1517,11 @@ class EncryptedMemoryStore(context: Context) {
             if (record.optString("kind") != "turn") continue
             val sessionId = record.optString("sessionId")
             if (sessionId.isNotBlank()) result += sessionId to ArchivedTurn(
-                record.optString("id"), record.optString("role"), record.optString("text"), record.optLong("createdAt")
+                id = record.optString("id"),
+                role = record.optString("role"),
+                text = record.optString("text"),
+                timestampMillis = record.optLong("createdAt"),
+                personaId = record.optString("personaId").takeIf { it.isNotBlank() }
             )
         }
         sessionArchiveSessionIds().forEach { sessionId ->
