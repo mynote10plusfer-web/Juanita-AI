@@ -2707,3 +2707,11 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 - Candidate version: **0.11.31 / versionCode 70**, package `ai.juanita.app`; intended as an in-place update over 0.11.30.
 - Validation is pending on the exact resulting PR #58 HEAD: JVM tests, Android instrumentation, wake-model/tokenizer validation, signed Release, permanent signing certificate, package and version metadata. No APK is installable until these checks and artifact verification succeed.
 - Next MEM-2 acceptance work remains: source/date provenance assertions, legacy archive recovery coverage, correction precedence and retrieval boundary tests. Do not start embeddings or a storage migration before these deterministic tests pass.
+
+## 2026-12-08 — MEM-2 slice 3: correction precedence and provenance tests (0.11.32 candidate)
+
+- Added Android instrumentation coverage for a user-corrected durable memory: the previous record remains in encrypted audit history with `supersededBy`, while ordinary active-memory listing exposes only the corrected version.
+- The test asserts that correction preserves category and exact character/memory-scope ownership, marks the replacement `user_corrected` and user-confirmed, and prevents editing a superseded record. No automatic extraction or network service is enabled by this test.
+- Candidate version advanced to **0.11.32 / versionCode 71** so every source/test change remains an in-place update over the installed 0.11.30 baseline and the unissued 0.11.31 candidate.
+- The previous 0.11.31 signed-release workflow completed successfully and produced an artifact, but its Android instrumentation workflow had not yet completed at the time this slice began. Do not distribute that artifact. The new exact-head CI must validate the complete cumulative change set before any APK is offered.
+- Next acceptance checks: exact-head JVM and Android instrumentation, source/date provenance assertions for recalled episodes and durable memories, legacy archive migration fidelity, persona isolation, and correction precedence. Keep lexical retrieval deterministic; no embeddings, storage migration, billing, telemetry, or additional cloud extraction.
