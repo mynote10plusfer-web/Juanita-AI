@@ -86,6 +86,8 @@ import ai.juanita.app.profile.PersonalProfileSection
 import ai.juanita.app.memory.ImprovementReport
 import ai.juanita.app.identity.DigitalIdentitySection
 import ai.juanita.app.identity.DigitalIdentity
+import ai.juanita.app.identity.CulturalOrigin
+import ai.juanita.app.identity.IdentityPresentation
 import ai.juanita.app.identity.DigitalIdentityStore
 import ai.juanita.app.identity.RegionalTtsTargetCatalog
 import ai.juanita.app.identity.toSystemInstruction
@@ -871,16 +873,25 @@ private fun JuanitaApp(
             liveStartError = "Prima termina la conversazione o attendi la chiusura completa; poi potrai provare questa voce."
             return
         }
-        val sample = when {
-            identity.preferredLanguageTag.startsWith("es", ignoreCase = true) ->
+        val languageTag = identity.preferredLanguageTag
+        val sample = if (activeDigitalIdentity == null && selectedDialect.languageTag.equals(languageTag, ignoreCase = true)) {
+            selectedDialect.sample
+        } else when {
+            languageTag.startsWith("es", ignoreCase = true) ->
                 "Hola, soy ${identity.displayName}. Esta es una breve prueba de mi voz. ¿Qué tal? Me alegra saludarte."
-            identity.preferredLanguageTag.startsWith("it", ignoreCase = true) ->
+            languageTag.startsWith("it", ignoreCase = true) ->
                 "Ciao, sono ${identity.displayName}. Questa è una breve prova della mia voce. È un piacere conoscerti."
+            languageTag.startsWith("cs", ignoreCase = true) ->
+                "Ahoj, jmenuji se ${identity.displayName}. Tohle je krátká ukázka mého hlasu. Těší mě."
             else -> "Hello, I'm ${identity.displayName}. This is a short sample of my voice. It's lovely to meet you."
         }
         val regionalDelivery = RegionalTtsTargetCatalog.byId(identity.regionalTtsTargetId)?.delivery
+        val standardDialectInstruction = if (activeDigitalIdentity == null) {
+            "\n\n" + persona.regionalDialectInstruction(selectedDialect.label)
+        } else ""
         val instruction = identity.toSystemInstruction() + "\n\n" + colorfulLanguageInstruction(allowColorfulLanguage) +
             (regionalDelivery?.let { "\n\nREGIONAL SPEECH DELIVERY PREFERENCE:\n$it" } ?: "") +
+            standardDialectInstruction +
             "\nANTEPRIMA VOCALE: pronuncia soltanto il breve testo iniziale fornito. Usa la voce Gemini Live selezionata e le indicazioni linguistiche di questo profilo. Non avviare una conversazione, non chiedere informazioni e poi resta in silenzio."
         liveSessionIdentityName = identity.displayName
         JuanitaVoiceService.start(
@@ -917,6 +928,21 @@ private fun JuanitaApp(
                 voicePreviewPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
             }
         }
+    }
+
+    val previewSelectedLiveVoice: () -> Unit = {
+        val previewIdentity = activeDigitalIdentity?.copy(voiceName = activeDigitalIdentity.voiceName)
+            ?: DigitalIdentity(
+                displayName = assistantName,
+                presentation = if (selectedLiveVoice.gender == "MASCHILE") IdentityPresentation.MASCULINE else IdentityPresentation.FEMININE,
+                origin = CulturalOrigin(
+                    countryCode = if (selectedLanguage.tag == "es-CO") "CO" else "IT",
+                    countryName = if (selectedLanguage.tag.startsWith("es")) "Colombia" else "Italia"
+                ),
+                preferredLanguageTag = selectedLanguage.tag,
+                voiceName = selectedLiveVoice.id
+            )
+        previewIdentityVoice(previewIdentity)
     }
 
     MaterialTheme(
@@ -1265,7 +1291,7 @@ private fun JuanitaApp(
                                         Text(selectedDialect.note, color = Color(0xFF9A9DA4), fontSize = 12.sp)
                                         Text("Esempio: ${selectedDialect.sample}", color = Color.White, fontSize = 14.sp)
                                         Text(
-                                            "La voce configurata di Juanita viene usata nelle conversazioni Live. L'anteprima vocale autonoma non è ancora disponibile; nessuna voce TTS di sistema verrà riprodotta.",
+                                            "Puoi ascoltare la voce Gemini Live selezionata nella scheda qui sotto, senza usare una voce TTS diversa.",
                                             color = Color(0xFF9A9DA4),
                                             fontSize = 12.sp
                                         )
@@ -1322,7 +1348,13 @@ private fun JuanitaApp(
                             }
                         }
                     }
+                    Button(
+                        onClick = previewSelectedLiveVoice,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color.Black)
+                    ) { Text("▶  Prova questa voce") }
                     if (activeDigitalIdentity != null) Text("Questa voce appartiene a ${activeDigitalIdentity.displayName}. Puoi cambiarla qui oppure nell’editor del personaggio; il salvataggio aggiorna soltanto questo profilo.", color = Color(0xFF9A9DA4), fontSize = 11.sp)
+                    Text("La prova usa Gemini Live con la voce e la lingua selezionate, richiede il permesso microfono e si chiude automaticamente dopo il campione.", color = Color(0xFF9A9DA4), fontSize = 11.sp)
                     Text(liveStartError ?: liveState, color = Color(0xFF9A9DA4), fontSize = 11.sp)
                     Text("La scelta viene salvata sul telefono. Per applicarla alle conversazioni, termina e riavvia la sessione vocale.", color = Color(0xFF9A9DA4), fontSize = 11.sp)
                 }
