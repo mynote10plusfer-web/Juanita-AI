@@ -478,6 +478,50 @@ class ConversationArchiveFidelityTest {
     }
 
     @Test
+    fun userCorrectionSupersedesOldFactAndPreservesCharacterScopeAndAuditTrail() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = EncryptedMemoryStore(context)
+        val personaScope = "juanita-female-shared-test"
+        val original = store.addMemory(
+            text = "La preferenza di test era voce rapida",
+            category = "communication",
+            source = "user_saved",
+            confidence = 0.9f,
+            confirmedByUser = true,
+            sensitive = false,
+            personaId = personaScope
+        )
+        try {
+            assertTrue(store.updateMemory(original.id, "La preferenza corretta è voce lenta e melodica"))
+
+            val history = store.listAllMemories().associateBy { it.id }
+            val superseded = history[original.id]
+            assertNotNull(superseded)
+            assertNotNull(superseded!!.supersededBy)
+
+            val corrected = history[superseded.supersededBy]
+            assertNotNull(corrected)
+            assertEquals("La preferenza corretta è voce lenta e melodica", corrected!!.text)
+            assertEquals("user_corrected", corrected.source)
+            assertEquals("communication", corrected.category)
+            assertEquals(personaScope, corrected.personaId)
+            assertTrue(corrected.confirmedByUser)
+            assertEquals(1.0f, corrected.confidence)
+            assertTrue(corrected.createdAtMillis >= original.createdAtMillis)
+
+            val active = store.listMemories().associateBy { it.id }
+            assertFalse(active.containsKey(original.id))
+            assertTrue(active.containsKey(corrected.id))
+            assertFalse(store.updateMemory(original.id, "Tentativo di riscrivere il fatto superato"))
+            assertTrue(store.updateMemory(corrected.id, corrected.text))
+        } finally {
+            store.deleteMemories(setOf(original.id) + store.listAllMemories()
+                .filter { it.personaId == personaScope }
+                .map { it.id })
+        }
+    }
+
+    @Test
     fun fullMemoryResetRemovesFactsPendingQueueContinuityArchiveAndIndexes() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val store = EncryptedMemoryStore(context)
