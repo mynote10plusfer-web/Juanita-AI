@@ -506,7 +506,7 @@ class ConversationArchiveFidelityTest {
             assertEquals("communication", corrected.category)
             assertEquals(personaScope, corrected.personaId)
             assertTrue(corrected.confirmedByUser)
-            assertEquals(1.0f, corrected.confidence)
+            assertEquals(1.0f, corrected.confidence, 0.0001f)
             assertTrue(corrected.createdAtMillis >= original.createdAtMillis)
 
             val active = store.listMemories().associateBy { it.id }
