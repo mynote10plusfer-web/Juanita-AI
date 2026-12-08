@@ -2698,3 +2698,12 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 - Scope is intentionally limited to deciding when to inject existing local recall context. It does not change encrypted storage, archive formats, persona routing, memory scopes, automatic-memory consent, profile data, or network services.
 - Validation pending: exact-head Android CI/JVM/instrumentation and signed Release checks. Do not distribute an APK until all required checks pass and a new versionCode / permanent signature are verified.
 - Next MEM-2 work: test and correct archive retrieval boundaries (especially active-session de-duplication, exact character ownership, shared gender-group durable memories, and source/date provenance) before considering semantic retrieval or any storage migration.
+
+## 2026-12-08 — MEM-2 slice 2: archive provenance and persona-isolated recall (0.11.31 candidate)
+
+- Corrected the legacy metadata-record path in `allArchivedTurns()` so archive-index reconstruction preserves the original `personaId` alongside role, text and timestamp. This prevents a legacy episode from losing its character ownership while the derived recall index is rebuilt.
+- Added Android instrumentation coverage for exact-character transcript isolation and for ensuring the active-session continuity excerpt is not duplicated as a historical archive hit.
+- No encrypted storage format, Keystore key, transcript content, persona memory scope, automatic-memory consent, archive retention policy or user data is changed.
+- Candidate version: **0.11.31 / versionCode 70**, package `ai.juanita.app`; intended as an in-place update over 0.11.30.
+- Validation is pending on the exact resulting PR #58 HEAD: JVM tests, Android instrumentation, wake-model/tokenizer validation, signed Release, permanent signing certificate, package and version metadata. No APK is installable until these checks and artifact verification succeed.
+- Next MEM-2 acceptance work remains: source/date provenance assertions, legacy archive recovery coverage, correction precedence and retrieval boundary tests. Do not start embeddings or a storage migration before these deterministic tests pass.
