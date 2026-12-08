@@ -416,6 +416,68 @@ class ConversationArchiveFidelityTest {
 
 
     @Test
+    fun archiveRecallPreservesExactCharacterOwnershipAndActiveSessionIsNotDuplicated() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val sessionId = "persona-recall-" + UUID.randomUUID()
+        val store = EncryptedMemoryStore(context)
+        val personaA = "juanita-paisa-test"
+        val personaB = "juanita-canaria-test"
+        val now = System.currentTimeMillis()
+        try {
+            store.appendConversationTurn(
+                sessionId, "USER", "quercia-ambra decisione privata Paisa",
+                now, personaA
+            )
+            store.appendConversationTurn(
+                sessionId, "USER", "quercia-cobalto decisione privata Canaria",
+                now + 1L, personaB
+            )
+
+            val personaAHits = store.searchArchivedTurns(
+                query = "quercia ambra decisione",
+                limit = 10,
+                personaId = personaA
+            )
+            assertEquals(1, personaAHits.size)
+            assertEquals(personaA, personaAHits.single().turn.personaId)
+            assertTrue(personaAHits.single().turn.text.contains("Paisa"))
+
+            val personaBHits = store.searchArchivedTurns(
+                query = "quercia cobalto decisione",
+                limit = 10,
+                personaId = personaB
+            )
+            assertEquals(1, personaBHits.size)
+            assertEquals(personaB, personaBHits.single().turn.personaId)
+            assertTrue(personaBHits.single().turn.text.contains("Canaria"))
+
+            assertTrue(
+                "A character must not retrieve another character's private episode",
+                store.searchArchivedTurns("quercia ambra decisione", 10, personaId = personaB).isEmpty()
+            )
+
+            val activeText = "stella violetta continuita corrente"
+            store.appendConversationTurn(sessionId, "USER", activeText, now + 2L, personaA)
+            store.appendContinuityTurn(sessionId, "USER", activeText, now + 2L, personaA)
+            val packet = store.buildRelevantRecallContext(
+                query = "stella violetta",
+                excludeSessionId = sessionId,
+                personaId = personaA,
+                activeSessionId = sessionId
+            )
+            assertEquals(
+                "The active-session turn must appear once, not again as a historical episode",
+                1,
+                Regex("stella violetta continuita corrente").findAll(packet).count()
+            )
+            assertFalse(packet.contains("decisione privata Canaria"))
+        } finally {
+            store.deleteConversation(sessionId)
+            store.clearContinuitySnapshot(sessionId)
+        }
+    }
+
+    @Test
     fun fullMemoryResetRemovesFactsPendingQueueContinuityArchiveAndIndexes() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val store = EncryptedMemoryStore(context)
