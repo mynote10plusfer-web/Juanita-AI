@@ -886,7 +886,9 @@ private fun JuanitaApp(
             else -> "Hello, I'm ${identity.displayName}. This is a short sample of my voice. It's lovely to meet you."
         }
         val regionalDelivery = RegionalTtsTargetCatalog.byId(identity.regionalTtsTargetId)?.delivery
-        val standardDialectInstruction = if (activeDigitalIdentity == null) {
+        val standardDialectInstruction = if (
+            activeDigitalIdentity == null && selectedDialect.languageTag.equals(languageTag, ignoreCase = true)
+        ) {
             "\n\n" + persona.regionalDialectInstruction(selectedDialect.label)
         } else ""
         val instruction = identity.toSystemInstruction() + "\n\n" + colorfulLanguageInstruction(allowColorfulLanguage) +
@@ -935,10 +937,12 @@ private fun JuanitaApp(
             ?: DigitalIdentity(
                 displayName = assistantName,
                 presentation = if (selectedLiveVoice.gender == "MASCHILE") IdentityPresentation.MASCULINE else IdentityPresentation.FEMININE,
-                origin = CulturalOrigin(
-                    countryCode = if (selectedLanguage.tag == "es-CO") "CO" else "IT",
-                    countryName = if (selectedLanguage.tag.startsWith("es")) "Colombia" else "Italia"
-                ),
+                origin = when (selectedLanguage.tag) {
+                    "es-CO" -> CulturalOrigin(countryCode = "CO", countryName = "Colombia")
+                    "es-ES" -> CulturalOrigin(countryCode = "ES", countryName = "España")
+                    "cs-CZ" -> CulturalOrigin(countryCode = "CZ", countryName = "Česko")
+                    else -> CulturalOrigin(countryCode = "IT", countryName = "Italia")
+                },
                 preferredLanguageTag = selectedLanguage.tag,
                 voiceName = selectedLiveVoice.id
             )
