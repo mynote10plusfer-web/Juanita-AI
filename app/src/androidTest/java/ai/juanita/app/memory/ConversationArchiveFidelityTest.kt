@@ -453,7 +453,7 @@ class ConversationArchiveFidelityTest {
 
             assertTrue(
                 "A character must not retrieve another character's private episode",
-                store.searchArchivedTurns("quercia ambra decisione", 10, personaId = personaB).isEmpty()
+                store.searchArchivedTurns("ambra paisa", 10, personaId = personaB).isEmpty()
             )
 
             val activeText = "stella violetta continuita corrente"
