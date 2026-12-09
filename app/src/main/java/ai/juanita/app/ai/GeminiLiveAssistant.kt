@@ -644,7 +644,9 @@ class GeminiLiveAssistant {
         this.sessionFactory = { context ->
             // Recovery handshakes need the same hard deadline as the first connection;
             // otherwise a lost network can leave the recovery mutex held indefinitely.
+            onDiagnosticEvent("recovery.session.connect.begin", "timeoutMs=$LIVE_CONNECT_TIMEOUT_MS")
             val next = withTimeout(LIVE_CONNECT_TIMEOUT_MS) { model.connect() }
+            onDiagnosticEvent("recovery.session.connect.completed", "sessionClosed=${next.isClosed()}")
             try {
                 activeRegionalSpeechDirective.takeIf { it.isNotBlank() }?.let { directive ->
                     next.send(
@@ -1180,7 +1182,15 @@ class GeminiLiveAssistant {
             // Start the SDK audio pipeline at most once for this recovery cycle.
             // A stuck SDK audio-start must not hold the recovery mutex or leave the UI
             // in a permanent reconnect state. Bound this phase independently of connect().
-            withTimeout(LIVE_CONNECT_TIMEOUT_MS) { startAudioOnSession(next) }
+            // Do not wrap the SDK-managed audio helper in the WebSocket connect timeout.
+            // Firebase may retain audio child jobs for the lifetime of the Live session; a
+            // parent withTimeout can cancel those jobs after 20 seconds even after audio starts.
+            onDiagnosticEvent("recovery.audio.start.begin", "connectTimeoutMs=$LIVE_CONNECT_TIMEOUT_MS; audioStartTimeout=none")
+            startAudioOnSession(next)
+            onDiagnosticEvent(
+                "recovery.audio.start.returned",
+                "sdkAudioActive=${next.isAudioConversationActive()}; sessionClosed=${next.isClosed()}"
+            )
             if (manualStop) {
                 // startAudioOnSession has already stopped and closed this session.
                 return@withLock
