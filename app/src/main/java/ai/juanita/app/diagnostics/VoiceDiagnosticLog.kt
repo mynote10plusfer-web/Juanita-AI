@@ -122,6 +122,17 @@ class VoiceDiagnosticLog(context: Context) {
     )
 
     companion object {
+        @Volatile
+        private var sharedInstance: VoiceDiagnosticLog? = null
+
+        /** One process-wide writer so service, Activity and report export share one queue and lock. */
+        fun shared(context: Context): VoiceDiagnosticLog {
+            sharedInstance?.let { return it }
+            return synchronized(this) {
+                sharedInstance ?: VoiceDiagnosticLog(context.applicationContext).also { sharedInstance = it }
+            }
+        }
+
         private const val TAG = "JuanitaVoiceDiag"
         private const val MAX_BYTES = 1024L * 1024L
         private const val QUEUE_CAPACITY = 256
