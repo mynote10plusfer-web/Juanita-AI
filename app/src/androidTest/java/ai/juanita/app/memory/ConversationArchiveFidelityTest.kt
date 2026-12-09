@@ -516,6 +516,10 @@ class ConversationArchiveFidelityTest {
                 "yyyy-MM-dd HH:mm",
                 java.util.Locale.ROOT
             ).format(java.util.Date(timestamp))
+            val expectedMemoryDate = java.text.SimpleDateFormat(
+                "yyyy-MM-dd",
+                java.util.Locale.ROOT
+            ).format(java.util.Date(memory.createdAtMillis))
 
             assertTrue("Curated memory output must identify its exact record ID",
                 packet.contains("memory_id=${memory.id}"))
@@ -524,7 +528,7 @@ class ConversationArchiveFidelityTest {
             assertTrue("Curated memory output must identify its shared/persona scope",
                 packet.contains("scope=$personaScope"))
             assertTrue("Curated memory output must include its recorded date",
-                packet.contains("recorded $expectedDate".substringBefore(" ")))
+                packet.contains("recorded $expectedMemoryDate"))
 
             assertTrue("Episode output must identify the encrypted source archive",
                 packet.contains("source=conversation_archive"))
