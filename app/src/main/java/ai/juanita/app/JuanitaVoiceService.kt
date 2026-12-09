@@ -83,7 +83,7 @@ class JuanitaVoiceService : Service() {
     private var emergencyConnectionAnnouncer: EmergencyConnectionAnnouncer? = null
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val assistant = GeminiLiveAssistant()
-    private val voiceDiagnostics by lazy { VoiceDiagnosticLog(applicationContext) }
+    private val voiceDiagnostics by lazy { VoiceDiagnosticLog.shared(applicationContext) }
     // One dedicated worker serializes blocking SDK recorder teardown. A timed-out native
     // call is interrupted and the service remains fail-closed; no second recorder is opened.
     private val audioTeardownExecutor = Executors.newSingleThreadExecutor { runnable ->
