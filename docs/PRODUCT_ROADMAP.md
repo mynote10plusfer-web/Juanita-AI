@@ -2742,3 +2742,13 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 - UX correction: move deletion out of the crowded action row and present a dedicated full-width **ELIMINA PERSONAGGIO** action on active cards and **ELIMINA PERSONAGGIO ARCHIVIATO** on archived cards. Keep the existing confirmation dialog and storage behavior; no duplicate deletion path, schema change, memory deletion, archive deletion, or new tab.
 - Existing Android instrumentation coverage already verifies deleting one identity leaves another intact. Re-run the complete exact-head Android/JVM/instrumentation and signed Release checks for this UI-only candidate.
 - Candidate version advanced to **0.11.36 / versionCode 75**, preserving `ai.juanita.app`, the permanent production signer and in-place update path. PR #58 remains the only draft/open/unmerged line; do not merge or modify `main`/`stable`.
+
+
+## 2026-12-09 — MEM-2 slice 4: explicit recall provenance (0.11.37 candidate)
+
+- Audit found that recall already preserved encrypted archive source turns, timestamps, role and stable persona ownership, and that curated memory records already stored their record ID, source classification, creation time and scope. However, the context packet sent to Gemini omitted the exact archive session/turn IDs and the curated memory record ID/source classification.
+- Recall context now labels each result explicitly as either `conversation_archive` or `curated_memory`. Episodic excerpts include session ID, turn ID, persona ID (or `none` for unscoped records), timestamp and role. Curated facts include memory record ID, stored source classification, scope, category/topic, confidence, confirmation state and recorded date.
+- Added Android instrumentation coverage asserting exact source IDs, date/role metadata, correction source (`user_corrected`) and shared/persona scope survive into the retrieved context packet.
+- No archive or memory schema changes, no ciphertext rewrites, no data migration, no embeddings, no network retrieval, no cloud extraction, no billing or telemetry. Source IDs are derived from existing encrypted records and included only in the local retrieval context already passed to Gemini Live.
+- Candidate version advanced to **0.11.37 / versionCode 76**, package `ai.juanita.app`, preserving the permanent production signer and in-place update path.
+- Validation required on the exact PR #58 HEAD: JVM tests, Android instrumentation, wake-model/tokenizer validation, signed Release and permanent signer/package/version checks. Physical recall behavior remains to be verified on Note10+ and S22 Ultra after the APK is installed. PR #58 remains draft/open/unmerged; no changes to `main` or `stable`.
