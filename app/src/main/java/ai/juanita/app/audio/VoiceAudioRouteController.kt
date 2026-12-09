@@ -28,7 +28,7 @@ class VoiceAudioRouteController(context: Context) {
     private var previousSpeakerphoneOn: Boolean? = null
     private var focusRequest: AudioFocusRequest? = null
     private var focusGranted = false
-    private var onFocusLost: (() -> Unit)? = null
+    private var onFocusLost: ((Int) -> Unit)? = null
     private var onRouteDiagnostic: ((String) -> Unit)? = null
     private var deviceCallbackRegistered = false
 
@@ -39,7 +39,7 @@ class VoiceAudioRouteController(context: Context) {
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
                 if (shouldStopVoiceSessionForFocusChange(change)) {
                     Log.w(TAG, "Voice session lost audio focus: change=$change")
-                    onFocusLost?.invoke()
+                    onFocusLost?.invoke(change)
                 } else {
                     // A short notification/media interruption may request ducking. Keep the
                     // full-duplex Live session alive instead of tearing down its audio route.
@@ -88,7 +88,7 @@ class VoiceAudioRouteController(context: Context) {
      */
     @Synchronized
     fun begin(
-        onAudioFocusLost: () -> Unit,
+        onAudioFocusLost: (Int) -> Unit,
         onRouteDiagnostic: (String) -> Unit = {}
     ): Boolean {
         if (previousMode != null) return focusGranted
