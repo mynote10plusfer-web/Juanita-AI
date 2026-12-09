@@ -78,6 +78,7 @@ import ai.juanita.app.avatar.AvatarProfileStore
 import ai.juanita.app.avatar.AvatarStudioSection
 import ai.juanita.app.avatar.AvatarCallScreen
 import ai.juanita.app.data.AssistantPreferences
+import ai.juanita.app.diagnostics.VoiceDiagnosticLog
 import ai.juanita.app.alarm.AlarmSection
 import ai.juanita.app.memory.EncryptedMemoryStore
 import ai.juanita.app.memory.MemoryItem
@@ -167,6 +168,7 @@ private val voiceLanguages = listOf(
 
 class MainActivity : ComponentActivity() {
     private lateinit var preferences: AssistantPreferences
+    private val lifecycleDiagnostics by lazy { VoiceDiagnosticLog(applicationContext) }
     private var keepScreenOnForCall = false
     private var screenOffReceiverRegistered = false
     /** Requests the Compose call window to disappear without stopping an opted-in Live session. */
@@ -174,6 +176,7 @@ class MainActivity : ComponentActivity() {
         private set
 
     fun consumeScreenOffUiDismissRequest() {
+        lifecycleDiagnostics.event("activity.screen_off_ui_dismiss_consumed")
         screenOffUiDismissRequested = false
     }
 
@@ -183,18 +186,23 @@ class MainActivity : ComponentActivity() {
     // existing explicit background-consent policy.
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: android.content.Context?, intent: Intent?) {
-            if (intent?.action == Intent.ACTION_SCREEN_OFF) {
-                // Dismiss the full-screen call/avatar window independently from the
-                // voice service. onDismiss would stop Live, which is not what screen-off
-                // means when the user explicitly authorized background continuation.
-                screenOffUiDismissRequested = true
-                moveTaskToBack(true)
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> {
+                    lifecycleDiagnostics.event("activity.screen_off", "action=move_task_to_back")
+                    // Dismiss the full-screen call/avatar window independently from the
+                    // voice service. onDismiss would stop Live, which is not what screen-off
+                    // means when the user explicitly authorized background continuation.
+                    screenOffUiDismissRequested = true
+                    moveTaskToBack(true)
+                }
+                Intent.ACTION_SCREEN_ON -> lifecycleDiagnostics.event("activity.screen_on")
             }
         }
     }
 
     override fun onResume() {
         super.onResume()
+        lifecycleDiagnostics.event("activity.on_resume")
         if (keepScreenOnForCall) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         runCatching {
             startService(Intent(this, JuanitaVoiceService::class.java).setAction(JuanitaVoiceService.ACTION_ACTIVITY_FOREGROUND))
@@ -202,12 +210,14 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        lifecycleDiagnostics.event("activity.on_pause")
         // Never let an active call keep the display awake after Juanita leaves the foreground.
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onPause()
     }
 
     override fun onStop() {
+        lifecycleDiagnostics.event("activity.on_stop", "finishing=$isFinishing; changingConfig=$isChangingConfigurations")
         // A task moved behind the lock screen/Home may keep an explicitly authorized
         // Live session in the foreground service. A task that is actually finishing
         // must never enqueue a background-continuation command: explicit app exit wins.
@@ -241,7 +251,10 @@ class MainActivity : ComponentActivity() {
         ContextCompat.registerReceiver(
             this,
             screenOffReceiver,
-            IntentFilter(Intent.ACTION_SCREEN_OFF),
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+            },
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
         screenOffReceiverRegistered = true
