@@ -13,6 +13,14 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class VoiceDiagnosticLogTest {
     @Test
+    fun sharedLoggerReturnsTheSameWriterForServiceAndReport() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val first = VoiceDiagnosticLog.shared(target)
+        val second = VoiceDiagnosticLog.shared(target)
+        org.junit.Assert.assertSame("All app components must share one diagnostic queue and lock", first, second)
+    }
+
+    @Test
     fun queuedEventsAreExportedAndSensitiveValuesAreRedacted() {
         val target = InstrumentationRegistry.getInstrumentation().targetContext
         val directory = File(target.cacheDir, "voice-diagnostic-test-${System.nanoTime()}").apply { mkdirs() }
