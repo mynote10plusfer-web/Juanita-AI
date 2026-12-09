@@ -478,6 +478,71 @@ class ConversationArchiveFidelityTest {
     }
 
     @Test
+    fun recalledContextIncludesExactSourceIdsDatesRolesAndMemoryRecordSource() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = EncryptedMemoryStore(context)
+        val sessionId = "provenance-" + UUID.randomUUID()
+        val personaScope = "juanita-female-shared-provenance-test"
+        val timestamp = System.currentTimeMillis()
+        val memory = store.addMemory(
+            text = "Il progetto Cobalto Quercia ha una scadenza concordata a giugno.",
+            category = "project",
+            source = "user_corrected",
+            confidence = 1f,
+            confirmedByUser = true,
+            sensitive = false,
+            topic = "projects",
+            personaId = personaScope
+        )
+        try {
+            store.appendConversationTurn(
+                sessionId = sessionId,
+                role = "USER",
+                text = "Nel progetto Cobalto Quercia la decisione registrata è venerdì.",
+                timestampMillis = timestamp,
+                personaId = personaScope
+            )
+            val episode = store.searchArchivedTurns(
+                query = "Cobalto Quercia decisione registrata",
+                limit = 1,
+                personaId = personaScope
+            ).single()
+            val packet = EncryptedMemoryStore(context).buildRelevantRecallContext(
+                query = "Cobalto Quercia decisione scadenza",
+                personaId = personaScope,
+                memoryScopeId = personaScope
+            )
+            val expectedDate = java.text.SimpleDateFormat(
+                "yyyy-MM-dd HH:mm",
+                java.util.Locale.ROOT
+            ).format(java.util.Date(timestamp))
+
+            assertTrue("Curated memory output must identify its exact record ID",
+                packet.contains("memory_id=${memory.id}"))
+            assertTrue("Curated memory output must preserve its source classification",
+                packet.contains("record_source=user_corrected"))
+            assertTrue("Curated memory output must identify its shared/persona scope",
+                packet.contains("scope=$personaScope"))
+            assertTrue("Curated memory output must include its recorded date",
+                packet.contains("recorded $expectedDate".substringBefore(" ")))
+
+            assertTrue("Episode output must identify the encrypted source archive",
+                packet.contains("source=conversation_archive"))
+            assertTrue("Episode output must identify the source session",
+                packet.contains("session=$sessionId"))
+            assertTrue("Episode output must identify the exact source turn",
+                packet.contains("turn=${episode.turn.id}"))
+            assertTrue("Episode output must preserve persona ownership",
+                packet.contains("persona=$personaScope"))
+            assertTrue("Episode output must preserve its timestamp and role",
+                packet.contains("$expectedDate; role=USER"))
+        } finally {
+            store.deleteConversation(sessionId)
+            store.deleteMemories(setOf(memory.id))
+        }
+    }
+
+    @Test
     fun userCorrectionSupersedesOldFactAndPreservesCharacterScopeAndAuditTrail() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val store = EncryptedMemoryStore(context)
