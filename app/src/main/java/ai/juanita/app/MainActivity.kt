@@ -168,7 +168,7 @@ private val voiceLanguages = listOf(
 
 class MainActivity : ComponentActivity() {
     private lateinit var preferences: AssistantPreferences
-    private val lifecycleDiagnostics by lazy { VoiceDiagnosticLog(applicationContext) }
+    private val lifecycleDiagnostics by lazy { VoiceDiagnosticLog.shared(applicationContext) }
     private var keepScreenOnForCall = false
     private var screenOffReceiverRegistered = false
     /** Requests the Compose call window to disappear without stopping an opted-in Live session. */
