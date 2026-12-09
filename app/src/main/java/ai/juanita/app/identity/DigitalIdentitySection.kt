@@ -292,7 +292,13 @@ fun DigitalIdentitySection(
                             TextButton(onClick = { loadForEdit(identity) }) { Text("Modifica", color = gold) }
                             TextButton(onClick = { duplicateIdentity(identity) }, enabled = !saving) { Text("Duplica", color = gold) }
                             TextButton(onClick = { archiveIdentity(identity) }, enabled = !saving) { Text("Archivia", color = gold) }
-                            TextButton(onClick = { deleteCandidate = identity }) { Text("Elimina", color = Color(0xFFFF8A80)) }
+                        }
+                        TextButton(
+                            onClick = { deleteCandidate = identity },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !saving
+                        ) {
+                            Text("ELIMINA PERSONAGGIO", color = Color(0xFFFF8A80))
                         }
                     }
                 }
@@ -312,7 +318,13 @@ fun DigitalIdentitySection(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(onClick = { restoreIdentity(identity) }, enabled = !saving) { Text("Ripristina", color = gold) }
                             TextButton(onClick = { loadForEdit(identity) }) { Text("Modifica", color = gold) }
-                            TextButton(onClick = { deleteCandidate = identity }) { Text("Elimina", color = Color(0xFFFF8A80)) }
+                        }
+                        TextButton(
+                            onClick = { deleteCandidate = identity },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !saving
+                        ) {
+                            Text("ELIMINA PERSONAGGIO ARCHIVIATO", color = Color(0xFFFF8A80))
                         }
                     }
                 }
