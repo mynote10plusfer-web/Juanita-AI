@@ -743,8 +743,11 @@ class JuanitaVoiceService : Service() {
                             // its AudioRecord and native decoder before Gemini Live opens audio.
                             stopWakeDetector()
                             val audioFocusGranted = audioRouteController.begin(
-                                onAudioFocusLost = {
-                                    voiceDiagnostics.event("audio.focus.lost", "sessionStop=focus_loss")
+                                onAudioFocusLost = { focusChange ->
+                                    voiceDiagnostics.event(
+                                        "audio.focus.lost",
+                                        "androidFocusChange=$focusChange; sessionStop=focus_loss"
+                                    )
                                     requestStop(
                                         preserveContinuitySnapshot = true,
                                         finalMessage = "Sessione vocale interrotta: priorità audio passata a un'altra app."
