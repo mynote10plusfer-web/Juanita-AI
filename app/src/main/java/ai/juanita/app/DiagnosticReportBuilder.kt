@@ -81,7 +81,7 @@ internal object DiagnosticReportBuilder {
 
         val duration = formatDuration(liveSessionDurationMillis)
         val device = listOf(Build.MANUFACTURER, Build.MODEL).filter { it.isNotBlank() }.distinct().joinToString(" ").take(100)
-        val voiceLog = VoiceDiagnosticLog(app).exportText()
+        val voiceLog = VoiceDiagnosticLog.shared(app).exportText()
         return compose(
             generatedAt = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.MEDIUM).format(Date()),
             appId = BuildConfig.APPLICATION_ID,
