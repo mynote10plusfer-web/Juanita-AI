@@ -2752,3 +2752,12 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 - No archive or memory schema changes, no ciphertext rewrites, no data migration, no embeddings, no network retrieval, no cloud extraction, no billing or telemetry. Source IDs are derived from existing encrypted records and included only in the local retrieval context already passed to Gemini Live.
 - Candidate version advanced to **0.11.37 / versionCode 76**, package `ai.juanita.app`, preserving the permanent production signer and in-place update path.
 - Validation required on the exact PR #58 HEAD: JVM tests, Android instrumentation, wake-model/tokenizer validation, signed Release and permanent signer/package/version checks. Physical recall behavior remains to be verified on Note10+ and S22 Ultra after the APK is installed. PR #58 remains draft/open/unmerged; no changes to `main` or `stable`.
+
+
+## 2026-12-10 — MEM-2 slice 5: active-session recall de-duplication (0.11.38 candidate)
+
+- Production-call audit found that the Live retrieval tool supplied `activeSessionId` to include the latest continuity snapshot, but did not separately supply `excludeSessionId`. The same active turn could therefore be returned a second time by historical archive search.
+- `buildRelevantRecallContext()` now defaults the historical exclusion to the active session ID. An explicitly supplied `excludeSessionId` still takes precedence for callers that intentionally need a different exclusion.
+- Updated the instrumentation regression to use the exact production argument shape: active session supplied, no explicit exclusion. It asserts the active turn appears once and another character's private episode remains absent.
+- No encrypted data, schema, retention, memory scope, archive source, or retrieval ranking changed. No migration, embeddings, cloud extraction, billing, or telemetry.
+- Candidate version: **0.11.38 / versionCode 77**, package `ai.juanita.app`; PR #58 remains draft/open/unmerged. Exact-head Android/JVM/instrumentation, wake-model validation, signed Release and permanent signer/package/version checks are required before distributing an APK. Physical Samsung validation remains pending.

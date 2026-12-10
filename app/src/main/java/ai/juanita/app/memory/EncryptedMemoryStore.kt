@@ -1100,7 +1100,10 @@ class EncryptedMemoryStore(context: Context) {
                 readMemoryRecord(ranked.memory.id)?.let { ranked.copy(memory = it) }
             }
         } else emptyList()
-        val episodes = if (hasSearchQuery) searchArchivedTurns(query, 8, excludeSessionId, personaId) else emptyList()
+        // The live continuity excerpt is already included above. Unless the caller explicitly
+        // supplies another exclusion, never retrieve the active session again as a historical hit.
+        val historicalSessionToExclude = excludeSessionId ?: activeSessionId
+        val episodes = if (hasSearchQuery) searchArchivedTurns(query, 8, historicalSessionToExclude, personaId) else emptyList()
         if (relevantMemories.isEmpty() && episodes.isEmpty() && recentTurns.isEmpty()) return ""
         return buildString {
             appendLine("RECALLED PERSONAL EXPERIENCES — retrieved from encrypted local records. The metadata below identifies the exact source; do not present an inference as a quoted record.")

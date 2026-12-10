@@ -159,3 +159,6 @@ Do not call memory “perfect”, “human-like” or complete until all of the 
 8. Validate with regression suite and physical devices before expanding other features.
 
 Avatar remains last in the overall product roadmap and is not part of this memory implementation phase.
+
+
+**MEM-2 active-session de-duplication — 2026-12-10 (PR #58):** when live recall includes the bounded active continuity snapshot, historical archive search now excludes that same active session by default. This prevents a just-spoken turn from being injected twice when the production caller supplies `activeSessionId` but no separate `excludeSessionId`. An explicit exclusion argument remains supported. Regression coverage mirrors the production call shape; physical Live validation remains required.

@@ -461,7 +461,8 @@ class ConversationArchiveFidelityTest {
             store.appendContinuityTurn(sessionId, "USER", activeText, now + 2L, personaA)
             val packet = store.buildRelevantRecallContext(
                 query = "stella violetta",
-                excludeSessionId = sessionId,
+                // Match the production service call: activeSessionId alone must prevent
+                // this same session from being re-added as a historical archive result.
                 personaId = personaA,
                 activeSessionId = sessionId
             )
