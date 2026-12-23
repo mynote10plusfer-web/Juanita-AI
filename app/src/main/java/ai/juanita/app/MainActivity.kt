@@ -73,10 +73,7 @@ import android.widget.Toast
 import java.io.File
 import ai.juanita.app.ai.PersonaProfile
 import ai.juanita.app.ai.colorfulLanguageInstruction
-import ai.juanita.app.avatar.AvatarProfile
-import ai.juanita.app.avatar.AvatarProfileStore
-import ai.juanita.app.avatar.AvatarStudioSection
-import ai.juanita.app.avatar.AvatarCallScreen
+import ai.juanita.app.avatar.LiveExpressionScreen
 import ai.juanita.app.data.AssistantPreferences
 import ai.juanita.app.diagnostics.VoiceDiagnosticLog
 import ai.juanita.app.alarm.AlarmSection
@@ -261,7 +258,6 @@ class MainActivity : ComponentActivity() {
         preferences = AssistantPreferences(applicationContext)
         val memoryStore = EncryptedMemoryStore.getInstance(applicationContext)
         val personalProfileStore = PersonalProfileStore(applicationContext)
-        val avatarStore = AvatarProfileStore(applicationContext)
         val digitalIdentityStore = DigitalIdentityStore(applicationContext)
         val initialDigitalIdentities = runCatching { digitalIdentityStore.list() }.getOrDefault(emptyList())
         // Encrypted memory/report records are loaded by their Compose sections on Dispatchers.IO.
@@ -313,8 +309,6 @@ class MainActivity : ComponentActivity() {
                 },
                 onRefreshImprovementReports = { memoryStore.listImprovementReports() },
                 onDeleteImprovementReports = { memoryStore.deleteImprovementReports(it) },
-                initialAvatarProfiles = avatarStore.listProfiles(),
-                initialActiveAvatarProfileId = avatarStore.activeProfile()?.id,
                 initialRetentionDays = memoryStore.archiveRetentionDays,
                 onArchiveEnabledChanged = { memoryStore.setConversationArchiveEnabled(it) },
                 onAutoMemoryEnabledChanged = { memoryStore.setAutomaticMemoryEnabled(it) },
@@ -448,9 +442,6 @@ class MainActivity : ComponentActivity() {
                  onSearchArchive = { query -> memoryStore.searchArchivedTurns(query, limit = 12) },
                 onClearArchive = { memoryStore.clearConversationArchive() },
                 onRetentionChanged = { memoryStore.archiveRetentionDays = it },
-                onSaveAvatarProfile = { avatarStore.save(it) },
-                onSetActiveAvatarProfile = { avatarStore.setActive(it) },
-                onDeleteAvatarProfile = { avatarStore.delete(it) },
                 onLanguageSelected = { preferences.languageTag = it },
                 onDialectSelected = { dialectId, languageTag ->
                     preferences.dialectId = dialectId
@@ -501,8 +492,6 @@ private fun JuanitaApp(
     onSaveImprovementReport: (String, String, String, String, String, String, String) -> ImprovementReport,
     onRefreshImprovementReports: () -> List<ImprovementReport>,
     onDeleteImprovementReports: (Set<String>) -> Unit,
-    initialAvatarProfiles: List<AvatarProfile>,
-    initialActiveAvatarProfileId: String?,
     initialRetentionDays: Int,
     onArchiveEnabledChanged: (Boolean) -> Unit,
     onAutoMemoryEnabledChanged: (Boolean) -> Unit,
@@ -523,9 +512,6 @@ private fun JuanitaApp(
     onSearchArchive: (String) -> List<EncryptedMemoryStore.ArchivedSearchHit>,
     onClearArchive: () -> Unit,
     onRetentionChanged: (Int) -> Unit,
-    onSaveAvatarProfile: (AvatarProfile) -> AvatarProfile,
-    onSetActiveAvatarProfile: (String) -> Boolean,
-    onDeleteAvatarProfile: (String) -> Unit,
     onLanguageSelected: (String) -> Unit,
     onDialectSelected: (String, String) -> Unit,
     onNameChanged: (String) -> Unit,
@@ -1009,27 +995,11 @@ private fun JuanitaApp(
                         onPreviewVoice = previewIdentityVoice
                     )
                 } else {
-                if (selectedSection == "HOME") {
-                    JuanitaAvatarCard()
-                }
                 Text(text = assistantName.uppercase(), color = gold, fontSize = 25.sp,
                     fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                 Text("PERSONAL VOICE ASSISTANT", color = Color(0xFF9A9DA4), fontSize = 11.sp, letterSpacing = 2.sp)
                 Text(deviceDateTime.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy · HH:mm:ss", Locale.getDefault())) + " · " + deviceDateTime.zone.id, color = gold, fontSize = 12.sp)
                 Text("Usa il menu in basso per passare da una sezione all'altra.", color = Color(0xFF9A9DA4), fontSize = 11.sp)
-
-                if (selectedSection == "AVATAR") {
-                AvatarStudioSection(
-                    panel = panel,
-                    gold = gold,
-                    initialProfiles = initialAvatarProfiles,
-                    initialActiveProfileId = initialActiveAvatarProfileId,
-                    onSaveProfile = onSaveAvatarProfile,
-                    onSetActiveProfile = onSetActiveAvatarProfile,
-                    onDeleteProfile = onDeleteAvatarProfile
-                )
-
-                }
 
                 if (selectedSection == "SETTINGS") {
                 var astrologyNatalConsent by remember {
@@ -1463,9 +1433,9 @@ private fun JuanitaApp(
                         enabled = liveState.contains("in ascolto", ignoreCase = true),
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color.Black)
-                    ) { Text("Apri videochiamata") }
+                    ) { Text("Apri Espressioni Live") }
                     Text(
-                        "La modalità chiamata mostra Juanita a schermo intero e la tua fotocamera in un riquadro. La videocamera resta spenta finché non la attivi.",
+                        "Mostra il volto animato del personaggio durante la conversazione. La schermata può essere chiusa senza interrompere la voce; la fotocamera non viene attivata.",
                         color = Color(0xFF9A9DA4), fontSize = 11.sp
                     )
                     Text("La conversazione continua con schermo spento tramite un servizio Android visibile nella notifica. Il microfono si attiva solo dopo il tuo consenso e quando premi Avvia. Audio in streaming verso Gemini; non viene archiviato nell'app.",
@@ -1485,16 +1455,6 @@ private fun JuanitaApp(
                         Text("Rivedi l'ultima immagine trovata", color = gold)
                     }
                 }
-                }
-
-                if (selectedSection == "AVATAR" && !callScreenVisible) {
-                    CameraVisionSection(
-                        panel = panel,
-                        gold = gold,
-                        voiceConnected = liveState.contains("in ascolto", ignoreCase = true),
-                        visionStatus = visionState,
-                        onVideoFrame = { frame -> cameraServiceBinder?.sendVideoFrame(frame) }
-                    )
                 }
 
                 if (selectedSection == "MEMORY") {
@@ -1633,19 +1593,13 @@ private fun JuanitaApp(
                 }
 
                 if (!showFirstMeeting && callScreenVisible) {
-                    val activeAvatarName = initialAvatarProfiles
-                        .firstOrNull { it.id == initialActiveAvatarProfileId }
-                        ?.displayName ?: assistantName
-                    AvatarCallScreen(
-                        avatarName = if (voiceSessionLabelVisible) liveSessionIdentityName else activeDigitalIdentity?.displayName ?: activeAvatarName,
-                        portraitPath = "${context.filesDir.absolutePath}/juanita_portrait.jpg",
+                    LiveExpressionScreen(
+                        characterName = if (voiceSessionLabelVisible) liveSessionIdentityName else activeDigitalIdentity?.displayName ?: assistantName,
+                        isMasculine = activeDigitalIdentity?.presentation == IdentityPresentation.MASCULINE ||
+                            (activeDigitalIdentity == null && assistantGender == "MASCHILE"),
                         connectionStatus = liveState,
                         voiceConnected = liveState.contains("in ascolto", ignoreCase = true),
-                        onVideoFrame = { frame -> cameraServiceBinder?.sendVideoFrame(frame) },
-                        onDismiss = {
-                            JuanitaVoiceService.stop(context)
-                            callScreenVisible = false
-                        },
+                        onDismiss = { callScreenVisible = false },
                         onEndCall = {
                             JuanitaVoiceService.stop(context)
                             callScreenVisible = false
@@ -1696,11 +1650,11 @@ private fun JuanitaApp(
                   )
               }
               if (!showFirstMeeting) NavigationBar(containerColor = panel, contentColor = gold) {
-                  listOf("HOME" to "Home", "AVATAR" to "Avatar", "ALARM" to "Sveglia", "SETTINGS" to "Settaggi", "MEMORY" to "Memoria", "MORE" to "Altro").forEach { (key, label) ->
+                  listOf("HOME" to "Home", "ALARM" to "Sveglia", "SETTINGS" to "Settaggi", "MEMORY" to "Memoria", "MORE" to "Altro").forEach { (key, label) ->
                       NavigationBarItem(
                           selected = selectedSection == key,
                           onClick = { selectedSection = key },
-                          icon = { Text(when (key) { "HOME" -> "🏠"; "AVATAR" -> "👩🏻"; "SETTINGS" -> "⚙️"; "MEMORY" -> "🧠"; "ALARM" -> "⏰"; else -> "⋯" }, fontSize = 16.sp) },
+                          icon = { Text(when (key) { "HOME" -> "🏠"; "SETTINGS" -> "⚙️"; "MEMORY" -> "🧠"; "ALARM" -> "⏰"; else -> "⋯" }, fontSize = 16.sp) },
                           label = {
                               Text(
                                   label,
