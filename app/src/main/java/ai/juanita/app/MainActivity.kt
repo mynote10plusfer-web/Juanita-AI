@@ -177,7 +177,7 @@ class MainActivity : ComponentActivity() {
         screenOffUiDismissRequested = false
     }
 
-    // Keep every Juanita UI window (including the full-screen Compose avatar Dialog)
+    // Keep the full-screen Compose Live expression window
     // behind Samsung/Android keyguard as soon as the physical display turns off.
     // The foreground voice service is independent and continues only under its
     // existing explicit background-consent policy.
@@ -186,7 +186,7 @@ class MainActivity : ComponentActivity() {
             when (intent?.action) {
                 Intent.ACTION_SCREEN_OFF -> {
                     lifecycleDiagnostics.event("activity.screen_off", "action=move_task_to_back")
-                    // Dismiss the full-screen call/avatar window independently from the
+                    // Dismiss the full-screen expression window independently from the
                     // voice service. onDismiss would stop Live, which is not what screen-off
                     // means when the user explicitly authorized background continuation.
                     screenOffUiDismissRequested = true
@@ -360,29 +360,23 @@ class MainActivity : ComponentActivity() {
                             !File(applicationContext.filesDir, "juanita_digital_identities").exists()) {
                             "Impossibile eliminare i personaggi salvati"
                         }
-                        check(File(applicationContext.filesDir, "juanita_portrait.jpg").let { !it.exists() || it.delete() }) {
-                            "Impossibile eliminare il ritratto locale"
-                        }
-                        avatarStore.clear()
                     }
                     // Clear every Juanita-owned preference file, including stores added by
-                    // later features. Keep the memory generation fence and, when requested,
-                    // the avatar catalogue that belongs to the preserved characters.
+                    // later features. Keep the memory generation fence and preserved identities.
                     val sharedPreferencesDirectory = File(applicationContext.applicationInfo.dataDir, "shared_prefs")
                     sharedPreferencesDirectory.listFiles().orEmpty()
                         .filter { it.isFile && it.name.endsWith(".xml") }
                         .forEach { preferenceFile ->
                             val name = preferenceFile.name.removeSuffix(".xml")
-                            val keepForCharacters = preserveCharacters && name == "juanita_avatar_profiles"
-                            if (name.startsWith("juanita_") && name != "juanita_encrypted_memory" && !keepForCharacters) {
+                            if (name.startsWith("juanita_") && name != "juanita_encrypted_memory") {
                                 check(applicationContext.getSharedPreferences(name, android.content.Context.MODE_PRIVATE)
                                     .edit().clear().commit()) { "Impossibile azzerare le preferenze $name" }
                             }
                         }
                     // Remove every other app-private persistent file. In character-preserving
-                    // mode retain only the encrypted identity collection and its portrait.
+                    // mode retain only the encrypted identity collection.
                     val preservedCharacterFiles = if (preserveCharacters) {
-                        setOf("juanita_digital_identities", "juanita_portrait.jpg")
+                        setOf("juanita_digital_identities")
                     } else emptySet()
                     applicationContext.filesDir.listFiles().orEmpty()
                         .filterNot { it.name in preservedCharacterFiles }

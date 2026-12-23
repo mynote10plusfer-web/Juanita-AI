@@ -91,7 +91,7 @@ fun LiveExpressionScreen(
                 ExpressiveFace(
                     isMasculine = isMasculine,
                     mood = mood,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().weight(1f)
                 )
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -140,15 +140,6 @@ private fun ExpressiveFace(
         ),
         label = "eye-blink"
     )
-    val breathing by transition.animateFloat(
-        initialValue = 0.98f,
-        targetValue = 1.02f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2200),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "face-breathing"
-    )
     val faceColor = if (isMasculine) Color(0xFF9CC7E8) else Color(0xFFE8B7C7)
     val eyeHeight = if (mood == FaceMood.THINKING) 0.12f else 0.19f
     val mouthCurve = when (mood) {
@@ -158,11 +149,7 @@ private fun ExpressiveFace(
     }
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .size(width = 320.dp, height = 300.dp)
-        ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
             val unit = min(size.width, size.height)
             val centerX = size.width / 2f
             val centerY = size.height / 2f
