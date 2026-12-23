@@ -2761,3 +2761,64 @@ Oltre al programma memoria, restano aperti e devono essere verificati/chiusi sen
 - Updated the instrumentation regression to use the exact production argument shape: active session supplied, no explicit exclusion. It asserts the active turn appears once and another character's private episode remains absent.
 - No encrypted data, schema, retention, memory scope, archive source, or retrieval ranking changed. No migration, embeddings, cloud extraction, billing, or telemetry.
 - Candidate version: **0.11.38 / versionCode 77**, package `ai.juanita.app`; PR #58 remains draft/open/unmerged. Exact-head Android/JVM/instrumentation, wake-model validation, signed Release and permanent signer/package/version checks are required before distributing an APK. Physical Samsung validation remains pending.
+
+---
+
+## 2026-12-23 — Decisione utente: Espressioni Live, memoria e camera opzionale
+
+**Questa decisione aggiorna e sostituisce le precedenti priorità relative ad Avatar, ritratto fotografico e animazione.** La sequenza approvata dall'utente è: volto animato essenziale nella prossima versione → completamento del lavoro sulla memoria → eventuale lettura facoltativa delle espressioni dell'interlocutore tramite camera.
+
+### 1. Prossima versione — Espressioni Live (prima priorità funzionale)
+
+Realizzare una schermata di presenza visiva per la conversazione Live, senza avatar fotografico o modello umano 3D:
+- Schermata nera, adatta anche ai display OLED, con volto grafico essenziale composto da occhi e bocca.
+- Aspetto coerente con il gruppo/personaggio attivo: tratti femminili per Juanita e varianti femminili; tratti maschili per José e varianti maschili.
+- Animazioni leggere e naturali: battito delle palpebre, movimento della bocca durante il parlato, sorriso e altre espressioni semplici.
+- Stati sincronizzati con gli eventi già disponibili della conversazione: ascolto, elaborazione/attesa e risposta vocale. Non introdurre un secondo microfono, un secondo motore vocale o un servizio cloud.
+- Prima versione: espressioni contestuali alla risposta e allo stato della conversazione; non dichiarare di riconoscere le emozioni dell'interlocutore senza la successiva funzione camera.
+- Layout adattivo a dimensioni e orientamento dello schermo, senza deformazioni; uscita/chiusura della schermata con un comando evidente, senza terminare la sessione Live.
+- Nessuna animazione continua quando la schermata non è visibile; limitare CPU/GPU, memoria e consumo.
+- Integrare la schermata nel flusso Home/Live, non come personaggio fotografico o studio avatar separato.
+
+**Criteri di accettazione:** Juanita e José mostrano il volto corretto; occhi e bocca reagiscono in modo fluido agli stati Live; il movimento della bocca segue il parlato senza pretendere un lip-sync fonetico perfetto nella prima versione; rotazione e ridimensionamento non tagliano il volto; uscire e rientrare non interrompe né duplica la sessione; microfono, audio, sveglia, memoria e background restano invariati; test JVM/strumentali e verifica su Note10+ e S22 Ultra prima di dichiarare la funzione pronta.
+
+### 2. Subito dopo — completamento della memoria
+
+Riprendere la roadmap memoria già definita nella sezione “PRIORITÀ MASSIMA — Memoria affidabile, comprensione e risposte ancorate alle prove” e completare i punti ancora aperti:
+- recupero deterministico del contesto recente e delle conversazioni precedenti, anche con parafrasi, pronomi e riferimenti ellittici;
+- provenienza verificabile (fonte, data, sessione/turno, identità) e distinzione tra fatto confermato, ricordo provvisorio e inferenza;
+- prevalenza delle correzioni esplicite dell'utente, gestione dei conflitti e nessuna invenzione;
+- isolamento degli episodi per identità stabile e memoria durevole condivisa soltanto all'interno del rispettivo gruppo femminile/maschile;
+- recupero senza duplicazioni della sessione attiva, resilienza di coda/archivio, prestazioni e test di riavvio;
+- conservazione di cifratura, chiavi, dati esistenti e consensi: nessuna migrazione distruttiva e nessuna attivazione automatica di estrazione o servizi cloud.
+
+La memoria resta il principale obiettivo di affidabilità dopo la prima implementazione visibile di Espressioni Live. Non considerare concluso il lavoro sulla memoria per la sola presenza di test o di un archivio cifrato: servono prove conversazionali reali e casi di regressione.
+
+### 3. Step successivo — Espressioni adattive tramite camera (non nella prossima versione)
+
+Valutare in una fase separata l'uso volontario della fotocamera per stimare in tempo reale segnali espressivi visibili dell'interlocutore e adattare di conseguenza le espressioni del volto animato:
+- funzione disattivata per impostazione iniziale, avvio soltanto su richiesta e consenso esplicito; indicatore visibile e continuo finché la camera è attiva;
+- interruttore/controllo per interrompere immediatamente l'analisi e tornare alle Espressioni Live standard;
+- preferire elaborazione locale sul dispositivo; non salvare immagini o video e non inviare fotogrammi a servizi cloud per impostazione predefinita;
+- analizzare soltanto segnali espressivi generali e incerti, mai attribuire con certezza emozioni, intenzioni o stati psicologici; in caso di dubbio non adattare o usare una reazione neutra;
+- non identificare la persona, non effettuare riconoscimento facciale, non creare profili biometrici e non confondere questa funzione con l'identità vocale;
+- valutare fattibilità, compatibilità, temperatura, batteria, privacy e prestazioni su entrambi i dispositivi prima di pianificare l'implementazione.
+
+**Criteri di accettazione:** consenso chiaro e revocabile; camera mai avviata in background o senza indicazione; stop immediato; nessuna persistenza di frame; nessuna identificazione o inferenza sensibile; comportamento neutro quando la stima è incerta; impatto energetico e termico misurato.
+
+### Rimozione completa della funzione Avatar
+
+La funzione Avatar fotografico viene rimossa dalla direzione del prodotto:
+- niente caricamento, acquisizione, conservazione o modifica di ritratti per rappresentare Juanita/José;
+- niente Avatar Studio, generazione da foto/descrizione, modelli 3D, profili visivi persistenti o gestione di immagini-avatar;
+- rimuovere la voce/tab “Avatar” dall'interfaccia e integrare Espressioni Live nella conversazione Home/Live; la struttura dei tab va quindi aggiornata coerentemente, senza mantenere un tab vuoto;
+- non cancellare o migrare dati utente già presenti in modo automatico: l'eventuale rimozione dei vecchi file/record richiede un percorso esplicito, sicuro e verificato, senza toccare memoria personale o archivio conversazioni.
+
+Le precedenti sezioni storiche che descrivono avatar, ritratti, Avatar Studio, generazione fotografica o avatar 3D restano soltanto documentazione storica e sono superate da questa decisione. La funzione camera del punto 3 riguarda esclusivamente l'analisi facoltativa di segnali espressivi, non la creazione o il riconoscimento di avatar.
+
+### Governance e sequenza
+
+- Lavorare esclusivamente sulla PR #58 e sul branch cumulativo autorizzato; rileggere l'HEAD prima di ogni intervento.
+- Nessuna modifica a main/stable, nessun merge e nessuna pubblicazione senza approvazione esplicita.
+- Conservare package, firma, chiavi, schema cifrato e dati personali; nessun servizio a pagamento, billing o nuovo account.
+- Ordine: (1) Espressioni Live essenziali nella prossima versione; (2) completamento e prove della memoria; (3) studio di fattibilità e, solo se approvato, camera opzionale per espressioni.
