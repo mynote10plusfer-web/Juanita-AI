@@ -171,6 +171,18 @@ private fun ExpressiveFace(
         animationSpec = infiniteRepeatable(tween(520), RepeatMode.Reverse),
         label = "voice-wave"
     )
+    val gazeX by transition.animateFloat(
+        initialValue = -0.035f,
+        targetValue = 0.035f,
+        animationSpec = infiniteRepeatable(tween(2400), RepeatMode.Reverse),
+        label = "eye-gaze"
+    )
+    val gazeY by transition.animateFloat(
+        initialValue = 0.018f,
+        targetValue = -0.018f,
+        animationSpec = infiniteRepeatable(tween(1700), RepeatMode.Reverse),
+        label = "eye-gaze-vertical"
+    )
 
     val baseColor = if (isMasculine) Color(0xFF9CC7E8) else Color(0xFFE8B7C7)
     val faceColor = when (mood) {
@@ -230,7 +242,13 @@ private fun ExpressiveFace(
                             size = Size(eyeW, eyeH),
                             style = Stroke(width = stroke)
                         )
-                        if (blink > 0.35f) drawCircle(faceColor, unit * 0.027f, center)
+                        if (blink > 0.35f) {
+                            val pupil = Offset(
+                                center.x + unit * gazeX,
+                                center.y + unit * gazeY
+                            )
+                            drawCircle(faceColor, unit * 0.027f, pupil)
+                        }
                     }
                 }
             }
@@ -251,12 +269,13 @@ private fun ExpressiveFace(
 
             val mouthWidth = unit * 0.22f
             val mouthY = cy + unit * 0.18f
-            val mouthMotion = if (isSpeakingOrConnected) talk else 0.22f
+            // The mouth never freezes: subtle idle motion becomes a wider rhythm during Live.
+            val mouthMotion = if (isSpeakingOrConnected) talk else 0.18f + 0.22f * talk
             val mouthDrop = when (mood) {
-                FaceMood.DELIGHTED -> -unit * (0.10f + 0.035f * breathe)
-                FaceMood.ANGRY, FaceMood.FURIOUS -> unit * (0.045f + 0.025f * flame)
-                FaceMood.THINKING -> -unit * 0.025f
-                else -> -unit * 0.035f * mouthMotion
+                FaceMood.DELIGHTED -> -unit * (0.085f + 0.055f * mouthMotion + 0.02f * breathe)
+                FaceMood.ANGRY, FaceMood.FURIOUS -> unit * (0.035f + 0.035f * flame + 0.018f * mouthMotion)
+                FaceMood.THINKING -> -unit * (0.018f + 0.025f * mouthMotion)
+                else -> -unit * (0.018f + 0.045f * mouthMotion)
             }
             val mouth = Path().apply {
                 moveTo(cx - mouthWidth / 2f, mouthY)
