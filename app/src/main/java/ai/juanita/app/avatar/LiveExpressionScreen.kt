@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
@@ -34,11 +34,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlin.math.min
+import kotlin.math.sin
 
 /**
- * Minimal, fully local expressive face. It does not open the camera, persist images,
- * or claim to infer the user's emotions. Voice-session status drives only neutral
- * UI states until a reliable assistant-speaking signal is exposed by the audio layer.
+ * Local animated expression face. Expression is supplied by the conversation layer;
+ * no camera, image storage, biometric identification, or user-emotion inference is used.
  */
 @Composable
 fun LiveExpressionScreen(
@@ -47,17 +47,23 @@ fun LiveExpressionScreen(
     connectionStatus: String,
     voiceConnected: Boolean,
     onDismiss: () -> Unit,
-    onEndCall: () -> Unit
+    onEndCall: () -> Unit,
+    expressionHint: String? = null
 ) {
     val lowerStatus = connectionStatus.lowercase()
     val isStarting = lowerStatus.contains("connessione") || lowerStatus.contains("avvio")
     val isStopping = lowerStatus.contains("chiusura") || lowerStatus.contains("disattivato")
     val isConnected = voiceConnected && !isStopping
-    val mood = when {
-        isStarting -> FaceMood.THINKING
-        isStopping -> FaceMood.CALM
-        isConnected -> FaceMood.ATTENTIVE
-        else -> FaceMood.CALM
+    val mood = when (expressionHint?.lowercase()) {
+        "delighted", "happy", "felice", "affectionate", "love" -> FaceMood.DELIGHTED
+        "angry", "arrabbiata", "anger" -> FaceMood.ANGRY
+        "furious", "furiosa", "rage" -> FaceMood.FURIOUS
+        else -> when {
+            isStarting -> FaceMood.THINKING
+            isStopping -> FaceMood.CALM
+            isConnected -> FaceMood.ATTENTIVE
+            else -> FaceMood.CALM
+        }
     }
 
     BackHandler(onBack = onDismiss)
@@ -80,6 +86,9 @@ fun LiveExpressionScreen(
                         when (mood) {
                             FaceMood.THINKING -> "STO PREPARANDO LA RISPOSTA"
                             FaceMood.ATTENTIVE -> "TI STO ASCOLTANDO"
+                            FaceMood.DELIGHTED -> "MI PIACE QUELLO CHE DICI"
+                            FaceMood.ANGRY -> "SONO IRRITATA"
+                            FaceMood.FURIOUS -> "SONO MOLTO ARRABBIATA"
                             FaceMood.CALM -> if (isStopping) "CHIUSURA DELLA CONVERSAZIONE" else "PRONTA QUANDO VUOI"
                         },
                         color = Color(0xFF9A9DA4),
@@ -91,15 +100,12 @@ fun LiveExpressionScreen(
                 ExpressiveFace(
                     isMasculine = isMasculine,
                     mood = mood,
+                    isSpeakingOrConnected = isConnected,
                     modifier = Modifier.fillMaxWidth().weight(1f)
                 )
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        connectionStatus,
-                        color = Color(0xFFB9BBC1),
-                        fontSize = 12.sp
-                    )
+                    Text(connectionStatus, color = Color(0xFFB9BBC1), fontSize = 12.sp)
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
@@ -122,68 +128,180 @@ fun LiveExpressionScreen(
     }
 }
 
-private enum class FaceMood { CALM, ATTENTIVE, THINKING }
+private enum class FaceMood { CALM, ATTENTIVE, THINKING, DELIGHTED, ANGRY, FURIOUS }
 
 @Composable
 private fun ExpressiveFace(
     isMasculine: Boolean,
     mood: FaceMood,
+    isSpeakingOrConnected: Boolean,
     modifier: Modifier = Modifier
 ) {
     val transition = rememberInfiniteTransition(label = "live-face")
     val blink by transition.animateFloat(
         initialValue = 1f,
-        targetValue = 0.08f,
+        targetValue = 0.07f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 130, delayMillis = 2600),
+            animation = tween(durationMillis = 125, delayMillis = 2800),
             repeatMode = RepeatMode.Reverse
         ),
         label = "eye-blink"
     )
-    val faceColor = if (isMasculine) Color(0xFF9CC7E8) else Color(0xFFE8B7C7)
-    val eyeHeight = if (mood == FaceMood.THINKING) 0.12f else 0.19f
-    val mouthCurve = when (mood) {
-        FaceMood.ATTENTIVE -> 0.16f
-        FaceMood.THINKING -> -0.07f
-        FaceMood.CALM -> 0.03f
+    val breathe by transition.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(tween(1900), RepeatMode.Reverse),
+        label = "face-breathing"
+    )
+    val talk by transition.animateFloat(
+        initialValue = 0.12f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(260), RepeatMode.Reverse),
+        label = "mouth-speaking"
+    )
+    val flame by transition.animateFloat(
+        initialValue = 0.72f,
+        targetValue = 1.12f,
+        animationSpec = infiniteRepeatable(tween(360), RepeatMode.Reverse),
+        label = "anger-flame"
+    )
+    val wave by transition.animateFloat(
+        initialValue = 0.15f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(520), RepeatMode.Reverse),
+        label = "voice-wave"
+    )
+
+    val baseColor = if (isMasculine) Color(0xFF9CC7E8) else Color(0xFFE8B7C7)
+    val faceColor = when (mood) {
+        FaceMood.DELIGHTED -> Color(0xFFFF78B7)
+        FaceMood.ANGRY -> Color(0xFFFF875C)
+        FaceMood.FURIOUS -> Color(0xFFFF542E)
+        else -> baseColor
+    }
+    val eyeScale = when (mood) {
+        FaceMood.THINKING -> 0.72f
+        FaceMood.ANGRY, FaceMood.FURIOUS -> 0.68f
+        else -> 1f
     }
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val unit = min(size.width, size.height)
-            val centerX = size.width / 2f
-            val centerY = size.height / 2f
-            val eyeSpacing = unit * 0.27f
-            val eyeY = centerY - unit * 0.12f
-            val eyeWidth = unit * 0.13f
-            val eyeH = unit * eyeHeight * blink.coerceIn(0.06f, 1f)
+            val cx = size.width / 2f
+            val cy = size.height / 2f
+            val spacing = unit * 0.27f
+            val eyeY = cy - unit * 0.12f
+            val eyeW = unit * 0.14f * breathe
+            val eyeH = unit * 0.18f * eyeScale * blink.coerceIn(0.06f, 1f)
             val stroke = unit * if (isMasculine) 0.018f else 0.015f
 
-            listOf(-1f, 1f).forEach { side ->
-                val eyeCenter = Offset(centerX + side * eyeSpacing, eyeY)
-                drawOval(
-                    color = faceColor,
-                    topLeft = Offset(eyeCenter.x - eyeWidth / 2f, eyeCenter.y - eyeH / 2f),
-                    size = Size(eyeWidth, eyeH),
-                    style = Stroke(width = stroke)
-                )
-                if (blink > 0.35f) {
-                    drawCircle(
-                        color = faceColor,
-                        radius = unit * 0.027f,
-                        center = eyeCenter
-                    )
+            if (mood == FaceMood.DELIGHTED) {
+                // Hearts are continuously drawn and gently pulse instead of flashing on/off.
+                listOf(-1f, 1f).forEach { side ->
+                    val center = Offset(cx + side * spacing, eyeY)
+                    drawHeart(center, unit * 0.115f * breathe, faceColor, stroke)
+                }
+            } else {
+                listOf(-1f, 1f).forEach { side ->
+                    val center = Offset(cx + side * spacing, eyeY)
+                    if (mood == FaceMood.ANGRY || mood == FaceMood.FURIOUS) {
+                        val slant = if (side < 0f) 1f else -1f
+                        drawLine(
+                            faceColor,
+                            Offset(center.x - eyeW * 0.62f, center.y - eyeH * 0.55f * slant),
+                            Offset(center.x + eyeW * 0.62f, center.y + eyeH * 0.45f * slant),
+                            stroke * 1.7f,
+                            cap = StrokeCap.Round
+                        )
+                        drawArc(
+                            color = faceColor,
+                            startAngle = 0f,
+                            sweepAngle = 180f,
+                            useCenter = false,
+                            topLeft = Offset(center.x - eyeW / 2f, center.y - eyeH / 2f),
+                            size = Size(eyeW, eyeH),
+                            style = Stroke(stroke * 1.4f, cap = StrokeCap.Round)
+                        )
+                    } else {
+                        drawOval(
+                            color = faceColor,
+                            topLeft = Offset(center.x - eyeW / 2f, center.y - eyeH / 2f),
+                            size = Size(eyeW, eyeH),
+                            style = Stroke(width = stroke)
+                        )
+                        if (blink > 0.35f) drawCircle(faceColor, unit * 0.027f, center)
+                    }
+                }
+            }
+
+            if (mood == FaceMood.FURIOUS) {
+                // Stylised animated flame tongues above the eyes; decorative, not a fire effect.
+                listOf(-1f, 1f).forEach { side ->
+                    val x = cx + side * spacing
+                    val top = eyeY - unit * 0.20f * flame
+                    val flamePath = Path().apply {
+                        moveTo(x - unit * 0.055f, eyeY - unit * 0.03f)
+                        quadraticTo(x - unit * 0.10f, top, x, top - unit * 0.045f)
+                        quadraticTo(x + unit * 0.09f, top, x + unit * 0.055f, eyeY - unit * 0.03f)
+                    }
+                    drawPath(flamePath, faceColor, style = Stroke(stroke * 1.8f, cap = StrokeCap.Round))
                 }
             }
 
             val mouthWidth = unit * 0.22f
-            val mouthY = centerY + unit * 0.18f
-            val smile = mouthCurve * unit
-            val path = androidx.compose.ui.graphics.Path().apply {
-                moveTo(centerX - mouthWidth / 2f, mouthY)
-                quadraticTo(centerX, mouthY + smile, centerX + mouthWidth / 2f, mouthY)
+            val mouthY = cy + unit * 0.18f
+            val mouthMotion = if (isSpeakingOrConnected) talk else 0.22f
+            val mouthDrop = when (mood) {
+                FaceMood.DELIGHTED -> -unit * (0.10f + 0.035f * breathe)
+                FaceMood.ANGRY, FaceMood.FURIOUS -> unit * (0.045f + 0.025f * flame)
+                FaceMood.THINKING -> -unit * 0.025f
+                else -> -unit * 0.035f * mouthMotion
             }
-            drawPath(path, color = faceColor, style = Stroke(width = stroke * 1.35f, cap = StrokeCap.Round))
+            val mouth = Path().apply {
+                moveTo(cx - mouthWidth / 2f, mouthY)
+                quadraticTo(cx, mouthY + mouthDrop, cx + mouthWidth / 2f, mouthY)
+            }
+            drawPath(mouth, faceColor, style = Stroke(stroke * 1.5f, cap = StrokeCap.Round))
+
+            // A small oscilloscope-like line remains gently alive; it grows while Live is active.
+            val waveY = cy + unit * 0.34f
+            val waveWidth = unit * 0.34f
+            val amplitude = unit * (0.012f + 0.045f * wave * if (isSpeakingOrConnected) 1f else 0.28f)
+            val wavePath = Path()
+            for (step in 0..48) {
+                val x = cx - waveWidth / 2f + waveWidth * step / 48f
+                val phase = step / 48f * 4f * Math.PI
+                val y = waveY + sin(phase + wave * 2.2f).toFloat() * amplitude
+                if (step == 0) wavePath.moveTo(x, y) else wavePath.lineTo(x, y)
+            }
+            drawPath(
+                wavePath,
+                faceColor.copy(alpha = if (isSpeakingOrConnected) 0.92f else 0.48f),
+                style = Stroke(stroke * 1.35f, cap = StrokeCap.Round)
+            )
         }
     }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHeart(
+    center: Offset,
+    radius: Float,
+    color: Color,
+    stroke: Float
+) {
+    val path = Path().apply {
+        moveTo(center.x, center.y + radius * 0.82f)
+        cubicTo(
+            center.x - radius * 1.45f, center.y - radius * 0.05f,
+            center.x - radius * 0.72f, center.y - radius * 1.15f,
+            center.x, center.y - radius * 0.48f
+        )
+        cubicTo(
+            center.x + radius * 0.72f, center.y - radius * 1.15f,
+            center.x + radius * 1.45f, center.y - radius * 0.05f,
+            center.x, center.y + radius * 0.82f
+        )
+    }
+    drawPath(path, color, style = Stroke(stroke * 1.7f, cap = StrokeCap.Round))
 }
