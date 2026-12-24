@@ -1604,8 +1604,12 @@ private fun JuanitaApp(
                             (activeDigitalIdentity == null && assistantGender == "MASCHILE"),
                         connectionStatus = liveState,
                         voiceConnected = liveState.contains("in ascolto", ignoreCase = true),
-                         expressionHint = liveExpressionHint,
+                        expressionHint = liveExpressionHint,
                         assistantSpeaking = liveAssistantSpeaking,
+                        cameraPanel = panel,
+                        cameraAccent = gold,
+                        visionStatus = visionState,
+                        onVideoFrame = { frame -> cameraServiceBinder?.sendVideoFrame(frame) },
                         onDismiss = { callScreenVisible = false },
                         onEndCall = {
                             JuanitaVoiceService.stop(context)
