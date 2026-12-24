@@ -83,6 +83,7 @@ class GeminiLiveAssistant {
     private var transcriptHandler: ((com.google.firebase.ai.type.Transcription?, com.google.firebase.ai.type.Transcription?) -> Unit)? = null
     private var onConnectionState: (String) -> Unit = {}
     private var onExpressionHint: (String) -> Unit = {}
+    private var expressionIdleJob: Job? = null
     private var onDiagnosticEvent: (String, String) -> Unit = { _, _ -> }
     @Volatile private var lastInputTranscriptionAtElapsedMs: Long = 0L
     @Volatile private var lastOutputTranscriptionAtElapsedMs: Long = 0L
@@ -567,6 +568,7 @@ class GeminiLiveAssistant {
                     rememberRecentTurn("USER", it)
                     onTranscript("USER", it)
                     // The user has the floor again: stop the assistant-speaking animation immediately.
+                    expressionIdleJob?.cancel()
                     onExpressionHint("attentive")
                     // Firebase AI Logic does not expose mid-session system-instruction updates.
                     // Detect only explicit language commands from the existing Live transcript and
@@ -668,7 +670,12 @@ class GeminiLiveAssistant {
                     // Native Gemini Live exposes output transcription but not its rendered PCM
                     // playback callback. Drive a clearly-speaking visual state from fresh output
                     // chunks; do not pretend this is phoneme-accurate lip sync.
+                    expressionIdleJob?.cancel()
                     onExpressionHint(classifyLiveExpression(it))
+                    expressionIdleJob = recoveryScope.launch {
+                        delay(1_800L)
+                        if (!manualStop) onExpressionHint("attentive")
+                    }
                 }
             }
         this.sessionFactory = { context ->
@@ -995,10 +1002,10 @@ class GeminiLiveAssistant {
         val surprised = listOf("incredibile", "non ci credo", "sorprendente", "davvero!", "wow")
         val angry = listOf("non va bene", "è inaccettabile", "sono arrabbiata", "mi irrita")
         return when {
-            angry.any(normalized::contains) -> "angry"
-            surprised.any(normalized::contains) -> "surprised"
-            delighted.any(normalized::contains) -> "delighted"
-            curious.any(normalized::contains) -> "curious"
+            angry.any { normalized.contains(it) } -> "angry"
+            surprised.any { normalized.contains(it) } -> "surprised"
+            delighted.any { normalized.contains(it) } -> "delighted"
+            curious.any { normalized.contains(it) } -> "curious"
             else -> "speaking"
         }
     }
