@@ -149,11 +149,15 @@ class GeminiLiveAssistant {
             systemInstruction = content {
                 text(systemInstruction)
                 text("""
-                    LIVE EXPRESSION CONTROL: You may call setLiveExpression when your conversational tone has a meaningful change.
-                    Allowed values: calm, attentive, thinking, delighted, curious, surprised, angry, furious.
-                    Use it sparingly, only for a clear change in your own response tone; do not infer the user's emotions.
+                    LIVE EXPRESSION CONTROL: Treat the visual face as part of your live conversational presence.
+                    You MUST call setLiveExpression when your own response meaningfully changes tone, rather than leaving
+                    the face in one permanent neutral/speaking pose. Choose among calm, attentive, thinking, delighted,
+                    curious, surprised, angry and furious. Examples: use thinking while reasoning or checking details;
+                    curious when asking a genuine follow-up; delighted for sincere enthusiasm or affection; surprised
+                    for unexpected information; angry only when your own response is genuinely firm or indignant.
+                    Use attentive for ordinary listening and calm for neutral pauses. Do not infer the user's emotions.
                     This control is visual-only and must never be spoken aloud or included in user-facing text.
-                    Return to calm or attentive when the moment passes. Never call it repeatedly for every sentence.
+                    Hold a meaningful expression briefly, then return to attentive/calm when the moment passes.
                 """.trimIndent())
                 text("""
                     You have access to a private local shared-memory retrieval tool named searchPastConversations.
@@ -436,6 +440,7 @@ class GeminiLiveAssistant {
                     val allowed = setOf("calm", "attentive", "thinking", "delighted", "curious", "surprised", "angry", "furious")
                     if (requested in allowed) {
                         lastModelExpressionAtElapsedMs = SystemClock.elapsedRealtime()
+                        onDiagnosticEvent("live.expression.model_hint", "expression=$requested")
                         expressionIdleJob?.cancel()
                         onExpressionHint(requested)
                         expressionIdleJob = recoveryScope.launch {
