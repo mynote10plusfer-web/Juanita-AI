@@ -2832,3 +2832,15 @@ Le precedenti sezioni storiche che descrivono avatar, ritratti, Avatar Studio, g
 - Limite noto: l'animazione della bocca resta temporale e dipendente dallo stato Live, non è ancora sincronizzata con l'effettivo flusso audio/PCM. Non dichiarare lip-sync preciso. La prossima fase dovrà studiare un segnale di playback effettivo senza interferire con il percorso audio nativo.
 - Non sono stati aggiunti camera, riconoscimento facciale, memorizzazione di frame, servizi a pagamento o nuovi tab. La memoria resta la priorità successiva dopo il completamento e la verifica dell'espressività.
 - HEAD sorgente dopo l'integrazione iniziale: `d620b4f08d6bd5bd5fcfc4695377f84ffd856b79`. CI Android e Signed Release sono state avviate sull'HEAD esatto (run 51646731024 e 51646731037); in attesa. Nessuna APK nuova è dichiarata pronta.
+
+## 2026-12-24 — Correzione espressività Live dopo prova su dispositivo
+
+La prima prova reale ha mostrato che il volto restava sostanzialmente neutro durante lo stato "Ti sto ascoltando". Correzione applicata sulla stessa linea PR #58:
+- La UI non usa più il semplice stato di connessione/ascolto per fingere che Juanita stia parlando.
+- Il callback della trascrizione di uscita Gemini Live pilota ora uno stato visivo "speaking"; quando l'utente riprende la parola, il volto torna subito attento.
+- Una pausa di 1,8 secondi nell'output riporta il volto all'ascolto, evitando che resti bloccato su "sto parlando".
+- La classificazione locale del testo di uscita distingue alcuni segnali lessicali di gioia, curiosità, sorpresa e irritazione; è un primo livello euristico, non riconoscimento emotivo affidabile.
+- Il volto ha ora bocca aperta animata nello stato speaking e forme separate per curiosità e sorpresa. Rimossa la seconda linea ondulata che poteva sembrare una seconda bocca.
+- Limite esplicito: il percorso Gemini Live nativo non espone qui un callback PCM di playback; la bocca segue i segmenti di trascrizione in uscita e non è sincronizzazione fonetica/audio precisa. Non si aggiunge un secondo microfono né si dichiara risolta la sincronizzazione labiale.
+
+La nuova build deve superare CI sul commit finale e poi essere verificata sul telefono prima di essere considerata riuscita. Memoria resta il prossimo filone principale dopo la validazione delle espressioni.
