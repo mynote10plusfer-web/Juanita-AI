@@ -124,7 +124,8 @@ class GeminiLiveAssistant {
         onWeatherRequest: (String) -> String = { "Weather service unavailable in this session." },
         onRouteRequest: (origin: String, destination: String) -> String = { _, _ -> "Route service unavailable in this session." },
         onAstrologyRequest: (readingType: String, privacyConsent: String) -> String = { _, _ -> "Astrology service unavailable in this session." },
-        onCharacterSwitch: (requestedName: String) -> String = { "Il cambio personaggio non è disponibile in questa sessione." }
+        onCharacterSwitch: (requestedName: String) -> String = { "Il cambio personaggio non è disponibile in questa sessione." },
+        onExpressionHint: (hint: String) -> Unit = {}
     ) = recoveryMutex.withLock recoveryLock@ { lifecycleMutex.withLock lifecycleLock@ {
         stopSessionLocked()
         this.onDiagnosticEvent = onDiagnosticEvent
@@ -142,6 +143,13 @@ class GeminiLiveAssistant {
             modelName = MODEL_NAME,
             systemInstruction = content {
                 text(systemInstruction)
+                text("""
+                    LIVE EXPRESSION CONTROL: You may call setLiveExpression when your conversational tone has a meaningful change.
+                    Allowed values: calm, attentive, thinking, delighted, curious, surprised, angry, furious.
+                    Use it sparingly, only for a clear change in your own response tone; do not infer the user's emotions.
+                    This control is visual-only and must never be spoken aloud or included in user-facing text.
+                    Return to calm or attentive when the moment passes. Never call it repeatedly for every sentence.
+                """.trimIndent())
                 text("""
                     You have access to a private local shared-memory retrieval tool named searchPastConversations.
                     Use it before answering whenever the user's personal context, a known device, project,
@@ -299,6 +307,11 @@ class GeminiLiveAssistant {
                             )
                         ),
                         FunctionDeclaration(
+                            name = "setLiveExpression",
+                            description = "Set the assistant character's visual facial expression only when its response tone meaningfully changes. Do not speak or mention this tool. Allowed values: calm, attentive, thinking, delighted, curious, surprised, angry, furious.",
+                            parameters = mapOf("expression" to Schema.string("One of: calm, attentive, thinking, delighted, curious, surprised, angry, furious."))
+                        ),
+                        FunctionDeclaration(
                             name = "switchCharacter",
                             description = "Switch to another already-created character only when the user explicitly asks to change character/persona (for example: switch to Juanita Canaria, speak with José). Pass the exact displayed character name requested by the user. Never create a character, never guess a similar profile, and never switch on a casual mention. The local app verifies that the exact non-archived profile exists; if it does not, explain that it has not been created and list available characters.",
                             parameters = mapOf("requestedName" to Schema.string("Exact displayed name of the existing character the user explicitly requested, e.g. Juanita Canaria or José Moravo."))
@@ -413,7 +426,16 @@ class GeminiLiveAssistant {
         )
         // Prepare reusable callbacks before opening the single active session.
         this.functionCallHandler = { functionCall ->
-                if (functionCall.name == "getRouteEstimate") {
+                if (functionCall.name == "setLiveExpression") {
+                    val requested = functionCall.args["expression"]?.jsonPrimitive?.content.orEmpty().trim().lowercase(Locale.ROOT)
+                    val allowed = setOf("calm", "attentive", "thinking", "delighted", "curious", "surprised", "angry", "furious")
+                    if (requested in allowed) onExpressionHint(requested)
+                    FunctionResponsePart(
+                        functionCall.name,
+                        JsonObject(mapOf("expression_status" to JsonPrimitive(if (requested in allowed) "Visual expression updated." else "Expression ignored: unsupported value."))),
+                        functionCall.id
+                    )
+                } else if (functionCall.name == "getRouteEstimate") {
                     val privacyConsent = functionCall.args["privacyConsent"]?.jsonPrimitive?.content.orEmpty()
                     if (!ai.juanita.app.route.isRouteShareConsentConfirmed(privacyConsent)) {
                         FunctionResponsePart(
