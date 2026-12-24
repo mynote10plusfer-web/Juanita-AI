@@ -1,6 +1,8 @@
 package ai.juanita.app.avatar
 
 import androidx.activity.compose.BackHandler
+import android.graphics.Bitmap
+import ai.juanita.app.CameraVisionSection
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -24,6 +26,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -52,8 +57,13 @@ fun LiveExpressionScreen(
     onDismiss: () -> Unit,
     onEndCall: () -> Unit,
     expressionHint: String? = null,
-    assistantSpeaking: Boolean = false
+    assistantSpeaking: Boolean = false,
+    cameraPanel: Color = Color(0xFF101010),
+    cameraAccent: Color = Color(0xFFE4BD69),
+    visionStatus: String = "",
+    onVideoFrame: (Bitmap) -> Unit = {}
 ) {
+    var showCameraPanel by remember { mutableStateOf(false) }
     val lowerStatus = connectionStatus.lowercase()
     val isStarting = lowerStatus.contains("connessione") || lowerStatus.contains("avvio")
     val isStopping = lowerStatus.contains("chiusura") || lowerStatus.contains("disattivato")
@@ -111,15 +121,34 @@ fun LiveExpressionScreen(
                     )
                 }
 
-                ExpressiveFace(
-                    isMasculine = isMasculine,
-                    mood = mood,
-                    isSpeaking = assistantSpeaking || mood == FaceMood.SPEAKING,
-                    modifier = Modifier.fillMaxWidth().weight(1f)
-                )
+                if (showCameraPanel) {
+                    // The Live face is a full-screen dialog. The Home camera panel sits
+                    // behind it and was therefore unreachable during an active call.
+                    // Mount the same opt-in camera controls here, beside the conversation.
+                    CameraVisionSection(
+                        panel = cameraPanel,
+                        gold = cameraAccent,
+                        voiceConnected = isConnected,
+                        visionStatus = visionStatus,
+                        onVideoFrame = onVideoFrame
+                    )
+                } else {
+                    ExpressiveFace(
+                        isMasculine = isMasculine,
+                        mood = mood,
+                        isSpeaking = assistantSpeaking || mood == FaceMood.SPEAKING,
+                        modifier = Modifier.fillMaxWidth().weight(1f)
+                    )
+                }
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(connectionStatus, color = Color(0xFFB9BBC1), fontSize = 12.sp)
+                    TextButton(onClick = { showCameraPanel = !showCameraPanel }) {
+                        Text(
+                            if (showCameraPanel) "Torna al volto" else "Mostra qualcosa a Juanita",
+                            color = Color(0xFFE4BD69)
+                        )
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
