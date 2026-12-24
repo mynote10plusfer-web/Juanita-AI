@@ -2862,3 +2862,10 @@ Correzioni avviate sulla stessa PR #58:
 - Il callback della trascrizione ASSISTANT imposta ora lo stato visivo `speaking`; dopo 1,8 secondi senza nuovi segmenti torna ad `attentive`. Un nuovo segmento rinnova la finestra. Questo evita di confondere il microfono in ascolto con la voce in uscita.
 - La schermata traduce `speaking` in uno stato bocca dedicato. L'apertura della bocca, la curva del sorriso e la tonalità degli elementi facciali ora transitano con interpolazione, invece di cambiare bruscamente al cambio di mood.
 - La sincronizzazione resta basata sulle trascrizioni Live e sull'animazione locale: non equivale a lip-sync fonetico o a un callback PCM di playback. Da verificare con test su dispositivo e CI sull'HEAD aggiornato.
+
+
+### 2026-12-24 — Separazione tra mood espressivo e parlato Live
+- Corretto il modello di stato: `expressionHint` resta dedicato all'espressione scelta da Gemini (gioia, curiosità, sorpresa, irritazione, ecc.), mentre `assistantSpeaking` è uno StateFlow separato pilotato dai callback di trascrizione ASSISTANT.
+- La bocca può quindi animarsi durante il parlato senza sovrascrivere l'espressione emotiva selezionata dal modello. La trascrizione USER interrompe lo stato parlato e invalida i timeout precedenti; un contatore generazionale evita che timer obsoleti riportino prematuramente il volto allo stato inattivo.
+- L'interpolazione di occhi, colore e bocca resta locale a Compose. Non viene introdotto un secondo percorso audio e non si dichiara sincronizzazione fonetica.
+- La build CI è stata avviata sul nuovo HEAD; nessuna APK viene considerata pronta finché build, test e firma non risultano conclusi e verificati.
