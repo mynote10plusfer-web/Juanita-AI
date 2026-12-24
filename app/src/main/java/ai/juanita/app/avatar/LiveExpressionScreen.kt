@@ -97,12 +97,12 @@ fun LiveExpressionScreen(
                             assistantSpeaking || mood == FaceMood.SPEAKING -> "TI STO PARLANDO"
                             mood == FaceMood.THINKING -> "STO PREPARANDO LA RISPOSTA"
                             mood == FaceMood.CURIOUS -> "SONO CURIOSA"
-                            FaceMood.SURPRISED -> "OH, NON ME L'ASPETTAVO"
-                            FaceMood.ATTENTIVE -> "TI STO ASCOLTANDO"
-                            FaceMood.DELIGHTED -> "MI PIACE QUELLO CHE DICI"
-                            FaceMood.ANGRY -> "SONO IRRITATA"
-                            FaceMood.FURIOUS -> "SONO MOLTO ARRABBIATA"
-                            FaceMood.CALM -> if (isStopping) "CHIUSURA DELLA CONVERSAZIONE" else "PRONTA QUANDO VUOI"
+                            mood == FaceMood.SURPRISED -> "OH, NON ME L'ASPETTAVO"
+                            mood == FaceMood.ATTENTIVE -> "TI STO ASCOLTANDO"
+                            mood == FaceMood.DELIGHTED -> "MI PIACE QUELLO CHE DICI"
+                            mood == FaceMood.ANGRY -> "SONO IRRITATA"
+                            mood == FaceMood.FURIOUS -> "SONO MOLTO ARRABBIATA"
+                            mood == FaceMood.CALM -> if (isStopping) "CHIUSURA DELLA CONVERSAZIONE" else "PRONTA QUANDO VUOI"
                         },
                         color = Color(0xFF9A9DA4),
                         fontSize = 10.sp,
