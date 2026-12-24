@@ -1,6 +1,9 @@
 package ai.juanita.app.avatar
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -188,13 +191,18 @@ private fun ExpressiveFace(
     )
 
     val baseColor = if (isMasculine) Color(0xFF9CC7E8) else Color(0xFFE8B7C7)
-    val faceColor = when (mood) {
+    val targetFaceColor = when (mood) {
         FaceMood.DELIGHTED -> Color(0xFFFF78B7)
         FaceMood.ANGRY -> Color(0xFFFF875C)
         FaceMood.FURIOUS -> Color(0xFFFF542E)
         else -> baseColor
     }
-    val eyeScale = when (mood) {
+    val faceColor by animateColorAsState(
+        targetValue = targetFaceColor,
+        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+        label = "face-expression-color"
+    )
+    val targetEyeScale = when (mood) {
         FaceMood.THINKING -> 0.62f
         FaceMood.SURPRISED -> 1.28f
         FaceMood.CURIOUS -> 0.92f
@@ -203,6 +211,29 @@ private fun ExpressiveFace(
         FaceMood.ANGRY, FaceMood.FURIOUS -> 0.62f
         else -> 1f
     }
+    val eyeScale by animateFloatAsState(
+        targetValue = targetEyeScale,
+        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+        label = "face-eye-expression"
+    )
+    val speakingAmount by animateFloatAsState(
+        targetValue = if (mood == FaceMood.SPEAKING) 1f else 0f,
+        animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
+        label = "face-speaking-transition"
+    )
+    val mouthDropTarget = when (mood) {
+        FaceMood.DELIGHTED -> -0.13f
+        FaceMood.ANGRY, FaceMood.FURIOUS -> 0.08f
+        FaceMood.THINKING -> -0.012f
+        FaceMood.CURIOUS -> 0.012f
+        FaceMood.SURPRISED -> 0f
+        else -> -0.025f
+    }
+    val animatedMouthDrop by animateFloatAsState(
+        targetValue = mouthDropTarget,
+        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+        label = "face-mouth-expression"
+    )
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -350,28 +381,26 @@ private fun ExpressiveFace(
                 drawCircle(cheekColor, unit * 0.035f, Offset(cx + unit * 0.29f, cy + unit * 0.10f))
             }
             val mouth = Path()
-            if (mood == FaceMood.SPEAKING) {
-                // Speech state is driven by fresh assistant output transcription, not by
-                // the microphone/listening connection flag. This is expressive timing,
-                // not phoneme-accurate synchronization with the speaker buffer.
-                val openHeight = unit * (0.025f + 0.075f * talk)
+            // Blend mouth opening and curve across mood changes instead of snapping
+            // between unrelated shapes. The speaking pulse is transcript-timed, not phoneme sync.
+            val openHeight = unit * (0.025f + 0.075f * talk) * speakingAmount
+            if (speakingAmount > 0.015f) {
                 drawOval(
                     color = faceColor,
                     topLeft = Offset(cx - mouthWidth * 0.34f, mouthY - openHeight / 2f),
-                    size = Size(mouthWidth * 0.68f, openHeight),
+                    size = Size(mouthWidth * 0.68f, openHeight.coerceAtLeast(unit * 0.008f)),
                     style = Stroke(stroke * 1.5f)
                 )
-            } else {
-                val mouthDrop = when (mood) {
-                    FaceMood.DELIGHTED -> -unit * (0.085f + 0.055f * breathe)
-                    FaceMood.ANGRY, FaceMood.FURIOUS -> unit * (0.065f + 0.025f * flame)
-                    FaceMood.THINKING -> -unit * 0.012f
-                    FaceMood.CURIOUS -> unit * 0.012f
-                    FaceMood.SURPRISED -> 0f
-                    else -> -unit * 0.025f
-                }
+            }
+            if (speakingAmount < 0.985f) {
+                val curveAlpha = (1f - speakingAmount).coerceIn(0f, 1f)
                 mouth.moveTo(cx - mouthWidth / 2f, mouthY)
-                mouth.quadraticTo(cx, mouthY + mouthDrop, cx + mouthWidth / 2f, mouthY)
+                mouth.quadraticTo(
+                    cx,
+                    mouthY + unit * animatedMouthDrop * curveAlpha,
+                    cx + mouthWidth / 2f,
+                    mouthY
+                )
                 drawPath(mouth, faceColor, style = Stroke(stroke * 1.5f, cap = StrokeCap.Round))
                 if (mood == FaceMood.SURPRISED) {
                     drawOval(
