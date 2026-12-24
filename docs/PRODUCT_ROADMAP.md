@@ -2844,3 +2844,12 @@ La prima prova reale ha mostrato che il volto restava sostanzialmente neutro dur
 - Limite esplicito: il percorso Gemini Live nativo non espone qui un callback PCM di playback; la bocca segue i segmenti di trascrizione in uscita e non è sincronizzazione fonetica/audio precisa. Non si aggiunge un secondo microfono né si dichiara risolta la sincronizzazione labiale.
 
 La nuova build deve superare CI sul commit finale e poi essere verificata sul telefono prima di essere considerata riuscita. Memoria resta il prossimo filone principale dopo la validazione delle espressioni.
+## 2026-12-24 — Correzione dopo feedback reale: volto espressivo e visione da fotocamera
+
+Il feedback dell'utente sulla build `61552ca` è negativo: il volto non comunica espressività sufficiente e la funzione fotocamera non è raggiungibile dall'interfaccia.
+
+Correzioni avviate sulla stessa PR #58:
+- La UI `CameraVisionSection.kt` e il percorso di invio frame in `JuanitaVoiceService.LocalBinder.sendVideoFrame()` erano ancora presenti, ma la sezione fotocamera non era più montata nella Home. Ripristinato il pannello Home: consenso/permesso esplicito, anteprima, selezione camera anteriore/posteriore, invio di un singolo fotogramma a Gemini Live e opzione Visione Live a circa 1 fps. Camera spenta per default; nessun frame inviato finché l'utente non la attiva e non esiste una sessione vocale.
+- Il volto Compose è stato corretto sostituendo gli occhi ovali semplici con forme a mandorla, palpebre, sopracciglia variabili per stato, iridi e riflessi. Questo è un primo miglioramento grafico, non equivale ancora a un modello Live2D né alla resa completa di Lumo.
+- Prossimo lavoro richiesto: progettare un vero rig 2D con occhi, palpebre, sopracciglia, pupille, bocca e transizioni espressive coerenti; validare gli stati con prove visive prima di distribuire una nuova APK.
+- La visione camera è distinta dal volto e non usa riconoscimento facciale dell'utente. Il flusso video è avviato soltanto dall'utente.
