@@ -82,6 +82,7 @@ class GeminiLiveAssistant {
     private var functionCallHandler: ((FunctionCallPart) -> FunctionResponsePart)? = null
     private var transcriptHandler: ((com.google.firebase.ai.type.Transcription?, com.google.firebase.ai.type.Transcription?) -> Unit)? = null
     private var onConnectionState: (String) -> Unit = {}
+    private var onExpressionHint: (String) -> Unit = {}
     private var onDiagnosticEvent: (String, String) -> Unit = { _, _ -> }
     @Volatile private var lastInputTranscriptionAtElapsedMs: Long = 0L
     @Volatile private var lastOutputTranscriptionAtElapsedMs: Long = 0L
@@ -129,6 +130,7 @@ class GeminiLiveAssistant {
     ) = recoveryMutex.withLock recoveryLock@ { lifecycleMutex.withLock lifecycleLock@ {
         stopSessionLocked()
         this.onDiagnosticEvent = onDiagnosticEvent
+        this.onExpressionHint = onExpressionHint
         lastInputTranscriptionAtElapsedMs = 0L
         lastOutputTranscriptionAtElapsedMs = 0L
         lastLanguageSwitchCode = ""
@@ -564,6 +566,8 @@ class GeminiLiveAssistant {
                     onDiagnosticEvent("transcription.input", "characters=${it.length}")
                     rememberRecentTurn("USER", it)
                     onTranscript("USER", it)
+                    // The user has the floor again: stop the assistant-speaking animation immediately.
+                    onExpressionHint("attentive")
                     // Firebase AI Logic does not expose mid-session system-instruction updates.
                     // Detect only explicit language commands from the existing Live transcript and
                     // inject a bounded in-band directive into the same session (no second mic).
@@ -661,6 +665,10 @@ class GeminiLiveAssistant {
                     onDiagnosticEvent("transcription.output", "characters=${it.length}")
                     rememberRecentTurn("JUANITA", it)
                     onTranscript("ASSISTANT", it)
+                    // Native Gemini Live exposes output transcription but not its rendered PCM
+                    // playback callback. Drive a clearly-speaking visual state from fresh output
+                    // chunks; do not pretend this is phoneme-accurate lip sync.
+                    onExpressionHint(classifyLiveExpression(it))
                 }
             }
         this.sessionFactory = { context ->
@@ -977,6 +985,21 @@ class GeminiLiveAssistant {
             is LiveServerGoAway -> {
                 recoveryScope.launch { recoverAfterServerDisconnect(activeSession) }
             }
+        }
+    }
+
+    private fun classifyLiveExpression(text: String): String {
+        val normalized = text.lowercase(Locale.ROOT)
+        val delighted = listOf("che bello", "sono felice", "mi fa piacere", "fantastico", "meraviglioso", "adoro", "un abbraccio", "❤️", "😊")
+        val curious = listOf("davvero?", "come mai", "raccontami", "interessante", "dimmi di più", "sono curiosa")
+        val surprised = listOf("incredibile", "non ci credo", "sorprendente", "davvero!", "wow")
+        val angry = listOf("non va bene", "è inaccettabile", "sono arrabbiata", "mi irrita")
+        return when {
+            angry.any(normalized::contains) -> "angry"
+            surprised.any(normalized::contains) -> "surprised"
+            delighted.any(normalized::contains) -> "delighted"
+            curious.any(normalized::contains) -> "curious"
+            else -> "speaking"
         }
     }
 
