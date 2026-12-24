@@ -9,10 +9,10 @@ All AI coding agents and human contributors must follow these rules.
 - Preserve production signing identity, upgrade compatibility, existing Android Keystore keys, encrypted schemas and all user data.
 - Exactly one character identity is active per voice session. Shared durable user knowledge may be visible to all characters; transcript episodes and private memories remain scoped to the exact stable DigitalIdentity ID. Never infer ownership from display name or gender.
 - Character voice, language, dialect and personality are independent configuration. Gemini Live native voice is the active speech path; separate cloud TTS remains disabled.
-- Exactly six tabs: Home, Avatar, Sveglia, Settaggi, Memoria, Altro.
+- Exactly five tabs: Home, Sveglia, Settaggi, Memoria, Altro. The former Avatar tab/studio/photo-avatar feature is removed; Live graphical expressions are part of Home/Live.
 - No paid APIs, services, hosted databases, GPUs, subscriptions, usage-based billing or Firebase Blaze.
 - No raw microphone audio retention. Never expose transcripts, personal memories, credentials or keys in logs.
-- Avatar generation, animation and lip-sync are the final roadmap phase.
+- The approved Live graphical face is an active priority: local Compose face, state/emotion-driven expressions, no camera-based user-emotion inference. The separate Avatar/photo/studio feature is removed. Memory completion follows the first expressive Live pass; optional camera-based expression signals are a later, consent-only study.
 
 ## Required reading
 Before substantial work, read `docs/PRODUCT_ROADMAP.md`, `docs/MEMORY_ARCHITECTURE.md`, `.github/agents/juanita-chief-engineer.agent.md`, then inspect current implementation, tests, manifest, Gradle configuration and the latest PR #58 diff.
@@ -20,10 +20,10 @@ Before substantial work, read `docs/PRODUCT_ROADMAP.md`, `docs/MEMORY_ARCHITECTU
 ## Approved execution order
 1. Reliability/device safety: audio lifecycle, microphone ownership/teardown, reconnect, audio routing, wake locks, thermal/battery, encrypted storage integrity, Main-thread I/O, diagnostic logging and archive scalability.
 2. C3 controlled conversational presence with explicit consent and visible state; no hidden listening or unsolicited activation.
-3. C4 character engine: one immutable runtime snapshot per session; independent identity/voice/personality; grounded learning and corrections.
+3. Complete the approved graphical Live face: explicit Live states and assistant-side expression signals; no second microphone, no new cloud TTS and no user-emotion inference.
 4. C5 encrypted memory/archive: shared user knowledge plus identity-private episodes, provenance, retrieval, corrections, deletion/index consistency, migration, export/restore and scale tests.
 5. Personal Organizer and Agenda.
-6. Avatar last.
+6. Optional camera expression signals are a later, separately approved feasibility phase; no photo-avatar or Avatar Studio feature.
 
 ## Definition of done
 - Establish exact branch and HEAD before editing.
