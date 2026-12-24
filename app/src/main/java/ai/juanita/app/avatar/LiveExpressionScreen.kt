@@ -113,7 +113,6 @@ fun LiveExpressionScreen(
                 ExpressiveFace(
                     isMasculine = isMasculine,
                     mood = mood,
-                    isSpeakingOrConnected = isConnected,
                     isSpeaking = assistantSpeaking || mood == FaceMood.SPEAKING,
                     modifier = Modifier.fillMaxWidth().weight(1f)
                 )
@@ -148,7 +147,6 @@ private enum class FaceMood { CALM, ATTENTIVE, THINKING, SPEAKING, CURIOUS, SURP
 private fun ExpressiveFace(
     isMasculine: Boolean,
     mood: FaceMood,
-    isSpeakingOrConnected: Boolean,
     isSpeaking: Boolean,
     modifier: Modifier = Modifier
 ) {
