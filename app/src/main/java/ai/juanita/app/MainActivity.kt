@@ -656,6 +656,7 @@ private fun JuanitaApp(
     }
     val liveState by JuanitaVoiceService.state.collectAsState()
     val liveExpressionHint by JuanitaVoiceService.expressionHint.collectAsState()
+    val liveAssistantSpeaking by JuanitaVoiceService.assistantSpeaking.collectAsState()
     val voiceSessionLabelVisible = listOf("in ascolto", "connessione a gemini live", "anteprima", "rinnovando", "chiusura", "non confermata")
         .any { liveState.contains(it, ignoreCase = true) }
     var liveSessionIdentityName by remember { mutableStateOf(activeDigitalIdentity?.displayName ?: assistantName) }
@@ -1604,6 +1605,7 @@ private fun JuanitaApp(
                         connectionStatus = liveState,
                         voiceConnected = liveState.contains("in ascolto", ignoreCase = true),
                          expressionHint = liveExpressionHint,
+                        assistantSpeaking = liveAssistantSpeaking,
                         onDismiss = { callScreenVisible = false },
                         onEndCall = {
                             JuanitaVoiceService.stop(context)
