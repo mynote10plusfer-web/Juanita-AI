@@ -2822,3 +2822,13 @@ Le precedenti sezioni storiche che descrivono avatar, ritratti, Avatar Studio, g
 - Nessuna modifica a main/stable, nessun merge e nessuna pubblicazione senza approvazione esplicita.
 - Conservare package, firma, chiavi, schema cifrato e dati personali; nessun servizio a pagamento, billing o nuovo account.
 - Ordine: (1) Espressioni Live essenziali nella prossima versione; (2) completamento e prove della memoria; (3) studio di fattibilità e, solo se approvato, camera opzionale per espressioni.
+
+
+## Aggiornamento operativo — 2026-12-24 — Espressività ispirata a Lumo
+
+- Confermato dall'utente il repository di riferimento `lanxiake/lumo`. Si riutilizza il modello architetturale stato conversazionale → politica espressiva → espressione visiva, non il runtime React Native/Live2D.
+- Prima integrazione sulla linea PR #58: aggiunto il tool visual-only `setLiveExpression` al runtime Gemini Live, con valori ammessi calm, attentive, thinking, delighted, curious, surprised, angry e furious. Il callback aggiorna uno StateFlow locale e la schermata grafica traduce gli stati nelle espressioni già disponibili.
+- Il tool è separato dal testo parlato: non deve essere pronunciato né inserito nella risposta. L'istruzione al modello limita le chiamate ai cambi di tono significativi e vieta inferenze sulle emozioni dell'utente.
+- Limite noto: l'animazione della bocca resta temporale e dipendente dallo stato Live, non è ancora sincronizzata con l'effettivo flusso audio/PCM. Non dichiarare lip-sync preciso. La prossima fase dovrà studiare un segnale di playback effettivo senza interferire con il percorso audio nativo.
+- Non sono stati aggiunti camera, riconoscimento facciale, memorizzazione di frame, servizi a pagamento o nuovi tab. La memoria resta la priorità successiva dopo il completamento e la verifica dell'espressività.
+- HEAD sorgente dopo l'integrazione iniziale: `d620b4f08d6bd5bd5fcfc4695377f84ffd856b79`. CI Android e Signed Release sono state avviate sull'HEAD esatto (run 51646731024 e 51646731037); in attesa. Nessuna APK nuova è dichiarata pronta.
