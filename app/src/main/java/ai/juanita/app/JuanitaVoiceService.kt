@@ -770,9 +770,11 @@ class JuanitaVoiceService : Service() {
                             // One-turn, in-memory consent gate: model arguments alone are not consent.
                             val awaitingAstrologyConsent = AtomicBoolean(false)
                             val astrologyConsentGranted = AtomicBoolean(false)
+                            _expressionHint.value = null
                             assistant.start(
                                 systemInstruction = sessionInstruction,
                                 voiceName = voice,
+                                onExpressionHint = { hint -> _expressionHint.value = hint },
                                 onTranscript = { role, text ->
                                     voiceDiagnostics.event("transcript.callback", "role=$role; characters=${text.length}")
                                     val transcriptText = text.trim().lowercase(java.util.Locale.ROOT)
@@ -1252,6 +1254,7 @@ class JuanitaVoiceService : Service() {
         lifecycleState = VoiceLifecycleState.STOPPING
         stopAudioRecordingDiagnostics()
         stopThermalMonitoring()
+        _expressionHint.value = null
         _state.value = "Richiesta di chiusura audio in corso…"
         stopJob = serviceScope.launch {
             var assistantStopped = false
@@ -1981,6 +1984,8 @@ class JuanitaVoiceService : Service() {
 
         private val _state = MutableStateFlow("Non connessa")
         val state: StateFlow<String> = _state.asStateFlow()
+        private val _expressionHint = MutableStateFlow<String?>(null)
+        val expressionHint: StateFlow<String?> = _expressionHint.asStateFlow()
         private val _wakeWordEnabled = MutableStateFlow(false)
         val wakeWordEnabled: StateFlow<Boolean> = _wakeWordEnabled.asStateFlow()
         private val _wakeWordStatus = MutableStateFlow("Ascolto automatico disattivato")
