@@ -779,6 +779,16 @@ class JuanitaVoiceService : Service() {
                                     voiceDiagnostics.event("transcript.callback", "role=$role; characters=${text.length}")
                                     val transcriptText = text.trim().lowercase(java.util.Locale.ROOT)
                                     if (role.equals("ASSISTANT", ignoreCase = true)) {
+                                        // Transcript callbacks are the best available signal on the
+                                        // native Gemini Live audio path. They do not prove PCM playback,
+                                        // but they let the face animate while fresh assistant speech arrives.
+                                        _expressionHint.value = "speaking"
+                                        serviceScope.launch {
+                                            delay(1_800L)
+                                            if (_expressionHint.value == "speaking") {
+                                                _expressionHint.value = "attentive"
+                                            }
+                                        }
                                         val asksBirthDataConsent =
                                             (("cosmyday" in transcriptText || "astroway" in transcriptText || "astrology provider" in transcriptText || "servizio astrologico" in transcriptText) &&
                                                 ("dati di nascita" in transcriptText || "birth details" in transcriptText || "datos de nacimiento" in transcriptText)) &&
