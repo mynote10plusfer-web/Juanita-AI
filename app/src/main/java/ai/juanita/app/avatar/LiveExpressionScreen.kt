@@ -195,10 +195,12 @@ private fun ExpressiveFace(
         else -> baseColor
     }
     val eyeScale = when (mood) {
-        FaceMood.THINKING -> 0.72f
-        FaceMood.SURPRISED -> 1.18f
-        FaceMood.CURIOUS -> 0.88f
-        FaceMood.ANGRY, FaceMood.FURIOUS -> 0.68f
+        FaceMood.THINKING -> 0.62f
+        FaceMood.SURPRISED -> 1.28f
+        FaceMood.CURIOUS -> 0.92f
+        FaceMood.ATTENTIVE -> 1.08f
+        FaceMood.DELIGHTED -> 0.78f
+        FaceMood.ANGRY, FaceMood.FURIOUS -> 0.62f
         else -> 1f
     }
 
@@ -211,6 +213,12 @@ private fun ExpressiveFace(
             val eyeY = cy - unit * 0.12f
             val eyeW = unit * 0.14f * breathe
             val eyeH = unit * 0.18f * eyeScale * blink.coerceIn(0.06f, 1f)
+            val pupilShiftY = when (mood) {
+                FaceMood.THINKING -> -unit * 0.035f
+                FaceMood.ATTENTIVE -> unit * 0.012f
+                FaceMood.SURPRISED -> -unit * 0.012f
+                else -> unit * gazeY
+            }
             val stroke = unit * if (isMasculine) 0.018f else 0.015f
 
             if (mood == FaceMood.DELIGHTED) {
@@ -292,13 +300,29 @@ private fun ExpressiveFace(
                         if (blink > 0.35f) {
                             val pupil = Offset(
                                 center.x + unit * gazeX * if (mood == FaceMood.THINKING) 1.8f else 1f,
-                                center.y + unit * gazeY
+                                center.y + pupilShiftY
                             )
                             val irisRadius = unit * 0.030f
                             drawCircle(faceColor, irisRadius, pupil)
                             drawCircle(Color.Black, irisRadius * 0.48f, pupil)
                             drawCircle(Color.White, irisRadius * 0.28f,
                                 Offset(pupil.x - irisRadius * 0.30f, pupil.y - irisRadius * 0.32f))
+                        }
+                        // Upper eyelid crease and lower lash accents make the eyes read
+                        // as expressive features rather than static outlined circles.
+                        if (mood == FaceMood.DELIGHTED || mood == FaceMood.THINKING) {
+                            val lid = Path().apply {
+                                moveTo(center.x - eyeW * 0.46f, center.y - eyeH * 0.02f)
+                                quadraticTo(center.x, center.y + eyeH * 0.34f, center.x + eyeW * 0.46f, center.y - eyeH * 0.02f)
+                            }
+                            drawPath(lid, faceColor, style = Stroke(stroke * 1.25f, cap = StrokeCap.Round))
+                        }
+                        if (mood == FaceMood.ATTENTIVE || mood == FaceMood.SURPRISED) {
+                            val lowerLash = Path().apply {
+                                moveTo(center.x - eyeW * 0.34f, center.y + eyeH * 0.38f)
+                                quadraticTo(center.x, center.y + eyeH * 0.68f, center.x + eyeW * 0.34f, center.y + eyeH * 0.38f)
+                            }
+                            drawPath(lowerLash, faceColor, style = Stroke(stroke * 0.8f, cap = StrokeCap.Round))
                         }
                     }
                 }
@@ -320,6 +344,11 @@ private fun ExpressiveFace(
 
             val mouthWidth = unit * 0.22f
             val mouthY = cy + unit * 0.18f
+            if (mood == FaceMood.DELIGHTED || mood == FaceMood.ATTENTIVE) {
+                val cheekColor = Color(0x66FF86A8)
+                drawCircle(cheekColor, unit * 0.035f, Offset(cx - unit * 0.29f, cy + unit * 0.10f))
+                drawCircle(cheekColor, unit * 0.035f, Offset(cx + unit * 0.29f, cy + unit * 0.10f))
+            }
             val mouth = Path()
             if (mood == FaceMood.SPEAKING) {
                 // Speech state is driven by fresh assistant output transcription, not by
