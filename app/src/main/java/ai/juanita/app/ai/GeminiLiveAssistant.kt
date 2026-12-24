@@ -84,6 +84,7 @@ class GeminiLiveAssistant {
     private var onConnectionState: (String) -> Unit = {}
     private var onExpressionHint: (String) -> Unit = {}
     private var expressionIdleJob: Job? = null
+    @Volatile private var lastModelExpressionAtElapsedMs: Long = 0L
     private var onDiagnosticEvent: (String, String) -> Unit = { _, _ -> }
     @Volatile private var lastInputTranscriptionAtElapsedMs: Long = 0L
     @Volatile private var lastOutputTranscriptionAtElapsedMs: Long = 0L
@@ -134,6 +135,7 @@ class GeminiLiveAssistant {
         this.onExpressionHint = onExpressionHint
         lastInputTranscriptionAtElapsedMs = 0L
         lastOutputTranscriptionAtElapsedMs = 0L
+        lastModelExpressionAtElapsedMs = 0L
         lastLanguageSwitchCode = ""
         lastLanguageSwitchAtElapsedMs = 0L
         lastRegionalDialectKey = ""
@@ -432,7 +434,15 @@ class GeminiLiveAssistant {
                 if (functionCall.name == "setLiveExpression") {
                     val requested = functionCall.args["expression"]?.jsonPrimitive?.content.orEmpty().trim().lowercase(Locale.ROOT)
                     val allowed = setOf("calm", "attentive", "thinking", "delighted", "curious", "surprised", "angry", "furious")
-                    if (requested in allowed) onExpressionHint(requested)
+                    if (requested in allowed) {
+                        lastModelExpressionAtElapsedMs = SystemClock.elapsedRealtime()
+                        expressionIdleJob?.cancel()
+                        onExpressionHint(requested)
+                        expressionIdleJob = recoveryScope.launch {
+                            delay(3_200L)
+                            if (!manualStop) onExpressionHint("attentive")
+                        }
+                    }
                     FunctionResponsePart(
                         functionCall.name,
                         JsonObject(mapOf("expression_status" to JsonPrimitive(if (requested in allowed) "Visual expression updated." else "Expression ignored: unsupported value."))),
@@ -670,11 +680,15 @@ class GeminiLiveAssistant {
                     // Native Gemini Live exposes output transcription but not its rendered PCM
                     // playback callback. Drive a clearly-speaking visual state from fresh output
                     // chunks; do not pretend this is phoneme-accurate lip sync.
-                    expressionIdleJob?.cancel()
-                    onExpressionHint(classifyLiveExpression(it))
-                    expressionIdleJob = recoveryScope.launch {
-                        delay(1_800L)
-                        if (!manualStop) onExpressionHint("attentive")
+                    val modelHintStillFresh =
+                        SystemClock.elapsedRealtime() - lastModelExpressionAtElapsedMs < 3_500L
+                    if (!modelHintStillFresh) {
+                        expressionIdleJob?.cancel()
+                        onExpressionHint(classifyLiveExpression(it))
+                        expressionIdleJob = recoveryScope.launch {
+                            delay(1_800L)
+                            if (!manualStop) onExpressionHint("attentive")
+                        }
                     }
                 }
             }
@@ -997,16 +1011,35 @@ class GeminiLiveAssistant {
 
     private fun classifyLiveExpression(text: String): String {
         val normalized = text.lowercase(Locale.ROOT)
-        val delighted = listOf("che bello", "sono felice", "mi fa piacere", "fantastico", "meraviglioso", "adoro", "un abbraccio", "❤️", "😊")
-        val curious = listOf("davvero?", "come mai", "raccontami", "interessante", "dimmi di più", "sono curiosa")
-        val surprised = listOf("incredibile", "non ci credo", "sorprendente", "davvero!", "wow")
-        val angry = listOf("non va bene", "è inaccettabile", "sono arrabbiata", "mi irrita")
+        val delighted = listOf(
+            "che bello", "sono felice", "mi fa piacere", "fantastico", "meraviglioso",
+            "adoro", "un abbraccio", "❤️", "😊", "mi rende felice", "sono contenta",
+            "qué bonito", "me alegra", "me encanta", "maravilloso", "estupendo"
+        )
+        val curious = listOf(
+            "davvero?", "come mai", "raccontami", "interessante", "dimmi di più",
+            "sono curiosa", "vorrei capire", "qué pasó", "cuéntame", "cómo así"
+        )
+        val surprised = listOf(
+            "incredibile", "non ci credo", "sorprendente", "davvero!", "wow",
+            "ma davvero", "non me l'aspettavo", "increíble", "no me lo esperaba"
+        )
+        val angry = listOf(
+            "non va bene", "è inaccettabile", "sono arrabbiata", "mi irrita",
+            "non è giusto", "sono delusa", "no está bien", "me molesta"
+        )
+        val thinking = listOf(
+            "fammi pensare", "lascia che controlli", "vediamo", "analizziamo",
+            "riflettiamoci", "da quello che mi dici", "in base a", "déjame pensar",
+            "vamos a ver", "analicemos"
+        )
         return when {
             angry.any { normalized.contains(it) } -> "angry"
             surprised.any { normalized.contains(it) } -> "surprised"
             delighted.any { normalized.contains(it) } -> "delighted"
             curious.any { normalized.contains(it) } -> "curious"
-            else -> "speaking"
+            thinking.any { normalized.contains(it) } -> "thinking"
+            else -> "attentive"
         }
     }
 
