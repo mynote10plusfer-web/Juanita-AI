@@ -1441,6 +1441,15 @@ private fun JuanitaApp(
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30343B), contentColor = gold)
                     ) { Text("Esci e chiudi completamente") }
                 }
+                // Restore the camera vision panel in Home. The camera remains off until
+                // the user explicitly grants permission and taps "Attiva videocamera".
+                CameraVisionSection(
+                    panel = panel,
+                    gold = gold,
+                    voiceConnected = liveState.contains("in ascolto", ignoreCase = true),
+                    visionStatus = visionState,
+                    onVideoFrame = { frame -> cameraServiceBinder?.sendVideoFrame(frame) }
+                )
                 PhotoUnderstandingSection(panel = panel, accent = gold)
                 if (visualSearchResult == null && visualSearchStatus.isNotBlank()) {
                     Text(visualSearchStatus, color = Color(0xFFB9BBC1), fontSize = 12.sp)
