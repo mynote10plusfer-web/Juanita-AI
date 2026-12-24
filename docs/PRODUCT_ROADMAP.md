@@ -2857,3 +2857,8 @@ Correzioni avviate sulla stessa PR #58:
 - Secondo passaggio grafico: variazione più marcata dell'apertura degli occhi per stato (attento, pensieroso, curioso, sorpreso, felice, arrabbiato), direzione dello sguardo dedicata, piega palpebrale e dettagli delle ciglia inferiori, guance colorate negli stati positivi.
 - Camera Home reinserita con consenso e avvio esplicito; singolo scatto e visione Live restano subordinati a sessione vocale attiva.
 - Non dichiarare ancora il risultato equivalente a Lumo: il volto è ancora un disegno Canvas procedurale, non un rig Live2D/mesh con deformazioni continue. Necessaria validazione utente sul dispositivo.
+
+### 2026-12-24 — Animazione continua del rig facciale e segnale di parlato
+- Il callback della trascrizione ASSISTANT imposta ora lo stato visivo `speaking`; dopo 1,8 secondi senza nuovi segmenti torna ad `attentive`. Un nuovo segmento rinnova la finestra. Questo evita di confondere il microfono in ascolto con la voce in uscita.
+- La schermata traduce `speaking` in uno stato bocca dedicato. L'apertura della bocca, la curva del sorriso e la tonalità degli elementi facciali ora transitano con interpolazione, invece di cambiare bruscamente al cambio di mood.
+- La sincronizzazione resta basata sulle trascrizioni Live e sull'animazione locale: non equivale a lip-sync fonetico o a un callback PCM di playback. Da verificare con test su dispositivo e CI sull'HEAD aggiornato.
