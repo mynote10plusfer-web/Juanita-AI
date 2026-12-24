@@ -55,7 +55,10 @@ fun LiveExpressionScreen(
     val isStopping = lowerStatus.contains("chiusura") || lowerStatus.contains("disattivato")
     val isConnected = voiceConnected && !isStopping
     val mood = when (expressionHint?.lowercase()) {
-        "delighted", "happy", "felice", "affectionate", "love" -> FaceMood.DELIGHTED
+        "calm" -> FaceMood.CALM
+        "attentive" -> FaceMood.ATTENTIVE
+        "thinking", "curious" -> FaceMood.THINKING
+        "surprised", "delighted", "happy", "felice", "affectionate", "love" -> FaceMood.DELIGHTED
         "angry", "arrabbiata", "anger" -> FaceMood.ANGRY
         "furious", "furiosa", "rage" -> FaceMood.FURIOUS
         else -> when {
