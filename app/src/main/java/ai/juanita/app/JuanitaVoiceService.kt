@@ -772,6 +772,7 @@ class JuanitaVoiceService : Service() {
                             val awaitingAstrologyConsent = AtomicBoolean(false)
                             val astrologyConsentGranted = AtomicBoolean(false)
                             _expressionHint.value = null
+                            _assistantSpeaking.value = false
                             val speakingResetGeneration = AtomicLong(0L)
                             assistant.start(
                                 systemInstruction = sessionInstruction,
@@ -784,15 +785,15 @@ class JuanitaVoiceService : Service() {
                                         // Transcript callbacks are the best available signal on the
                                         // native Gemini Live audio path. They do not prove PCM playback,
                                         // but they let the face animate while fresh assistant speech arrives.
-                                        _expressionHint.value = "speaking"
+                                        _assistantSpeaking.value = true
                                         val speakingGeneration = speakingResetGeneration.incrementAndGet()
                                         serviceScope.launch {
                                             delay(1_800L)
                                             if (
                                                 speakingResetGeneration.get() == speakingGeneration &&
-                                                _expressionHint.value == "speaking"
+                                                _assistantSpeaking.value
                                             ) {
-                                                _expressionHint.value = "attentive"
+                                                _assistantSpeaking.value = false
                                             }
                                         }
                                         val asksBirthDataConsent =
@@ -807,7 +808,7 @@ class JuanitaVoiceService : Service() {
                                         // Invalidate any pending assistant-speech timeout before
                                         // returning the face to its attentive listening state.
                                         speakingResetGeneration.incrementAndGet()
-                                        _expressionHint.value = "attentive"
+                                        _assistantSpeaking.value = false
                                         if (awaitingAstrologyConsent.compareAndSet(true, false)) {
                                         val affirmative = transcriptText.matches(Regex("^(si|sí|yes|vale|ok|okay|consento|autorizzo|acconsento|de acuerdo|claro)[.!\\s]*$"))
                                         astrologyConsentGranted.set(affirmative)
@@ -1277,6 +1278,7 @@ class JuanitaVoiceService : Service() {
         stopAudioRecordingDiagnostics()
         stopThermalMonitoring()
         _expressionHint.value = null
+        _assistantSpeaking.value = false
         _state.value = "Richiesta di chiusura audio in corso…"
         stopJob = serviceScope.launch {
             var assistantStopped = false
@@ -2008,6 +2010,8 @@ class JuanitaVoiceService : Service() {
         val state: StateFlow<String> = _state.asStateFlow()
         private val _expressionHint = MutableStateFlow<String?>(null)
         val expressionHint: StateFlow<String?> = _expressionHint.asStateFlow()
+        private val _assistantSpeaking = MutableStateFlow(false)
+        val assistantSpeaking: StateFlow<Boolean> = _assistantSpeaking.asStateFlow()
         private val _wakeWordEnabled = MutableStateFlow(false)
         val wakeWordEnabled: StateFlow<Boolean> = _wakeWordEnabled.asStateFlow()
         private val _wakeWordStatus = MutableStateFlow("Ascolto automatico disattivato")
