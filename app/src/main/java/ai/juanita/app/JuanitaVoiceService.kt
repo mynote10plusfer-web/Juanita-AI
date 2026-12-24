@@ -75,6 +75,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 private enum class VoiceLifecycleState { IDLE, STARTING, ACTIVE, STOPPING, ERROR }
 
@@ -771,6 +772,7 @@ class JuanitaVoiceService : Service() {
                             val awaitingAstrologyConsent = AtomicBoolean(false)
                             val astrologyConsentGranted = AtomicBoolean(false)
                             _expressionHint.value = null
+                            val speakingResetGeneration = AtomicLong(0L)
                             assistant.start(
                                 systemInstruction = sessionInstruction,
                                 voiceName = voice,
@@ -783,9 +785,13 @@ class JuanitaVoiceService : Service() {
                                         // native Gemini Live audio path. They do not prove PCM playback,
                                         // but they let the face animate while fresh assistant speech arrives.
                                         _expressionHint.value = "speaking"
+                                        val speakingGeneration = speakingResetGeneration.incrementAndGet()
                                         serviceScope.launch {
                                             delay(1_800L)
-                                            if (_expressionHint.value == "speaking") {
+                                            if (
+                                                speakingResetGeneration.get() == speakingGeneration &&
+                                                _expressionHint.value == "speaking"
+                                            ) {
                                                 _expressionHint.value = "attentive"
                                             }
                                         }
@@ -797,9 +803,15 @@ class JuanitaVoiceService : Service() {
                                             astrologyConsentGranted.set(false)
                                             awaitingAstrologyConsent.set(true)
                                         }
-                                    } else if (role.equals("USER", ignoreCase = true) && awaitingAstrologyConsent.compareAndSet(true, false)) {
+                                    } else if (role.equals("USER", ignoreCase = true)) {
+                                        // Invalidate any pending assistant-speech timeout before
+                                        // returning the face to its attentive listening state.
+                                        speakingResetGeneration.incrementAndGet()
+                                        _expressionHint.value = "attentive"
+                                        if (awaitingAstrologyConsent.compareAndSet(true, false)) {
                                         val affirmative = transcriptText.matches(Regex("^(si|sí|yes|vale|ok|okay|consento|autorizzo|acconsento|de acuerdo|claro)[.!\\s]*$"))
                                         astrologyConsentGranted.set(affirmative)
+                                        }
                                     }
                                     if (alarmId != null &&
                                         (role.equals("ASSISTANT", ignoreCase = true) || role.equals("USER", ignoreCase = true))
