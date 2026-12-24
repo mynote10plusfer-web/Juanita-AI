@@ -51,7 +51,8 @@ fun LiveExpressionScreen(
     voiceConnected: Boolean,
     onDismiss: () -> Unit,
     onEndCall: () -> Unit,
-    expressionHint: String? = null
+    expressionHint: String? = null,
+    assistantSpeaking: Boolean = false
 ) {
     val lowerStatus = connectionStatus.lowercase()
     val isStarting = lowerStatus.contains("connessione") || lowerStatus.contains("avvio")
@@ -92,10 +93,10 @@ fun LiveExpressionScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(characterName.uppercase(), color = Color(0xFFE4BD69), fontSize = 14.sp)
                     Text(
-                        when (mood) {
-                            FaceMood.THINKING -> "STO PREPARANDO LA RISPOSTA"
-                            FaceMood.SPEAKING -> "TI STO PARLANDO"
-                            FaceMood.CURIOUS -> "SONO CURIOSA"
+                        when {
+                            assistantSpeaking || mood == FaceMood.SPEAKING -> "TI STO PARLANDO"
+                            mood == FaceMood.THINKING -> "STO PREPARANDO LA RISPOSTA"
+                            mood == FaceMood.CURIOUS -> "SONO CURIOSA"
                             FaceMood.SURPRISED -> "OH, NON ME L'ASPETTAVO"
                             FaceMood.ATTENTIVE -> "TI STO ASCOLTANDO"
                             FaceMood.DELIGHTED -> "MI PIACE QUELLO CHE DICI"
@@ -113,6 +114,7 @@ fun LiveExpressionScreen(
                     isMasculine = isMasculine,
                     mood = mood,
                     isSpeakingOrConnected = isConnected,
+                    isSpeaking = assistantSpeaking || mood == FaceMood.SPEAKING,
                     modifier = Modifier.fillMaxWidth().weight(1f)
                 )
 
@@ -147,6 +149,7 @@ private fun ExpressiveFace(
     isMasculine: Boolean,
     mood: FaceMood,
     isSpeakingOrConnected: Boolean,
+    isSpeaking: Boolean,
     modifier: Modifier = Modifier
 ) {
     val transition = rememberInfiniteTransition(label = "live-face")
@@ -217,7 +220,7 @@ private fun ExpressiveFace(
         label = "face-eye-expression"
     )
     val speakingAmount by animateFloatAsState(
-        targetValue = if (mood == FaceMood.SPEAKING) 1f else 0f,
+        targetValue = if (isSpeaking) 1f else 0f,
         animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
         label = "face-speaking-transition"
     )
