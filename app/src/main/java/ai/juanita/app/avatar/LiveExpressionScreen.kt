@@ -57,8 +57,11 @@ fun LiveExpressionScreen(
     val mood = when (expressionHint?.lowercase()) {
         "calm" -> FaceMood.CALM
         "attentive" -> FaceMood.ATTENTIVE
-        "thinking", "curious" -> FaceMood.THINKING
-        "surprised", "delighted", "happy", "felice", "affectionate", "love" -> FaceMood.DELIGHTED
+        "thinking" -> FaceMood.THINKING
+        "curious" -> FaceMood.CURIOUS
+        "surprised" -> FaceMood.SURPRISED
+        "speaking" -> FaceMood.SPEAKING
+        "delighted", "happy", "felice", "affectionate", "love" -> FaceMood.DELIGHTED
         "angry", "arrabbiata", "anger" -> FaceMood.ANGRY
         "furious", "furiosa", "rage" -> FaceMood.FURIOUS
         else -> when {
@@ -88,6 +91,9 @@ fun LiveExpressionScreen(
                     Text(
                         when (mood) {
                             FaceMood.THINKING -> "STO PREPARANDO LA RISPOSTA"
+                            FaceMood.SPEAKING -> "TI STO PARLANDO"
+                            FaceMood.CURIOUS -> "SONO CURIOSA"
+                            FaceMood.SURPRISED -> "OH, NON ME L'ASPETTAVO"
                             FaceMood.ATTENTIVE -> "TI STO ASCOLTANDO"
                             FaceMood.DELIGHTED -> "MI PIACE QUELLO CHE DICI"
                             FaceMood.ANGRY -> "SONO IRRITATA"
@@ -131,7 +137,7 @@ fun LiveExpressionScreen(
     }
 }
 
-private enum class FaceMood { CALM, ATTENTIVE, THINKING, DELIGHTED, ANGRY, FURIOUS }
+private enum class FaceMood { CALM, ATTENTIVE, THINKING, SPEAKING, CURIOUS, SURPRISED, DELIGHTED, ANGRY, FURIOUS }
 
 @Composable
 private fun ExpressiveFace(
@@ -168,12 +174,6 @@ private fun ExpressiveFace(
         animationSpec = infiniteRepeatable(tween(360), RepeatMode.Reverse),
         label = "anger-flame"
     )
-    val wave by transition.animateFloat(
-        initialValue = 0.15f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(520), RepeatMode.Reverse),
-        label = "voice-wave"
-    )
     val gazeX by transition.animateFloat(
         initialValue = -0.035f,
         targetValue = 0.035f,
@@ -196,6 +196,8 @@ private fun ExpressiveFace(
     }
     val eyeScale = when (mood) {
         FaceMood.THINKING -> 0.72f
+        FaceMood.SURPRISED -> 1.18f
+        FaceMood.CURIOUS -> 0.88f
         FaceMood.ANGRY, FaceMood.FURIOUS -> 0.68f
         else -> 1f
     }
@@ -272,36 +274,39 @@ private fun ExpressiveFace(
 
             val mouthWidth = unit * 0.22f
             val mouthY = cy + unit * 0.18f
-            // The mouth never freezes: subtle idle motion becomes a wider rhythm during Live.
-            val mouthMotion = if (isSpeakingOrConnected) talk else 0.18f + 0.22f * talk
-            val mouthDrop = when (mood) {
-                FaceMood.DELIGHTED -> -unit * (0.085f + 0.055f * mouthMotion + 0.02f * breathe)
-                FaceMood.ANGRY, FaceMood.FURIOUS -> unit * (0.035f + 0.035f * flame + 0.018f * mouthMotion)
-                FaceMood.THINKING -> -unit * (0.018f + 0.025f * mouthMotion)
-                else -> -unit * (0.018f + 0.045f * mouthMotion)
+            val mouth = Path()
+            if (mood == FaceMood.SPEAKING) {
+                // Speech state is driven by fresh assistant output transcription, not by
+                // the microphone/listening connection flag. This is expressive timing,
+                // not phoneme-accurate synchronization with the speaker buffer.
+                val openHeight = unit * (0.025f + 0.075f * talk)
+                drawOval(
+                    color = faceColor,
+                    topLeft = Offset(cx - mouthWidth * 0.34f, mouthY - openHeight / 2f),
+                    size = Size(mouthWidth * 0.68f, openHeight),
+                    style = Stroke(stroke * 1.5f)
+                )
+            } else {
+                val mouthDrop = when (mood) {
+                    FaceMood.DELIGHTED -> -unit * (0.085f + 0.055f * breathe)
+                    FaceMood.ANGRY, FaceMood.FURIOUS -> unit * (0.065f + 0.025f * flame)
+                    FaceMood.THINKING -> -unit * 0.012f
+                    FaceMood.CURIOUS -> unit * 0.012f
+                    FaceMood.SURPRISED -> 0f
+                    else -> -unit * 0.025f
+                }
+                mouth.moveTo(cx - mouthWidth / 2f, mouthY)
+                mouth.quadraticTo(cx, mouthY + mouthDrop, cx + mouthWidth / 2f, mouthY)
+                drawPath(mouth, faceColor, style = Stroke(stroke * 1.5f, cap = StrokeCap.Round))
+                if (mood == FaceMood.SURPRISED) {
+                    drawOval(
+                        color = faceColor,
+                        topLeft = Offset(cx - mouthWidth * 0.16f, mouthY - unit * 0.035f),
+                        size = Size(mouthWidth * 0.32f, unit * 0.075f),
+                        style = Stroke(stroke * 1.5f)
+                    )
+                }
             }
-            val mouth = Path().apply {
-                moveTo(cx - mouthWidth / 2f, mouthY)
-                quadraticTo(cx, mouthY + mouthDrop, cx + mouthWidth / 2f, mouthY)
-            }
-            drawPath(mouth, faceColor, style = Stroke(stroke * 1.5f, cap = StrokeCap.Round))
-
-            // A small oscilloscope-like line remains gently alive; it grows while Live is active.
-            val waveY = cy + unit * 0.34f
-            val waveWidth = unit * 0.34f
-            val amplitude = unit * (0.012f + 0.045f * wave * if (isSpeakingOrConnected) 1f else 0.28f)
-            val wavePath = Path()
-            for (step in 0..48) {
-                val x = cx - waveWidth / 2f + waveWidth * step / 48f
-                val phase = step / 48f * 4f * Math.PI
-                val y = waveY + sin(phase + wave * 2.2f).toFloat() * amplitude
-                if (step == 0) wavePath.moveTo(x, y) else wavePath.lineTo(x, y)
-            }
-            drawPath(
-                wavePath,
-                faceColor.copy(alpha = if (isSpeakingOrConnected) 0.92f else 0.48f),
-                style = Stroke(stroke * 1.35f, cap = StrokeCap.Round)
-            )
         }
     }
 }
