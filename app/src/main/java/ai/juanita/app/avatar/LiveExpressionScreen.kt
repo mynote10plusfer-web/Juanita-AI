@@ -2,7 +2,7 @@ package ai.juanita.app.avatar
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -103,6 +103,7 @@ fun LiveExpressionScreen(
                             mood == FaceMood.ANGRY -> "SONO IRRITATA"
                             mood == FaceMood.FURIOUS -> "SONO MOLTO ARRABBIATA"
                             mood == FaceMood.CALM -> if (isStopping) "CHIUSURA DELLA CONVERSAZIONE" else "PRONTA QUANDO VUOI"
+                            else -> "PRONTA QUANDO VUOI"
                         },
                         color = Color(0xFF9A9DA4),
                         fontSize = 10.sp,
