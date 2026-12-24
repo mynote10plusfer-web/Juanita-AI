@@ -241,18 +241,64 @@ private fun ExpressiveFace(
                             style = Stroke(stroke * 1.4f, cap = StrokeCap.Round)
                         )
                     } else {
-                        drawOval(
-                            color = faceColor,
-                            topLeft = Offset(center.x - eyeW / 2f, center.y - eyeH / 2f),
-                            size = Size(eyeW, eyeH),
-                            style = Stroke(width = stroke)
-                        )
+                        // Lumo-inspired expressive eye rig: almond-shaped lids, brows,
+                        // irises and highlights instead of two plain oval outlines.
+                        val eyePath = Path().apply {
+                            moveTo(center.x - eyeW / 2f, center.y)
+                            cubicTo(
+                                center.x - eyeW * 0.20f, center.y - eyeH * 0.68f,
+                                center.x + eyeW * 0.20f, center.y - eyeH * 0.68f,
+                                center.x + eyeW / 2f, center.y
+                            )
+                            cubicTo(
+                                center.x + eyeW * 0.20f, center.y + eyeH * 0.62f,
+                                center.x - eyeW * 0.20f, center.y + eyeH * 0.62f,
+                                center.x - eyeW / 2f, center.y
+                            )
+                            close()
+                        }
+                        drawPath(eyePath, faceColor, style = Stroke(width = stroke, cap = StrokeCap.Round))
+
+                        val brow = Path().apply {
+                            val outerX = center.x - side * eyeW * 0.56f
+                            val innerX = center.x + side * eyeW * 0.48f
+                            val browY = center.y - eyeH * 0.78f
+                            when (mood) {
+                                FaceMood.ANGRY, FaceMood.FURIOUS -> {
+                                    moveTo(outerX, browY - eyeH * 0.12f)
+                                    quadraticTo(center.x, browY + eyeH * 0.16f, innerX, browY + eyeH * 0.32f)
+                                }
+                                FaceMood.SURPRISED -> {
+                                    moveTo(outerX, browY - eyeH * 0.34f)
+                                    quadraticTo(center.x, browY - eyeH * 0.48f, innerX, browY - eyeH * 0.30f)
+                                }
+                                FaceMood.CURIOUS -> {
+                                    val lift = if (side > 0f) eyeH * 0.28f else 0f
+                                    moveTo(outerX, browY - lift)
+                                    quadraticTo(center.x, browY - eyeH * 0.18f - lift, innerX, browY)
+                                }
+                                FaceMood.THINKING -> {
+                                    moveTo(outerX, browY + eyeH * 0.08f)
+                                    quadraticTo(center.x, browY - eyeH * 0.20f, innerX, browY + eyeH * 0.05f)
+                                }
+                                else -> {
+                                    moveTo(outerX, browY)
+                                    quadraticTo(center.x, browY - eyeH * 0.18f, innerX, browY)
+                                }
+                            }
+                        }
+                        drawPath(brow, faceColor, style = Stroke(stroke * 1.65f, cap = StrokeCap.Round))
+
                         if (blink > 0.35f) {
                             val pupil = Offset(
-                                center.x + unit * gazeX,
+                                center.x + unit * gazeX * if (mood == FaceMood.THINKING) 1.8f else 1f,
                                 center.y + unit * gazeY
                             )
-                            drawCircle(faceColor, unit * 0.027f, pupil)
+                            val irisRadius = unit * 0.030f
+                            drawCircle(faceColor, irisRadius, pupil)
+                            drawCircle(Color.Black, irisRadius * 0.48f, pupil)
+                            drawCircle(Color.White, irisRadius * 0.28f,
+                                Offset(pupil.x - irisRadius * 0.30f, pupil.y - irisRadius * 0.32f))
                         }
                     }
                 }
