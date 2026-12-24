@@ -2853,3 +2853,7 @@ Correzioni avviate sulla stessa PR #58:
 - Il volto Compose è stato corretto sostituendo gli occhi ovali semplici con forme a mandorla, palpebre, sopracciglia variabili per stato, iridi e riflessi. Questo è un primo miglioramento grafico, non equivale ancora a un modello Live2D né alla resa completa di Lumo.
 - Prossimo lavoro richiesto: progettare un vero rig 2D con occhi, palpebre, sopracciglia, pupille, bocca e transizioni espressive coerenti; validare gli stati con prove visive prima di distribuire una nuova APK.
 - La visione camera è distinta dal volto e non usa riconoscimento facciale dell'utente. Il flusso video è avviato soltanto dall'utente.
+### 2026-12-24 — Rifinitura del volto dopo ulteriore feedback
+- Secondo passaggio grafico: variazione più marcata dell'apertura degli occhi per stato (attento, pensieroso, curioso, sorpreso, felice, arrabbiato), direzione dello sguardo dedicata, piega palpebrale e dettagli delle ciglia inferiori, guance colorate negli stati positivi.
+- Camera Home reinserita con consenso e avvio esplicito; singolo scatto e visione Live restano subordinati a sessione vocale attiva.
+- Non dichiarare ancora il risultato equivalente a Lumo: il volto è ancora un disegno Canvas procedurale, non un rig Live2D/mesh con deformazioni continue. Necessaria validazione utente sul dispositivo.
