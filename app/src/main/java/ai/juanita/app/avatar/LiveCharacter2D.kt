@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ fun LiveCharacter2D(
     }
     var drawItems by remember(instance) { mutableStateOf(instance.drawList().toList()) }
     val motionEngine = remember(instance) { LiveFaceMotionEngine() }
+    val currentSpeaking by rememberUpdatedState(isSpeaking)
     var motion by remember(instance) { mutableStateOf(LiveFaceMotionEngine.State()) }
 
     DisposableEffect(instance) {
@@ -87,7 +89,7 @@ fun LiveCharacter2D(
                 instance.advance(delta)
                 val elapsedMs = (frame - firstFrame).coerceAtLeast(0L) / 1_000_000L
                 // Blink and tiny gaze shifts are an independent layer; they never replace the mood clip.
-                motion = motionEngine.step(elapsedMs, speaking = false)
+                motion = motionEngine.step(elapsedMs, speaking = currentSpeaking)
                 drawItems = instance.drawList().toList()
             }
         }
@@ -124,6 +126,13 @@ fun LiveCharacter2D(
                 if (gazePart) {
                     adjustedX += motion.gazeX * 80.0
                     adjustedY += motion.gazeY * 70.0
+                }
+                // Blend the independent speech waveform into the rigged mouth shape.
+                // OpenBone still chooses the expressive mouth attachment; this adds a
+                // subtle continuous opening layer without touching Gemini's audio path.
+                if (slotName == "mouth" && currentSpeaking) {
+                    val mouthScale = 0.82 + motion.mouthOpen.toDouble() * 0.38
+                    adjustedY = pivotY + (adjustedY - pivotY) * mouthScale
                 }
                 return mapPoint(adjustedX, adjustedY)
             }
