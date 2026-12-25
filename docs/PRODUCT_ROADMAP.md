@@ -2941,3 +2941,12 @@ Decisione esplicita dell'utente: affrontare adesso il volto animato, prima di ri
 - Live2D/Cubism resta il riferimento di fedeltà di Lumo, ma Core e modelli hanno licenze distinte; non copiare runtime Core o modelli demo. Rive Free aggiunge uno splash e non rispetta la preferenza free-only; Lottie non offre da solo un rig scheletrico.
 - Requisito vincolante: Juanita e José devono differire nella geometria degli occhi, palpebre e sopracciglia, non soltanto nel colore. Nessun volto umano/capelli/naso/busto nel display OLED.
 - Prossimo step: prototipo OpenBone con due rig originali OLED, policy stato→emozione→clip, livelli separati per blink/gaze/bocca e test automatici. Solo dopo il prototipo si sostituisce il renderer Live; nessun cambiamento al percorso Gemini Live, camera, memoria o firma.
+
+
+## 2026-12-25 — Correzione parlato e test del rig OLED
+
+- La CI sull'head c6a447c0951e40f789660af8b3adab9132966fec ha confermato build release firmata e verifica package/certificato/versione riuscite; il job JVM ha eseguito 161 test e ne ha fallito uno (OledLiveFaceRigTest, controllo della prima attachment della bocca durante un cross-fade). Il preview SVG è stato prodotto e caricato come artifact.
+- Audit del renderer: il parametro isSpeaking non alimentava il livello ritmico del LiveFaceMotionEngine (il chiamante passava sempre false) e la componente mouthOpen non veniva applicata alla geometria. Correzione avviata: stato parlato letto senza riavviare il loop frame; waveform applicata come lieve deformazione verticale della bocca, mentre OpenBone continua a selezionare la forma espressiva e il clip parlato.
+- Test aggiornato per verificare la presenza delle forme open/wide durante la dissolvenza, senza assumere che la prima attachment restituita sia già quella nuova.
+- Il job strumentale API 31 ha fallito durante l'avvio/esecuzione dell'emulatore software TCG; dai log non è possibile attribuire il fallimento a un difetto dell'app. Va ripetuto su una nuova run.
+- Versione candidata successiva: 0.11.45 / versionCode 84. Nessuna APK è pronta finché la nuova CI esatta non supera i test JVM, build, strumentali, modello wake-word e verifica release firmata. Restano obbligatorie le prove fisiche su Note10+ e S22 Ultra.
