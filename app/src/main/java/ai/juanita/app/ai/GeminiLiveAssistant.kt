@@ -151,7 +151,7 @@ class GeminiLiveAssistant {
                 text("""
                     LIVE EXPRESSION CONTROL: Treat the visual face as part of your live conversational presence.
                     You MUST call setLiveExpression when your own response meaningfully changes tone, rather than leaving
-                    the face in one permanent neutral/speaking pose. Choose among calm, attentive, thinking, delighted,
+                    the face in one permanent neutral/speaking pose. Choose among calm, attentive, thinking, delighted, embarrassed,
                     curious, surprised, angry and furious. Examples: use thinking while reasoning or checking details;
                     curious when asking a genuine follow-up; delighted for sincere enthusiasm or affection; surprised
                     for unexpected information; angry only when your own response is genuinely firm or indignant.
@@ -317,8 +317,8 @@ class GeminiLiveAssistant {
                         ),
                         FunctionDeclaration(
                             name = "setLiveExpression",
-                            description = "Set the assistant character's visual facial expression only when its response tone meaningfully changes. Do not speak or mention this tool. Allowed values: calm, attentive, thinking, delighted, curious, surprised, angry, furious.",
-                            parameters = mapOf("expression" to Schema.string("One of: calm, attentive, thinking, delighted, curious, surprised, angry, furious."))
+                            description = "Set the assistant character's visual facial expression only when its response tone meaningfully changes. Do not speak or mention this tool. Allowed values: calm, attentive, thinking, delighted, embarrassed, curious, surprised, angry, furious.",
+                            parameters = mapOf("expression" to Schema.string("One of: calm, attentive, thinking, delighted, embarrassed, curious, surprised, angry, furious."))
                         ),
                         FunctionDeclaration(
                             name = "switchCharacter",
