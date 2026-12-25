@@ -74,10 +74,14 @@ class OledLiveFaceRigTest {
                 .takeIf { it >= 0 } ?: raw.length
             val mouth = raw.substring(mouthStart, mouthEnd)
             assertTrue("$name mouth attachment block is missing", mouthStart >= 0)
-            assertTrue("$name neutral mouth dimensions are too small", ("\"width\": 70" in mouth || "\"width\": 76" in mouth) && "\"height\": 9" in mouth)
+            assertTrue("$name neutral mouth must be a curved vector polygon", "\"neutral\"" in mouth && "\"shape\": \"polygon\"" in mouth)
             assertTrue("$name open mouth dimensions are too small", "\"width\": 46" in mouth && "\"height\": 38" in mouth || "\"width\": 50" in mouth)
             assertTrue("$name round mouth dimensions are too small", "\"width\": 30" in mouth && "\"height\": 40" in mouth || "\"width\": 32" in mouth)
             assertTrue("$name wide mouth is too narrow", "\"width\": 76" in mouth || "\"width\": 82" in mouth)
+            val eyeStart = raw.indexOf("\"s_eye_l\"")
+            val eyeEnd = raw.indexOf("\"s_eye_r\"", eyeStart)
+            val eye = raw.substring(eyeStart, eyeEnd)
+            assertTrue("$name eye contour must use a dense smooth polygon", eye.split(",").size >= 45)
         }
     }
 
