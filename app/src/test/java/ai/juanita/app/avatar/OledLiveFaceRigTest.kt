@@ -69,16 +69,18 @@ class OledLiveFaceRigTest {
     fun mouthShapesAreLargeEnoughToReadOnAnOledDisplay() {
         listOf("juanita", "jose").forEach { name ->
             val raw = File("src/main/assets/characters/${name}_oled.obone").readText()
-            val mouthStart = raw.indexOf("\"s_mouth\"")
+            val attachmentsStart = raw.indexOf("\"attachments\"")
+            val mouthStart = raw.indexOf("\"s_mouth\"", attachmentsStart)
             val mouthEnd = raw.indexOf("\"s_blink", mouthStart)
                 .takeIf { it >= 0 } ?: raw.length
             val mouth = raw.substring(mouthStart, mouthEnd)
             assertTrue("$name mouth attachment block is missing", mouthStart >= 0)
-            assertTrue("$name neutral mouth must be a curved vector polygon", "\"neutral\"" in mouth && "\"shape\": \"polygon\"" in mouth)
+            assertTrue("$name neutral mouth must be a renderable curved vector polygon", "\"neutral\"" in mouth && "\"type\": \"shape\"" in mouth && "\"shape\": \"polygon\"" in mouth)
+            assertTrue("$name neutral mouth must have readable bounds", "\"width\": ${if (name == "juanita") 76 else 80}" in mouth && "\"height\": 5" in mouth)
             assertTrue("$name open mouth dimensions are too small", "\"width\": 46" in mouth && "\"height\": 38" in mouth || "\"width\": 50" in mouth)
             assertTrue("$name round mouth dimensions are too small", "\"width\": 30" in mouth && "\"height\": 40" in mouth || "\"width\": 32" in mouth)
             assertTrue("$name wide mouth is too narrow", "\"width\": 76" in mouth || "\"width\": 82" in mouth)
-            val eyeStart = raw.indexOf("\"s_eye_l\"")
+            val eyeStart = raw.indexOf("\"s_eye_l\"", attachmentsStart)
             val eyeEnd = raw.indexOf("\"s_eye_r\"", eyeStart)
             val eye = raw.substring(eyeStart, eyeEnd)
             assertTrue("$name eye contour must use a dense smooth polygon", eye.split(",").size >= 45)
