@@ -112,6 +112,7 @@ fun LiveExpressionScreen(
                             mood == FaceMood.SURPRISED -> "OH, NON ME L'ASPETTAVO"
                             mood == FaceMood.ATTENTIVE -> "TI STO ASCOLTANDO"
                             mood == FaceMood.DELIGHTED -> "MI PIACE QUELLO CHE DICI"
+                            mood == FaceMood.EMBARRASSED -> "MI FAI ARROSSIRE"
                             mood == FaceMood.ANGRY -> "SONO IRRITATA"
                             mood == FaceMood.FURIOUS -> "SONO MOLTO ARRABBIATA"
                             mood == FaceMood.CALM -> if (isStopping) "CHIUSURA DELLA CONVERSAZIONE" else "PRONTA QUANDO VUOI"
@@ -147,7 +148,7 @@ fun LiveExpressionScreen(
                     Text(connectionStatus, color = Color(0xFFB9BBC1), fontSize = 12.sp)
                     TextButton(onClick = { showCameraPanel = !showCameraPanel }) {
                         Text(
-                            if (showCameraPanel) "Torna al volto" else "Mostra qualcosa a Juanita",
+                            if (showCameraPanel) "Torna al volto" else "Mostra qualcosa a $characterName",
                             color = Color(0xFFE4BD69)
                         )
                     }
