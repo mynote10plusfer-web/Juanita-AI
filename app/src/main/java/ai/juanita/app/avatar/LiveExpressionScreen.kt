@@ -59,7 +59,7 @@ fun LiveExpressionScreen(
         "curious" -> FaceMood.CURIOUS
         "surprised" -> FaceMood.SURPRISED
         "speaking" -> FaceMood.SPEAKING
-        "delighted", "happy", "felice", "affectionate", "love" -> FaceMood.DELIGHTED
+        "delighted", "happy", "felice", "love" -> FaceMood.DELIGHTED
         "embarrassed", "imbarazzata", "shy" -> FaceMood.EMBARRASSED
         "angry", "annoyed", "arrabbiata", "anger" -> FaceMood.ANGRY
         "furious", "furiosa", "rage" -> FaceMood.FURIOUS
