@@ -25,6 +25,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.runtime.withFrameNanos
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -181,44 +183,26 @@ private fun ExpressiveFace(
     modifier: Modifier = Modifier
 ) {
     val transition = rememberInfiniteTransition(label = "live-face")
-    val blink by transition.animateFloat(
-        initialValue = 1f,
-        targetValue = 0.07f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 125, delayMillis = 2800),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "eye-blink"
-    )
+    val motionEngine = remember { LiveFaceMotionEngine() }
+    var motionState by remember { mutableStateOf(LiveFaceMotionEngine.State()) }
+    LaunchedEffect(isSpeaking) {
+        while (true) {
+            withFrameNanos { frameNanos ->
+                motionState = motionEngine.step(frameNanos / 1_000_000L, isSpeaking)
+            }
+        }
+    }
     val breathe by transition.animateFloat(
         initialValue = 0.96f,
         targetValue = 1.04f,
         animationSpec = infiniteRepeatable(tween(1900), RepeatMode.Reverse),
         label = "face-breathing"
     )
-    val talk by transition.animateFloat(
-        initialValue = 0.12f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(260), RepeatMode.Reverse),
-        label = "mouth-speaking"
-    )
     val flame by transition.animateFloat(
         initialValue = 0.72f,
         targetValue = 1.12f,
         animationSpec = infiniteRepeatable(tween(360), RepeatMode.Reverse),
         label = "anger-flame"
-    )
-    val gazeX by transition.animateFloat(
-        initialValue = -0.035f,
-        targetValue = 0.035f,
-        animationSpec = infiniteRepeatable(tween(2400), RepeatMode.Reverse),
-        label = "eye-gaze"
-    )
-    val gazeY by transition.animateFloat(
-        initialValue = 0.018f,
-        targetValue = -0.018f,
-        animationSpec = infiniteRepeatable(tween(1700), RepeatMode.Reverse),
-        label = "eye-gaze-vertical"
     )
 
     val baseColor = if (isMasculine) Color(0xFF9CC7E8) else Color(0xFFE8B7C7)
@@ -274,12 +258,12 @@ private fun ExpressiveFace(
             val spacing = unit * 0.27f
             val eyeY = cy - unit * 0.12f
             val eyeW = unit * 0.14f * breathe
-            val eyeH = unit * 0.18f * eyeScale * blink.coerceIn(0.06f, 1f)
+            val eyeH = unit * 0.18f * eyeScale * motionState.blink
             val pupilShiftY = when (mood) {
                 FaceMood.THINKING -> -unit * 0.035f
                 FaceMood.ATTENTIVE -> unit * 0.012f
                 FaceMood.SURPRISED -> -unit * 0.012f
-                else -> unit * gazeY
+                else -> unit * motionState.gazeY
             }
             val stroke = unit * if (isMasculine) 0.018f else 0.015f
 
@@ -359,9 +343,9 @@ private fun ExpressiveFace(
                         }
                         drawPath(brow, faceColor, style = Stroke(stroke * 1.65f, cap = StrokeCap.Round))
 
-                        if (blink > 0.35f) {
+                        if (motionState.blink > 0.35f) {
                             val pupil = Offset(
-                                center.x + unit * gazeX * if (mood == FaceMood.THINKING) 1.8f else 1f,
+                                center.x + unit * motionState.gazeX * if (mood == FaceMood.THINKING) 1.8f else 1f,
                                 center.y + pupilShiftY
                             )
                             val irisRadius = unit * 0.030f
@@ -414,7 +398,7 @@ private fun ExpressiveFace(
             val mouth = Path()
             // Blend mouth opening and curve across mood changes instead of snapping
             // between unrelated shapes. The speaking pulse is transcript-timed, not phoneme sync.
-            val openHeight = unit * (0.025f + 0.075f * talk) * speakingAmount
+            val openHeight = unit * (0.018f + 0.105f * motionState.mouthOpen) * speakingAmount
             if (speakingAmount > 0.015f) {
                 drawOval(
                     color = faceColor,
