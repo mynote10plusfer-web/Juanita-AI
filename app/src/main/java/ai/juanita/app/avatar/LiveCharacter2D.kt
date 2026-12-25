@@ -19,8 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
-import com.openbone.runtime.DrawItem
 import com.openbone.runtime.OpenBoneInstance
 import com.openbone.runtime.data.DocumentLoader
 import com.openbone.runtime.data.OpenBoneDocument
@@ -38,12 +38,10 @@ fun LiveCharacter2D(
     isSpeaking: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val assetName = if (isMasculine) "characters/jose.obone" else "characters/juanita.obone"
-    val document = remember(assetName) {
-        runCatching {
-            val context = androidx.compose.ui.platform.LocalContext.current
-            context.assets.open(assetName).use { DocumentLoader.load(it.readBytes()) }
-        }.getOrNull()
+    val document = remember(context, assetName) {
+        runCatching { context.assets.open(assetName).use { DocumentLoader.load(it.readBytes()) } }.getOrNull()
     }
     val instance = remember(document) { document?.let { OpenBoneInstance(it, null) } }
     val expression = when (mood.lowercase()) {
