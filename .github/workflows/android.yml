@@ -41,6 +41,14 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Install Android SDK 36 platform for OpenBone
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n1)"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+
       - name: Build debug variant for CI tests only
         run: gradle --no-daemon :app:assembleDebug
 
@@ -127,6 +135,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+
+      - name: Install Android SDK 36 platform for OpenBone
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n1)"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Run instrumentation tests on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
