@@ -1,35 +1,30 @@
 package ai.juanita.app.avatar
 
-import android.graphics.Canvas as AndroidCanvas
-import android.graphics.Paint
-import android.graphics.Path
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.sp
-import com.openbone.runtime.OpenBoneInstance
-import com.openbone.runtime.data.DocumentLoader
-import com.openbone.runtime.data.OpenBoneDocument
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import kotlin.math.min
+import kotlin.math.sin
 
 /**
- * Plays a layered OpenBone skeleton. Canvas is only the generic renderer for the
- * rig's draw-list geometry; facial features, bones, expression poses and animation
- * clips live in the two .obone character assets, not in drawing code here.
+ * Reliable native Compose renderer for the Live face.
+ *
+ * The OpenBone prototype remains in the project for later validation, but the
+ * active call UI deliberately uses this self-contained renderer so a rig/asset
+ * loading issue can never leave the user with a blank black call screen.
  */
 @Composable
 fun LiveCharacter2D(
@@ -38,128 +33,177 @@ fun LiveCharacter2D(
     isSpeaking: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val assetName = if (isMasculine) "characters/jose.obone" else "characters/juanita.obone"
-    val document = remember(context, assetName) {
-        runCatching { context.assets.open(assetName).use { DocumentLoader.load(it.readBytes()) } }.getOrNull()
-    }
-    val instance = remember(document) { document?.let { OpenBoneInstance(it, null) } }
-    val expression = when (mood.lowercase()) {
-        "furious", "angry" -> "annoyed"
-        "delighted", "happy" -> "delighted"
-        "speaking" -> "calm"
-        else -> mood.lowercase()
-    }.let {
-        if (it in setOf("calm", "attentive", "thinking", "curious", "surprised", "delighted", "embarrassed", "annoyed")) it
-        else "calm"
-    }
-    val animation = if (isSpeaking) "${expression}_speaking" else expression
-
-    LaunchedEffect(instance, animation) {
-        instance?.play(animation, true)
-        instance?.advance(0.0)
-    }
-    DisposableEffect(instance) {
-        onDispose { instance?.dispose() }
-    }
-
-    var frameTick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(instance) {
-        val player = instance ?: return@LaunchedEffect
-        var previousFrame = 0L
-        while (true) {
-            withFrameNanos { now ->
-                if (previousFrame != 0L) {
-                    val delta = ((now - previousFrame) / 1_000_000_000.0).coerceIn(0.0, 0.1)
-                    player.advance(delta)
-                }
-                previousFrame = now
-                frameTick++
+    val transition = rememberInfiniteTransition(label = "live-face")
+    val blink by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(180, delayMillis = 2600), RepeatMode.Reverse),
+        label = "blink"
+    )
+    val breath by transition.animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2100), RepeatMode.Reverse),
+        label = "breath"
+    )
+    val talk by transition.animateFloat(
+        initialValue = 0.12f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(170, delayMillis = 30), RepeatMode.Reverse),
+        label = "talk"
+    )
+    Canvas(modifier = modifier) {
+        val scale = min(size.width / 320f, size.height / 390f).coerceAtLeast(0.1f)
+        val dx = (size.width - 320f * scale) / 2f
+        val dy = (size.height - 390f * scale) / 2f
+        withTransform({
+            translate(dx, dy)
+            scale(scale, scale, pivot = Offset.Zero)
+        }) {
+            val skin = if (isMasculine) Color(0xFFD6A783) else Color(0xFFE7B99E)
+            val skinShadow = if (isMasculine) Color(0xFFB77F62) else Color(0xFFC98E79)
+            val hair = if (isMasculine) Color(0xFF302820) else Color(0xFF34231F)
+            val eyeWhite = Color(0xFFFFF8F1)
+            val iris = if (isMasculine) Color(0xFF594638) else Color(0xFF684333)
+            val ink = Color(0xFF29201F)
+            val gold = Color(0xFFE4BD69)
+            val m = mood.lowercase()
+            val angry = m == "angry" || m == "furious"
+            val delighted = m == "delighted" || m == "happy"
+            val surprised = m == "surprised"
+            val thinking = m == "thinking"
+            val curious = m == "curious"
+            val embarrassed = m == "embarrassed"
+            val eyeOpen = when {
+                surprised -> 1f
+                angry || m == "furious" -> 0.72f
+                else -> (1f - blink * 0.92f).coerceAtLeast(0.08f)
             }
-        }
-    }
+            val eyeY = 166f
+            val eyeHeight = 24f * eyeOpen
+            val mouthOpen = if (isSpeaking) (0.18f + talk * 0.42f) else when {
+                surprised -> 0.48f
+                delighted -> 0.16f
+                angry -> 0.06f
+                else -> 0.025f
+            }
 
-    if (document == null || instance == null) {
-        Box(modifier, contentAlignment = Alignment.Center) {
-            Text("Personaggio 2D non disponibile", color = Color.LightGray, fontSize = 12.sp)
-        }
-    } else {
-        RigDrawSurface(
-            document = document,
-            instance = instance,
-            frameTick = frameTick,
-            modifier = modifier
-        )
-    }
-}
+            // Neck and shoulders keep the face grounded without making it cartoon-like.
+            drawRoundRect(skinShadow, Offset(132f, 294f + breath * 1.2f), Size(56f, 72f), androidx.compose.ui.geometry.CornerRadius(18f))
+            drawOval(Color(0xFF17191E), Offset(55f, 326f), Size(210f, 95f))
+            val shoulderPath = Path().apply {
+                moveTo(112f, 326f); quadraticTo(160f, 302f, 208f, 326f)
+                lineTo(266f, 390f); lineTo(54f, 390f); close()
+            }
+            drawPath(shoulderPath, if (isMasculine) Color(0xFF343B46) else Color(0xFF3B3445))
 
-@Composable
-private fun RigDrawSurface(
-    document: OpenBoneDocument,
-    instance: OpenBoneInstance,
-    frameTick: Int,
-    modifier: Modifier
-) {
-    val fill = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL } }
-    val stroke = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND } }
-    Canvas(modifier = modifier.fillMaxSize()) {
-        @Suppress("UNUSED_EXPRESSION")
-        frameTick
-        val canvas = drawContext.canvas.nativeCanvas
-        val save = canvas.save()
-        val artWidth = document.width.toFloat().coerceAtLeast(1f)
-        val artHeight = document.height.toFloat().coerceAtLeast(1f)
-        val scale = min(size.width / artWidth, size.height / artHeight)
-        canvas.translate(size.width / 2f, size.height / 2f)
-        canvas.scale(scale, -scale)
-        canvas.translate(-document.originX.toFloat(), -document.originY.toFloat())
+            // Ears and face silhouette.
+            drawOval(skinShadow, Offset(75f, 166f), Size(28f, 55f))
+            drawOval(skinShadow, Offset(217f, 166f), Size(28f, 55f))
+            drawOval(skin, Offset(84f, 62f + breath), Size(152f, 248f))
+            drawOval(Color(0x14FFFFFF), Offset(96f, 76f), Size(128f, 218f))
 
-        instance.drawList().forEach { item ->
-            if (item.attachment?.type != "shape" || item.vertices.isEmpty() || item.indices.isEmpty()) return@forEach
-            val vertices = FloatArray(item.vertices.size) { item.vertices[it].toFloat() }
-            val indices = ShortArray(item.indices.size) { item.indices[it].toShort() }
-            fill.color = item.color.toAndroidColor()
-            fill.xfermode = null
-            canvas.drawVertices(
-                AndroidCanvas.VertexMode.TRIANGLES,
-                vertices.size / 2,
-                vertices,
-                0,
-                null,
-                0,
-                null,
-                0,
-                indices,
-                0,
-                indices.size,
-                fill
-            )
-            item.stroke?.let { outline ->
-                val points = outline.outline
-                if (points.size >= 4) {
-                    val path = Path()
-                    path.moveTo(points[0].toFloat(), points[1].toFloat())
-                    var index = 2
-                    while (index + 1 < points.size) {
-                        path.lineTo(points[index].toFloat(), points[index + 1].toFloat())
-                        index += 2
+            // Hair cap and side locks.
+            val hairPath = Path().apply {
+                moveTo(83f, 163f); cubicTo(68f, 76f, 104f, 35f, 160f, 36f)
+                cubicTo(222f, 35f, 251f, 83f, 237f, 165f)
+                cubicTo(222f, 130f, 218f, 103f, 203f, 91f)
+                cubicTo(171f, 116f, 123f, 112f, 96f, 145f)
+                close()
+            }
+            drawPath(hairPath, hair)
+            drawOval(hair, Offset(78f, 122f), Size(20f, 112f))
+            drawOval(hair, Offset(222f, 122f), Size(20f, 112f))
+            if (!isMasculine) {
+                val fringe = Path().apply {
+                    moveTo(87f, 120f); cubicTo(104f, 48f, 185f, 42f, 229f, 105f)
+                    cubicTo(194f, 91f, 168f, 118f, 137f, 105f)
+                    cubicTo(118f, 101f, 104f, 111f, 87f, 120f); close()
+                }
+                drawPath(fringe, hair)
+            }
+
+            // Cheek warmth, subtle and only when appropriate.
+            if (delighted || embarrassed) {
+                val blush = if (embarrassed) Color(0x66D86D72) else Color(0x44D97870)
+                drawOval(blush, Offset(99f, 216f), Size(34f, 13f))
+                drawOval(blush, Offset(187f, 216f), Size(34f, 13f))
+            }
+
+            // Brows: their angle and height carry most of the readable emotion.
+            val browStroke = Stroke(width = 5.5f, cap = StrokeCap.Round)
+            val leftBrow = Path().apply {
+                if (angry) { moveTo(108f, 132f); quadraticTo(128f, 119f, 146f, 137f) }
+                else if (surprised) { moveTo(108f, 119f); quadraticTo(128f, 108f, 146f, 119f) }
+                else if (thinking || curious) { moveTo(108f, 128f); quadraticTo(126f, 113f, 146f, 127f) }
+                else { moveTo(108f, 128f); quadraticTo(127f, 120f, 146f, 128f) }
+            }
+            val rightBrow = Path().apply {
+                if (angry) { moveTo(174f, 137f); quadraticTo(193f, 119f, 212f, 132f) }
+                else if (surprised) { moveTo(174f, 119f); quadraticTo(194f, 108f, 212f, 119f) }
+                else if (curious) { moveTo(174f, 123f); quadraticTo(194f, 110f, 212f, 126f) }
+                else { moveTo(174f, 128f); quadraticTo(193f, 120f, 212f, 128f) }
+            }
+            drawPath(leftBrow, ink, style = browStroke)
+            drawPath(rightBrow, ink, style = browStroke)
+
+            // Almond-shaped eyes, irises, pupils and catchlights.
+            listOf(126f, 194f).forEachIndexed { index, cx ->
+                val eye = Path().apply {
+                    moveTo(cx - 23f, eyeY)
+                    quadraticTo(cx, eyeY - eyeHeight, cx + 23f, eyeY)
+                    quadraticTo(cx, eyeY + eyeHeight * 0.78f, cx - 23f, eyeY)
+                    close()
+                }
+                drawPath(eye, eyeWhite)
+                if (eyeOpen > 0.16f) {
+                    val gaze = when {
+                        thinking -> if (index == 0) -3f else -2f
+                        curious -> if (index == 0) 3f else 4f
+                        else -> 0f
                     }
-                    path.close()
-                    stroke.color = outline.color.toAndroidColor()
-                    stroke.strokeWidth = outline.width.toFloat()
-                    stroke.xfermode = null
-                    canvas.drawPath(path, stroke)
+                    drawCircle(iris, 9.5f * eyeOpen, Offset(cx + gaze, eyeY + 1f))
+                    drawCircle(ink, 5f * eyeOpen, Offset(cx + gaze, eyeY + 1f))
+                    drawCircle(Color.White, 2.8f * eyeOpen, Offset(cx + gaze - 3f, eyeY - 4f))
+                }
+                val lid = Path().apply {
+                    moveTo(cx - 23f, eyeY); quadraticTo(cx, eyeY - eyeHeight, cx + 23f, eyeY)
+                }
+                drawPath(lid, ink, style = Stroke(width = 2.2f, cap = StrokeCap.Round))
+            }
+
+            // Nose bridge and soft tip.
+            val nose = Path().apply {
+                moveTo(160f, 174f); quadraticTo(153f, 202f, 149f, 211f)
+                quadraticTo(160f, 220f, 171f, 211f)
+            }
+            drawPath(nose, skinShadow.copy(alpha = 0.78f), style = Stroke(width = 2.5f, cap = StrokeCap.Round))
+            drawLine(skinShadow.copy(alpha = 0.65f), 153f, 214f, 158f, 216f, 1.8f)
+            drawLine(skinShadow.copy(alpha = 0.65f), 162f, 216f, 167f, 214f, 1.8f)
+
+            // Mouth changes shape with mood and with the Live speaking signal.
+            val mouth = Path().apply {
+                if (mouthOpen > 0.12f) {
+                    moveTo(137f, 250f)
+                    quadraticTo(160f, 250f - mouthOpen * 12f, 183f, 250f)
+                    quadraticTo(160f, 258f + mouthOpen * 25f, 137f, 250f)
+                    close()
+                } else if (angry) {
+                    moveTo(139f, 257f); quadraticTo(160f, 249f, 181f, 257f)
+                } else if (delighted) {
+                    moveTo(137f, 247f); cubicTo(149f, 270f, 171f, 270f, 183f, 247f)
+                } else {
+                    moveTo(141f, 254f); quadraticTo(160f, if (embarrassed) 262f else 259f, 179f, 254f)
                 }
             }
-        }
-        canvas.restoreToCount(save)
-    }
-}
+            if (mouthOpen > 0.12f) drawPath(mouth, Color(0xFF632F35))
+            drawPath(mouth, if (mouthOpen > 0.12f) Color(0xFF8F4A4D) else ink, style = Stroke(width = 3f, cap = StrokeCap.Round))
+            if (mouthOpen > 0.12f) {
+                drawArc(Color(0xFFFFD8CF), 8f, 164f, false, Offset(143f, 251f), Size(34f, 8f), style = Stroke(width = 2f))
+            }
 
-private fun DoubleArray.toAndroidColor(): Int {
-    val red = (getOrElse(0) { 0.0 }.coerceIn(0.0, 1.0) * 255).toInt()
-    val green = (getOrElse(1) { 0.0 }.coerceIn(0.0, 1.0) * 255).toInt()
-    val blue = (getOrElse(2) { 0.0 }.coerceIn(0.0, 1.0) * 255).toInt()
-    val alpha = (getOrElse(3) { 1.0 }.coerceIn(0.0, 1.0) * 255).toInt()
-    return android.graphics.Color.argb(alpha, red, green, blue)
+            // Small gold glint gives the face a consistent visual anchor.
+            drawCircle(gold.copy(alpha = 0.65f), 2.2f, Offset(160f, 288f))
+        }
+    }
 }
