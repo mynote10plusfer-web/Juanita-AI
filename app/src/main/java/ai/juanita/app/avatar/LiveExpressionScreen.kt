@@ -29,7 +29,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
 /**
- * Full-screen Live character view. Expression is supplied by the conversation layer and rendered by a rigged 2D asset;
+ * Full-screen Live character view. Conversation state and expression hints drive a native animated face;
  * no camera, image storage, biometric identification, or user-emotion inference is used.
  */
 @Composable
