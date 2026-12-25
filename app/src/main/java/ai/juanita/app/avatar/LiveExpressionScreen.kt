@@ -44,7 +44,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.withFrameNanos
 import kotlin.math.min
-import kotlin.math.sin
 
 /**
  * Local animated expression face. Expression is supplied by the conversation layer;
