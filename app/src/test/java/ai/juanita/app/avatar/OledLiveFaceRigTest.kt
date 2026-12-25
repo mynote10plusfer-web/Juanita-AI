@@ -128,4 +128,35 @@ class OledLiveFaceRigTest {
             instance.dispose()
         }
     }
+
+    @Test
+    fun everyEmotionAnimatesIndependentEyeLidsAndEyebrows() {
+        listOf("juanita", "jose").forEach { name ->
+            val document = load(name)
+            moods.forEach { mood ->
+                val animation = document.animations.first { it.name == mood }
+                val speaking = document.animations.first { it.name == "${mood}_speaking" }
+                listOf(animation, speaking).forEach { clip ->
+                    listOf("b_eye_l", "b_eye_r").forEach { eye ->
+                        val values = clip.timelines.first {
+                            it.target == "bone" && it.id == eye && it.property == "scaleY"
+                        }.keys.map { it.value as Number }.map { it.toDouble() }
+                        assertTrue("$name/${clip.name}: $eye must animate, not stay frozen", values.size >= 5 && values.maxOrNull()!! - values.minOrNull()!! > 0.005)
+                    }
+                    listOf("b_brow_l", "b_brow_r").forEach { brow ->
+                        val values = clip.timelines.first {
+                            it.target == "bone" && it.id == brow && it.property == "rotation"
+                        }.keys.map { it.value as Number }.map { it.toDouble() }
+                        assertTrue("$name/${clip.name}: $brow animation curve missing", values.size >= 5)
+                        if (mood != "calm") assertTrue("$name/${clip.name}: $brow must express the mood", values.any { kotlin.math.abs(it) >= 3.0 })
+                    }
+                }
+            }
+            val surprised = document.animations.first { it.name == "surprised" }
+                .timelines.first { it.id == "b_eye_l" && it.property == "scaleY" }.keys[2].value as Number
+            val furious = document.animations.first { it.name == "furious" }
+                .timelines.first { it.id == "b_eye_l" && it.property == "scaleY" }.keys[2].value as Number
+            assertTrue("$name surprise must open the eyes wider than fury", surprised.toDouble() > furious.toDouble())
+        }
+    }
 }
