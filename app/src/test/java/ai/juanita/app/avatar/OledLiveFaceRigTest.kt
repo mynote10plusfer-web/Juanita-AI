@@ -11,7 +11,8 @@ import java.io.File
 class OledLiveFaceRigTest {
     private val moods = listOf(
         "calm", "attentive", "thinking", "curious", "surprised",
-        "delighted", "affectionate", "embarrassed", "annoyed", "sad", "concerned"
+        "delighted", "affectionate", "embarrassed", "annoyed", "sad", "concerned",
+        "perplexed", "disappointed", "angry", "furious"
     )
 
     private fun load(name: String) = DocumentLoader.load(
