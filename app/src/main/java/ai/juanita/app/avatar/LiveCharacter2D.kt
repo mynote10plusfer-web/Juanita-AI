@@ -1,10 +1,6 @@
 package ai.juanita.app.avatar
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -25,11 +21,9 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import kotlin.math.min
 
 /**
- * Reliable native Compose renderer for the Live face.
- *
- * The OpenBone prototype remains in the project for later validation, but the
- * active call UI deliberately uses this self-contained renderer so a rig/asset
- * loading issue can never leave the user with a blank black call screen.
+ * Lumo-inspired digital display face: pure black screen, luminous eyes and a
+ * separately expressive mouth. No human head, skin, hair, nose or body.
+ * Motion is visual-only; mouth movement is approximate, not phoneme-synchronised.
  */
 @Composable
 fun LiveCharacter2D(
@@ -38,13 +32,6 @@ fun LiveCharacter2D(
     isSpeaking: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val transition = rememberInfiniteTransition(label = "live-face")
-    val breath by transition.animateFloat(
-        initialValue = -1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2100), RepeatMode.Reverse),
-        label = "breath"
-    )
     val motionEngine = remember { LiveFaceMotionEngine() }
     var motion by remember { mutableStateOf(LiveFaceMotionEngine.State()) }
     LaunchedEffect(motionEngine, isSpeaking) {
@@ -57,197 +44,196 @@ fun LiveCharacter2D(
             }
         }
     }
+
     val m = mood.lowercase()
+    val happy = m == "delighted" || m == "happy" || m == "affectionate"
     val angry = m == "angry" || m == "furious"
-    val delighted = m == "delighted" || m == "happy"
+    val sad = m == "sad" || m == "disappointed" || m == "concerned"
     val surprised = m == "surprised"
+    val curious = m == "curious" || m == "perplexed"
     val thinking = m == "thinking"
-    val curious = m == "curious"
-    val affectionate = m == "affectionate"
-    val perplexed = m == "perplexed"
-    val disappointed = m == "disappointed" || m == "sad"
-    val concerned = m == "concerned"
     val embarrassed = m == "embarrassed"
-    val eyeExpression by animateFloatAsState(
+    val attentive = m == "attentive" || m == "calm"
+
+    val eyeScale by animateFloatAsState(
         targetValue = when {
-            surprised -> 1.22f
-            angry -> 0.78f
+            surprised -> 1.28f
+            happy -> 0.72f
+            angry -> 0.68f
+            sad -> 0.82f
             thinking -> 0.88f
-            curious -> 1.08f
-            perplexed -> 0.96f
-            concerned -> 0.92f
+            curious -> 1.12f
+            embarrassed -> 0.78f
             else -> 1f
         },
-        animationSpec = tween(260),
-        label = "eye-expression"
+        animationSpec = tween(220),
+        label = "digital-eye-scale"
     )
-    val browLift by animateFloatAsState(
+    val eyeTilt by animateFloatAsState(
         targetValue = when {
-            surprised -> -11f
-            angry -> 7f
-            thinking -> -4f
-            curious -> -7f
-            perplexed -> -5f
-            concerned -> -7f
-            disappointed -> 5f
-            delighted || affectionate -> -3f
+            angry -> 0.22f
+            sad -> -0.10f
+            curious -> 0.08f
             else -> 0f
         },
-        animationSpec = tween(280),
-        label = "brow-expression"
+        animationSpec = tween(240),
+        label = "digital-eye-tilt"
     )
-    val smile by animateFloatAsState(
+    val mouthSmile by animateFloatAsState(
         targetValue = when {
-            delighted || affectionate -> 1f
+            happy -> 1f
             embarrassed -> 0.45f
-            angry -> -0.75f
-            disappointed -> -0.55f
+            sad -> -0.85f
+            angry -> -1f
+            curious -> 0.1f
             else -> 0f
         },
-        animationSpec = tween(320),
-        label = "mouth-expression"
+        animationSpec = tween(260),
+        label = "digital-mouth-expression"
     )
+
+    // Juanita uses a vivid ice-blue glow; José a slightly cooler cyan.
+    val glow = if (isMasculine) Color(0xFF55E8FF) else Color(0xFF62B8FF)
+    val bright = if (isMasculine) Color(0xFFB7F8FF) else Color(0xFFD8F0FF)
+    val dark = Color(0xFF02050B)
+
     Canvas(modifier = modifier) {
-        val scale = min(size.width / 320f, size.height / 390f).coerceAtLeast(0.1f)
-        val dx = (size.width - 320f * scale) / 2f
-        val dy = (size.height - 390f * scale) / 2f
+        val scale = min(size.width / 360f, size.height / 270f).coerceAtLeast(0.1f)
+        val dx = (size.width - 360f * scale) / 2f
+        val dy = (size.height - 270f * scale) / 2f
         withTransform({
             translate(dx, dy)
             scale(scale, scale, pivot = Offset.Zero)
         }) {
-            val skin = if (isMasculine) Color(0xFFD6A783) else Color(0xFFE7B99E)
-            val skinShadow = if (isMasculine) Color(0xFFB77F62) else Color(0xFFC98E79)
-            val hair = if (isMasculine) Color(0xFF302820) else Color(0xFF34231F)
-            val eyeWhite = Color(0xFFFFF8F1)
-            val iris = if (isMasculine) Color(0xFF594638) else Color(0xFF684333)
-            val ink = Color(0xFF29201F)
-            val gold = Color(0xFFE4BD69)
-            val eyeOpen = (motion.blink * eyeExpression).coerceIn(0.06f, 1.28f)
-            val eyeY = 166f
-            val eyeHeight = 24f * eyeOpen
-            val mouthOpen = if (isSpeaking) (0.08f + motion.mouthOpen * 0.72f) else when {
-                surprised -> 0.48f
-                delighted -> 0.16f
-                angry -> 0.06f
-                else -> 0.025f
-            }
+            // The whole component is a black digital display, not a human face.
+            drawRoundRect(
+                color = Color(0xFF010207),
+                topLeft = Offset(5f, 5f),
+                size = Size(350f, 260f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(34f)
+            )
+            drawRoundRect(
+                color = glow.copy(alpha = 0.10f),
+                topLeft = Offset(6f, 6f),
+                size = Size(348f, 258f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(33f),
+                style = Stroke(width = 1.2f)
+            )
 
-            // Neck and shoulders keep the face grounded without making it cartoon-like.
-            drawRoundRect(skinShadow, Offset(132f, 294f + breath * 1.2f), Size(56f, 72f), androidx.compose.ui.geometry.CornerRadius(18f))
-            drawOval(Color(0xFF17191E), Offset(55f, 326f), Size(210f, 95f))
-            val shoulderPath = Path().apply {
-                moveTo(112f, 326f); quadraticTo(160f, 302f, 208f, 326f)
-                lineTo(266f, 390f); lineTo(54f, 390f); close()
-            }
-            drawPath(shoulderPath, if (isMasculine) Color(0xFF343B46) else Color(0xFF3B3445))
+            val blink = motion.blink.coerceIn(0.06f, 1f)
+            val leftX = 112f + motion.gazeX * 100f
+            val rightX = 248f + motion.gazeX * 100f
+            val eyeY = 108f + motion.gazeY * 55f
+            val radiusX = 39f * eyeScale
+            val radiusY = 43f * eyeScale * blink
 
-            // Ears and face silhouette.
-            drawOval(skinShadow, Offset(75f, 166f), Size(28f, 55f))
-            drawOval(skinShadow, Offset(217f, 166f), Size(28f, 55f))
-            drawOval(skin, Offset(84f, 62f + breath), Size(152f, 248f))
-            drawOval(Color(0x14FFFFFF), Offset(96f, 76f), Size(128f, 218f))
-
-            // Hair cap and side locks.
-            val hairPath = Path().apply {
-                moveTo(83f, 163f); cubicTo(68f, 76f, 104f, 35f, 160f, 36f)
-                cubicTo(222f, 35f, 251f, 83f, 237f, 165f)
-                cubicTo(222f, 130f, 218f, 103f, 203f, 91f)
-                cubicTo(171f, 116f, 123f, 112f, 96f, 145f)
-                close()
-            }
-            drawPath(hairPath, hair)
-            drawOval(hair, Offset(78f, 122f), Size(20f, 112f))
-            drawOval(hair, Offset(222f, 122f), Size(20f, 112f))
-            if (!isMasculine) {
-                val fringe = Path().apply {
-                    moveTo(87f, 120f); cubicTo(104f, 48f, 185f, 42f, 229f, 105f)
-                    cubicTo(194f, 91f, 168f, 118f, 137f, 105f)
-                    cubicTo(118f, 101f, 104f, 111f, 87f, 120f); close()
-                }
-                drawPath(fringe, hair)
-            }
-
-            // Cheek warmth, subtle and only when appropriate.
-            if (delighted || affectionate || embarrassed) {
-                val blush = if (embarrassed) Color(0x66D86D72) else Color(0x44D97870)
-                drawOval(blush, Offset(99f, 216f), Size(34f, 13f))
-                drawOval(blush, Offset(187f, 216f), Size(34f, 13f))
-            }
-
-            // Brows: their angle and height carry most of the readable emotion.
-            val browStroke = Stroke(width = 5.5f, cap = StrokeCap.Round)
-            val leftBrow = Path().apply {
-                if (angry) { moveTo(108f, 132f); quadraticTo(128f, 119f + browLift, 146f, 137f + browLift) }
-                else if (surprised) { moveTo(108f, 119f); quadraticTo(128f, 108f + browLift, 146f, 119f + browLift) }
-                else if (thinking || curious) { moveTo(108f, 128f); quadraticTo(126f, 113f + browLift, 146f, 127f + browLift) }
-                else { moveTo(108f, 128f); quadraticTo(127f, 120f + browLift, 146f, 128f + browLift) }
-            }
-            val rightBrow = Path().apply {
-                if (angry) { moveTo(174f, 137f); quadraticTo(193f, 119f + browLift, 212f, 132f + browLift) }
-                else if (surprised) { moveTo(174f, 119f); quadraticTo(194f, 108f + browLift, 212f, 119f + browLift) }
-                else if (curious) { moveTo(174f, 123f); quadraticTo(194f, 110f + browLift, 212f, 126f + browLift) }
-                else { moveTo(174f, 128f); quadraticTo(193f, 120f + browLift, 212f, 128f + browLift) }
-            }
-            drawPath(leftBrow, ink, style = browStroke)
-            drawPath(rightBrow, ink, style = browStroke)
-
-            // Almond-shaped eyes, irises, pupils and catchlights.
-            listOf(126f, 194f).forEachIndexed { index, cx ->
-                val eye = Path().apply {
-                    moveTo(cx - 23f, eyeY)
-                    quadraticTo(cx, eyeY - eyeHeight, cx + 23f, eyeY)
-                    quadraticTo(cx, eyeY + eyeHeight * 0.78f, cx - 23f, eyeY)
+            fun drawRoundEye(cx: Float, tilt: Float) {
+                val center = Offset(cx, eyeY)
+                // Soft neon halo, layered to avoid requiring bitmap blur effects.
+                drawCircle(glow.copy(alpha = 0.07f), radiusX * 1.55f, center)
+                drawCircle(glow.copy(alpha = 0.13f), radiusX * 1.30f, center)
+                val eyePath = Path().apply {
+                    moveTo(cx - radiusX, eyeY)
+                    quadraticTo(cx - radiusX * 0.82f, eyeY - radiusY * (1f - tilt), cx, eyeY - radiusY)
+                    quadraticTo(cx + radiusX * 0.88f, eyeY - radiusY * (1f + tilt), cx + radiusX, eyeY)
+                    quadraticTo(cx + radiusX * 0.78f, eyeY + radiusY, cx, eyeY + radiusY)
+                    quadraticTo(cx - radiusX * 0.82f, eyeY + radiusY * (1f - tilt), cx - radiusX, eyeY)
                     close()
                 }
-                drawPath(eye, eyeWhite)
-                if (eyeOpen > 0.16f) {
-                    val gaze = when {
-                        thinking -> if (index == 0) -3f else -2f
-                        curious -> if (index == 0) 3f else 4f
-                        else -> 0f
+                drawPath(eyePath, glow)
+                drawPath(eyePath, bright.copy(alpha = 0.82f), style = Stroke(width = 2.2f))
+                // Dark pupil with a strong catchlight, like the supplied Lumo reference.
+                val pupil = radiusX * 0.58f
+                drawCircle(dark, pupil, center)
+                drawCircle(Color(0xFF07111D), pupil * 0.82f, Offset(cx + 2f, eyeY + 2f))
+                drawCircle(Color.White.copy(alpha = 0.94f), radiusX * 0.105f, Offset(cx - pupil * 0.42f, eyeY - pupil * 0.48f))
+                drawCircle(bright.copy(alpha = 0.72f), radiusX * 0.045f, Offset(cx + pupil * 0.42f, eyeY + pupil * 0.30f))
+            }
+
+            if (happy && !isSpeaking) {
+                // Happy closed crescent eyes.
+                listOf(leftX, rightX).forEach { cx ->
+                    drawCircle(glow.copy(alpha = 0.07f), 44f, Offset(cx, eyeY))
+                    val arcRect = androidx.compose.ui.geometry.Rect(cx - 36f, eyeY - 23f, cx + 36f, eyeY + 25f)
+                    drawArc(glow, 205f, 130f, false, arcRect, style = Stroke(width = 11f, cap = StrokeCap.Round))
+                    drawArc(bright.copy(alpha = 0.9f), 205f, 130f, false, arcRect, style = Stroke(width = 2f, cap = StrokeCap.Round))
+                }
+            } else if (angry) {
+                // Narrow, inward-slanting eyes; the shape itself carries the anger.
+                listOf(leftX, rightX).forEachIndexed { index, cx ->
+                    val sign = if (index == 0) 1f else -1f
+                    val path = Path().apply {
+                        moveTo(cx - 38f, eyeY - 3f * sign)
+                        quadraticTo(cx, eyeY - 29f, cx + 38f, eyeY + 3f * sign)
+                        quadraticTo(cx, eyeY + 18f, cx - 38f, eyeY - 3f * sign)
+                        close()
                     }
-                    drawCircle(iris, 9.5f * eyeOpen, Offset(cx + gaze + motion.gazeX * 190f, eyeY + 1f + motion.gazeY * 190f))
-                    drawCircle(ink, 5f * eyeOpen, Offset(cx + gaze + motion.gazeX * 190f, eyeY + 1f + motion.gazeY * 190f))
-                    drawCircle(Color.White, 2.8f * eyeOpen, Offset(cx + gaze + motion.gazeX * 190f - 3f, eyeY - 4f + motion.gazeY * 190f))
+                    drawCircle(glow.copy(alpha = 0.10f), 48f, Offset(cx, eyeY))
+                    drawPath(path, glow)
+                    drawCircle(dark, 13f, Offset(cx, eyeY))
+                    drawCircle(Color.White.copy(alpha = 0.9f), 3f, Offset(cx - 7f, eyeY - 7f))
                 }
-                val lid = Path().apply {
-                    moveTo(cx - 23f, eyeY); quadraticTo(cx, eyeY - eyeHeight, cx + 23f, eyeY)
+            } else if (sad) {
+                listOf(leftX, rightX).forEachIndexed { index, cx ->
+                    val start = if (index == 0) 195f else 215f
+                    val rect = androidx.compose.ui.geometry.Rect(cx - 36f, eyeY - 24f, cx + 36f, eyeY + 28f)
+                    drawCircle(glow.copy(alpha = 0.06f), 45f, Offset(cx, eyeY))
+                    drawArc(glow, start, 150f, false, rect, style = Stroke(width = 10f, cap = StrokeCap.Round))
                 }
-                drawPath(lid, ink, style = Stroke(width = 2.2f, cap = StrokeCap.Round))
+            } else {
+                drawRoundEye(leftX, eyeTilt)
+                drawRoundEye(rightX, -eyeTilt)
             }
 
-            // Nose bridge and soft tip.
-            val nose = Path().apply {
-                moveTo(160f, 174f); quadraticTo(153f, 202f, 149f, 211f)
-                quadraticTo(160f, 220f, 171f, 211f)
-            }
-            drawPath(nose, skinShadow.copy(alpha = 0.78f), style = Stroke(width = 2.5f, cap = StrokeCap.Round))
-            drawLine(skinShadow.copy(alpha = 0.65f), Offset(153f, 214f), Offset(158f, 216f), strokeWidth = 1.8f)
-            drawLine(skinShadow.copy(alpha = 0.65f), Offset(162f, 216f), Offset(167f, 214f), strokeWidth = 1.8f)
-
-            // Mouth changes shape with mood and with the Live speaking signal.
-            val mouth = Path().apply {
-                if (mouthOpen > 0.12f) {
-                    moveTo(137f, 250f)
-                    quadraticTo(160f, 250f - mouthOpen * 12f, 183f, 250f)
-                    quadraticTo(160f, 258f + mouthOpen * 25f, 137f, 250f)
-                    close()
-                } else if (angry) {
-                    moveTo(139f, 257f); quadraticTo(160f, 249f, 181f, 257f)
-                } else {
-                    val smileDepth = 259f + (smile * 13f)
-                    moveTo(139f, 254f)
-                    quadraticTo(160f, smileDepth, 181f, 254f)
+            // Expressive mouth: smile, frown, surprise, concern or live speech.
+            val mouthCenter = Offset(180f, 202f)
+            val speechOpen = if (isSpeaking) (0.10f + motion.mouthOpen * 0.82f).coerceIn(0.10f, 0.92f) else 0f
+            when {
+                isSpeaking || surprised -> {
+                    val open = if (surprised && !isSpeaking) 0.78f else speechOpen
+                    val w = if (surprised) 17f else 12f + open * 13f
+                    val h = if (surprised) 24f else 4f + open * 22f
+                    drawOval(glow.copy(alpha = 0.10f), Offset(180f - w * 1.8f, 202f - h * 1.8f), Size(w * 3.6f, h * 3.6f))
+                    drawOval(glow, Offset(180f - w, 202f - h), Size(w * 2f, h * 2f))
+                    drawOval(dark, Offset(180f - w * 0.55f, 202f - h * 0.62f), Size(w * 1.1f, h * 1.25f))
+                    drawArc(bright.copy(alpha = 0.9f), 195f, 150f, false, Offset(180f - w * 0.72f, 202f - h * 0.70f), Size(w * 1.44f, h * 0.72f), style = Stroke(width = 1.8f))
+                }
+                angry -> {
+                    val frown = Path().apply {
+                        moveTo(143f, 205f); quadraticTo(180f, 181f, 217f, 205f)
+                    }
+                    drawPath(frown, glow, style = Stroke(width = 8f, cap = StrokeCap.Round))
+                    drawPath(frown, bright.copy(alpha = 0.85f), style = Stroke(width = 2f, cap = StrokeCap.Round))
+                }
+                sad -> {
+                    val frown = Path().apply {
+                        moveTo(145f, 207f); quadraticTo(180f, 177f, 215f, 207f)
+                    }
+                    drawPath(frown, glow, style = Stroke(width = 8f, cap = StrokeCap.Round))
+                }
+                happy || embarrassed -> {
+                    val smile = Path().apply {
+                        moveTo(139f, 190f); quadraticTo(180f, 229f, 221f, 190f)
+                    }
+                    drawPath(smile, glow.copy(alpha = 0.14f), style = Stroke(width = 15f, cap = StrokeCap.Round))
+                    drawPath(smile, glow, style = Stroke(width = 8f, cap = StrokeCap.Round))
+                    drawPath(smile, bright.copy(alpha = 0.85f), style = Stroke(width = 2f, cap = StrokeCap.Round))
+                }
+                curious || thinking -> {
+                    drawLine(glow, Offset(158f, 202f), Offset(202f, 202f), strokeWidth = 7f, cap = StrokeCap.Round)
+                    drawCircle(bright, 2.5f, Offset(180f, 202f))
+                }
+                else -> {
+                    val neutral = Path().apply {
+                        moveTo(151f, 202f); quadraticTo(180f, 207f + mouthSmile * 5f, 209f, 202f)
+                    }
+                    drawPath(neutral, glow, style = Stroke(width = 7f, cap = StrokeCap.Round))
+                    drawPath(neutral, bright.copy(alpha = 0.8f), style = Stroke(width = 1.8f, cap = StrokeCap.Round))
                 }
             }
-            if (mouthOpen > 0.12f) drawPath(mouth, Color(0xFF632F35))
-            drawPath(mouth, if (mouthOpen > 0.12f) Color(0xFF8F4A4D) else ink, style = Stroke(width = 3f, cap = StrokeCap.Round))
-            if (mouthOpen > 0.12f) {
-                drawArc(Color(0xFFFFD8CF), 8f, 164f, false, Offset(143f, 251f), Size(34f, 8f), style = Stroke(width = 2f))
-            }
 
-            // Small gold glint gives the face a consistent visual anchor.
-            drawCircle(gold.copy(alpha = 0.65f), 2.2f, Offset(160f, 288f))
+            // Tiny status glint under the mouth; no text is baked into the face.
+            drawCircle(glow.copy(alpha = if (attentive) 0.65f else 0.30f), 2f, Offset(180f, 239f))
         }
     }
 }
