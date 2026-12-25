@@ -54,7 +54,8 @@ fun LiveCharacter2D(
     val moodName = when (mood.lowercase()) {
         "happy", "felice" -> "delighted"
         "love", "tender", "affetto" -> "affectionate"
-        "annoyed", "irritated", "irritata" -> "angry"
+        "irritated", "irritata" -> "annoyed"
+        "laugh", "laughter", "ridendo" -> "laughing"
         "confused", "confusa" -> "perplexed"
         "delusa", "deluso" -> "disappointed"
         "triste" -> "sad"
@@ -120,12 +121,16 @@ fun LiveCharacter2D(
             fun mapAnimatedPoint(x: Double, y: Double): Offset {
                 var adjustedX = x
                 var adjustedY = y
+                val isLeftEye = slotName.endsWith("_l")
+                val eyeBlink = if (isLeftEye) motion.blinkLeft else motion.blinkRight
                 if (eyePart) {
-                    adjustedY = pivotY + (adjustedY - pivotY) * motion.blink.toDouble()
+                    adjustedY = pivotY + (adjustedY - pivotY) * eyeBlink.toDouble()
                 }
                 if (gazePart) {
-                    adjustedX += motion.gazeX * 80.0
-                    adjustedY += motion.gazeY * 70.0
+                    val gazeX = if (isLeftEye) motion.gazeLeftX else motion.gazeRightX
+                    val gazeY = if (isLeftEye) motion.gazeLeftY else motion.gazeRightY
+                    adjustedX += gazeX * 80.0
+                    adjustedY += gazeY * 70.0
                 }
                 // Blend the independent speech waveform into the rigged mouth shape.
                 // OpenBone still chooses the expressive mouth attachment; this adds a
