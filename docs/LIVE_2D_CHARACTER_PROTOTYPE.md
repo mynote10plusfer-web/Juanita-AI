@@ -38,3 +38,13 @@ The first paired concept image is a style reference only. It is flattened and ca
 After the two-character prototype is tested and accepted, resume the existing roadmap. Memory reliability (C5, deterministic recent-context retrieval, historical search, correction/provenance and anti-hallucination tests) remains the next substantive product priority.
 
 No production app dependency, APK version bump, release, merge, or changes to main/stable are authorized by this design note.
+
+
+## Implementation checkpoint — 2026-12-25 (OpenBone prototype in app source)
+
+- Added `app/src/main/assets/characters/juanita.obone` and `jose.obone`: separate OpenBone documents with individual skeletons, face/hair/eye/iris/brow/nose/mouth slots, and authored clips for calm, attentive, thinking, curious, surprised, delighted, embarrassed, annoyed and speaking variants. No external image assets, emoji or network fetch is required at runtime.
+- Added `LiveCharacter2D.kt` using the official OpenBone Jetpack Compose runtime; the Live screen now mounts the rigged document selected by active persona and plays the matching expression clip. The previous Canvas-drawn face has been removed from `LiveExpressionScreen.kt`.
+- Added `io.openbone:openbone-compose:0.5.0` and raised compileSdk to 36. CI explicitly installs Android SDK 36/build-tools 36.0.0 before app build and emulator tests.
+- Added JVM asset tests for both rigs, required expression clips, speaking mouth timeline and blink timeline.
+- Candidate version is now 0.11.42 / versionCode 81. Package ID and release signing setup unchanged.
+- This is an initial geometric rig prototype, not yet user-accepted visual artwork. Shapes are simple and editable; visual quality, rendering and actual animation timing must be checked in CI and on Samsung devices. Do not claim it is finished until those checks pass.
