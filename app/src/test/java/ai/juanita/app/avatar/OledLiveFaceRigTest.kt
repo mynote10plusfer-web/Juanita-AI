@@ -66,6 +66,22 @@ class OledLiveFaceRigTest {
     }
 
     @Test
+    fun mouthShapesAreLargeEnoughToReadOnAnOledDisplay() {
+        listOf("juanita", "jose").forEach { name ->
+            val attachments = load(name).skeleton.skins.first().attachments.getValue("s_mouth")
+            val neutral = attachments.getValue("neutral")
+            val open = attachments.getValue("open")
+            val round = attachments.getValue("round")
+            val wide = attachments.getValue("wide")
+            assertTrue("$name neutral mouth is too thin", neutral.height >= 6.0)
+            assertTrue("$name neutral mouth is too short", neutral.width >= 60.0)
+            assertTrue("$name open mouth is too small", open.width >= 44.0 && open.height >= 36.0)
+            assertTrue("$name round mouth is too small", round.width >= 28.0 && round.height >= 38.0)
+            assertTrue("$name wide mouth is too narrow", wide.width >= 74.0)
+        }
+    }
+
+    @Test
     fun moodClipsChangeMouthShapeAndSpeakingClipMovesIt() {
         val instance = OpenBoneInstance(load("juanita"), null)
         try {
