@@ -2887,3 +2887,35 @@ Correzioni avviate sulla stessa PR #58:
 - Aggiunti test JVM per riproducibilità, bocca chiusa in idle, variazione del parlato, chiusura dopo il parlato, intervalli di blink e limiti dello sguardo.
 - Limite dichiarato: la forma d'onda produce movimento credibile ma non è sincronizzazione PCM/fonemica. Il callback di trascrizione continua a stimare la finestra del parlato.
 - Candidato aggiornato a 0.11.41 / versionCode 80. Validazione richiesta sull'HEAD esatto: build Android, test JVM e strumentali, wake-model/tokenizer, release firmata e controlli package/versione/certificato. Test fisici su Note10+ e S22 Ultra ancora necessari. PR #58 resta draft/open/unmerged; nessuna modifica a main/stable.
+
+
+## 2026-12-25 — Priorità aggiornata dall'utente: personaggi Live 2D femminile e maschile
+
+Decisione esplicita dell'utente: affrontare adesso il volto animato, prima di riprendere le altre migliorie già presenti nella roadmap. La fase avatar non è più rinviata all'ultima posizione per questo sprint; una volta provati e accettati entrambi i personaggi, si torna alla roadmap esistente, mantenendo come priorità la memoria affidabile.
+
+### Requisiti non negoziabili
+- Due personaggi distinti: Juanita (femminile) e José (maschile), coerenti con l'identità attiva e con le rispettive varianti vocali/linguistiche.
+- Niente emoji, faccine statiche, mascot infantili o Canvas come soluzione finale. Il volto deve essere un personaggio 2D illustrato e riggato, con occhi/pupille/iridi, palpebre, sopracciglia, bocca e dettagli separati e animabili.
+- Espressioni visibili e leggibili: ascolto, attenzione, pensiero, curiosità, sorpresa, gioia, sorriso, imbarazzo (inclusa goccia di sudore), disappunto e rabbia; transizioni morbide, sguardi, ammiccamenti e micro-movimenti.
+- Animazione della bocca durante la voce Gemini Live; distinguere chiaramente animazione ritmica da lip-sync fonetico reale. Non dichiarare sincronizzazione fonemica senza callback/audio analysis verificata.
+- Mantenere sfondo OLED nero, controlli per nascondere il volto e terminare la voce separati, adattamento portrait/landscape e visione camera come funzione indipendente e opt-in.
+- Nessuna modifica a memoria, dati utente, chiavi, firma, package ID o comportamento audio Gemini Live durante il prototipo.
+
+### Tecnologia da verificare
+- Prima candidata: OpenBone 2D skeletal animation, runtime Android/Kotlin e Compose, licenza MIT. La versione documentata al 2026-12-25 è 0.5.0; include rig con ossa, mesh deformabili, vincoli, animazioni miscelate e state machine. Non integrare la dipendenza nell'app finché il prototipo indipendente non dimostra caricamento, rendering, consumo e compatibilità con minSdk 26 / Android API 31+.
+- L'arte deve essere originale e preparata in livelli separati; una singola immagine appiattita non è un rig animabile e non va spacciata per un personaggio pronto.
+- Valutare il percorso di import/AutoRig di OpenBone e costruire due rig distinti ma coerenti nello stile. Non riutilizzare mascotte o personaggi demo come identità definitive.
+- Verificare su CI la compilazione Android e la riproduzione deterministica; poi prova reale su Note10+ e S22 Ultra prima di distribuire APK.
+
+### Sequenza di consegna
+1. Definire e far approvare il linguaggio visivo di Juanita e José con concept separati; il primo concept comparativo è soltanto una direzione artistica, non è ancora un asset riggato né parte dell'APK.
+2. Preparare artwork a livelli per ciascun personaggio (testa/capelli, occhi, iridi, palpebre, sopracciglia, bocca con più forme, accessori/effetti).
+3. Rigging e animazioni in OpenBone; creare una demo autonoma con stati e transizioni prima dell'integrazione nell'app.
+4. Testare la demo su Android, inclusi prestazioni, lifecycle, memoria e orientamento; se OpenBone non supera i test, confrontare un runtime alternativo senza tornare al volto Canvas.
+5. Solo dopo l'accettazione visiva e tecnica, integrare il renderer in LiveExpressionScreen mantenendo Gemini Live, identità, camera e controlli esistenti.
+6. Dopo il collaudo di Juanita e José, riprendere la roadmap: affidabilità/sicurezza, poi memoria evoluta C5 (priorità sostanziale già richiesta), e successivamente le altre fasi nell'ordine concordato.
+
+### Stato
+- Concept comparativo iniziale generato il 2026-12-25: due busti adulti cartoon, uno femminile e uno maschile. È solo riferimento stilistico statico; non è animato, non contiene livelli separati e non è stato aggiunto all'APK.
+- Nessuna dipendenza OpenBone aggiunta all'app e nessuna modifica al volto attuale in questo aggiornamento documentale.
+- PR #58 resta draft/open/unmerged. Nessuna modifica a main/stable e nessun merge o rilascio senza approvazione esplicita.
