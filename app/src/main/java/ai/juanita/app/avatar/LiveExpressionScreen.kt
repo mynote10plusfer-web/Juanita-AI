@@ -63,6 +63,11 @@ fun LiveExpressionScreen(
         "embarrassed", "imbarazzata", "shy" -> FaceMood.EMBARRASSED
         "angry", "annoyed", "arrabbiata", "anger" -> FaceMood.ANGRY
         "furious", "furiosa", "rage" -> FaceMood.FURIOUS
+        "affectionate", "affetto", "tender" -> FaceMood.AFFECTIONATE
+        "perplexed", "confused", "perplessa", "confusa" -> FaceMood.PERPLEXED
+        "disappointed", "delusa", "deluso" -> FaceMood.DISAPPOINTED
+        "sad", "triste" -> FaceMood.SAD
+        "concerned", "preoccupata", "preoccupato" -> FaceMood.CONCERNED
         else -> when {
             isStarting -> FaceMood.THINKING
             isStopping -> FaceMood.CALM
@@ -98,6 +103,11 @@ fun LiveExpressionScreen(
                             mood == FaceMood.EMBARRASSED -> "MI FAI ARROSSIRE"
                             mood == FaceMood.ANGRY -> "SONO IRRITATA"
                             mood == FaceMood.FURIOUS -> "SONO MOLTO ARRABBIATA"
+                            mood == FaceMood.AFFECTIONATE -> "TI SONO VICINA"
+                            mood == FaceMood.PERPLEXED -> "STO CERCANDO DI CAPIRE"
+                            mood == FaceMood.DISAPPOINTED -> "SONO DELUSA"
+                            mood == FaceMood.SAD -> "MI DISPIACE"
+                            mood == FaceMood.CONCERNED -> "SONO PREOCCUPATA"
                             mood == FaceMood.CALM -> if (isStopping) "CHIUSURA DELLA CONVERSAZIONE" else "PRONTA QUANDO VUOI"
                             else -> "PRONTA QUANDO VUOI"
                         },
@@ -157,7 +167,7 @@ fun LiveExpressionScreen(
     }
 }
 
-private enum class FaceMood { CALM, ATTENTIVE, THINKING, SPEAKING, CURIOUS, SURPRISED, DELIGHTED, EMBARRASSED, ANGRY, FURIOUS }
+private enum class FaceMood { CALM, ATTENTIVE, THINKING, SPEAKING, CURIOUS, SURPRISED, DELIGHTED, AFFECTIONATE, EMBARRASSED, PERPLEXED, DISAPPOINTED, SAD, CONCERNED, ANGRY, FURIOUS }
 
 @Composable
 private fun ExpressiveFace(
