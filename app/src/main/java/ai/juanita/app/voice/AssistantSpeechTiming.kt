@@ -17,7 +17,7 @@ internal object AssistantSpeechTiming {
     private const val MAX_WINDOW_MS = 12_000L
 
     fun estimateDurationMs(transcript: String): Long {
-        val wordCount = Regex("""[\\p{L}\\p{N}]+(?:['’][\\p{L}]+)?""")
+        val wordCount = Regex("""[\p{L}\p{N}]+(?:['’][\p{L}]+)?""")
             .findAll(transcript)
             .count()
         if (wordCount == 0) return 0L
