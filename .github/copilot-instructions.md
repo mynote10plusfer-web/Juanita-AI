@@ -18,12 +18,13 @@ All AI coding agents and human contributors must follow these rules.
 Before substantial work, read `docs/PRODUCT_ROADMAP.md`, `docs/MEMORY_ARCHITECTURE.md`, `.github/agents/juanita-chief-engineer.agent.md`, then inspect current implementation, tests, manifest, Gradle configuration and the latest PR #58 diff.
 
 ## Approved execution order
-1. Reliability/device safety: audio lifecycle, microphone ownership/teardown, reconnect, audio routing, wake locks, thermal/battery, encrypted storage integrity, Main-thread I/O, diagnostic logging and archive scalability.
-2. C3 controlled conversational presence with explicit consent and visible state; no hidden listening or unsolicited activation.
-3. Complete the approved graphical Live face: explicit Live states and assistant-side expression signals; no second microphone, no new cloud TTS and no user-emotion inference.
-4. C5 encrypted memory/archive: shared user knowledge plus identity-private episodes, provenance, retrieval, corrections, deletion/index consistency, migration, export/restore and scale tests.
-5. Personal Organizer and Agenda.
-6. Optional camera expression signals are a later, separately approved feasibility phase; no photo-avatar or Avatar Studio feature.
+1. **Immediate active sprint — OLED Live face:** complete Juanita and José as genuinely distinct, expressive, smoothly animated OLED rigs. Verify eye/lid/brow/mouth behavior, emotional overlays, speaking-state transitions, full-screen lifecycle, portrait/landscape, and the reported black-screen/no-response symptom. Keep camera viewing as a separate explicit opt-in feature. Do not alter Gemini Live audio, memory data, keys, package identity or signing during this face slice.
+2. **After user acceptance of both faces — reliability/device safety:** audio lifecycle, confirmed microphone teardown, reconnect, audio routing, wake locks, thermal/battery, encrypted storage integrity, Main-thread I/O, diagnostic logging and archive scalability.
+3. C3 controlled conversational presence with explicit consent and visible state; no hidden listening or unsolicited activation.
+4. C4 character engine and learning: independent character settings, shared durable user knowledge, exact-identity private episodes, grounded retrieval and corrections.
+5. C5 encrypted memory/archive: execute M1–M7, preserve existing user data and Keystore keys, provenance, corrections, deletion/index consistency, migration, export/restore and scale tests.
+6. Personal Organizer and Agenda.
+7. Optional camera-based expression signals are a later, separately approved feasibility phase; the photo-avatar and Avatar Studio remain removed.
 
 ## Definition of done
 - Establish exact branch and HEAD before editing.
