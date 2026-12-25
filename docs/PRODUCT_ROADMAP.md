@@ -2877,3 +2877,13 @@ Correzioni avviate sulla stessa PR #58:
 - Questo migliora la continuità dell'animazione della bocca durante risposte più lunghe, ma resta una stima temporale: il percorso audio nativo Firebase AI Logic non espone un callback PCM di playback. Non dichiarare lip-sync fonetico o sincronizzazione audio esatta.
 - Nessun secondo microfono, nessun cambio provider/modello, nessuna TTS cloud e nessuna modifica al ciclo di vita audio. Versione candidata 0.11.40 / versionCode 79; da validare con CI sull'HEAD esatto e prova fisica.
 - Dopo la verifica della faccia e della videocamera, riprendere la priorità memoria secondo M1–M7; nessun consenso di estrazione automatica viene modificato.
+
+
+## 2026-12-25 — Motore di movimento facciale Live (0.11.41 candidate)
+
+- Aggiunto `LiveFaceMotionEngine`, motore Kotlin puro e indipendente dalla UI, con simulazione deterministica a timestep: ammiccamento non periodico con intervalli variabili, bersagli dello sguardo e interpolazione morbida.
+- La bocca usa una forma d'onda composita ispirata a Lumo (fondamentale 3,5 Hz + armonica 7 Hz, rettificazione della semionda e smoothing EMA 0,5), attivata soltanto durante lo stato di parlato dell'assistente e richiusa gradualmente quando il parlato termina.
+- `LiveExpressionScreen` aggiorna il rig con frame Compose e mantiene separati movimento, stato espressivo e sessione vocale. Non viene introdotto un secondo percorso audio, microfono, dipendenza esterna o inferenza delle emozioni dell'utente.
+- Aggiunti test JVM per riproducibilità, bocca chiusa in idle, variazione del parlato, chiusura dopo il parlato, intervalli di blink e limiti dello sguardo.
+- Limite dichiarato: la forma d'onda produce movimento credibile ma non è sincronizzazione PCM/fonemica. Il callback di trascrizione continua a stimare la finestra del parlato.
+- Candidato aggiornato a 0.11.41 / versionCode 80. Validazione richiesta sull'HEAD esatto: build Android, test JVM e strumentali, wake-model/tokenizer, release firmata e controlli package/versione/certificato. Test fisici su Note10+ e S22 Ultra ancora necessari. PR #58 resta draft/open/unmerged; nessuna modifica a main/stable.
