@@ -11,7 +11,7 @@ import java.io.File
 class OledLiveFaceRigTest {
     private val moods = listOf(
         "calm", "attentive", "thinking", "curious", "surprised",
-        "delighted", "affectionate", "embarrassed", "annoyed", "sad", "concerned",
+        "delighted", "laughing", "affectionate", "embarrassed", "annoyed", "sad", "concerned",
         "perplexed", "disappointed", "angry", "furious"
     )
 
@@ -74,7 +74,7 @@ class OledLiveFaceRigTest {
                 .takeIf { it >= 0 } ?: raw.length
             val mouth = raw.substring(mouthStart, mouthEnd)
             assertTrue("$name mouth attachment block is missing", mouthStart >= 0)
-            assertTrue("$name neutral mouth dimensions are too small", ("\"width\": 64" in mouth || "\"width\": 70" in mouth) && "\"height\": 7" in mouth)
+            assertTrue("$name neutral mouth dimensions are too small", ("\"width\": 70" in mouth || "\"width\": 76" in mouth) && "\"height\": 9" in mouth)
             assertTrue("$name open mouth dimensions are too small", "\"width\": 46" in mouth && "\"height\": 38" in mouth || "\"width\": 50" in mouth)
             assertTrue("$name round mouth dimensions are too small", "\"width\": 30" in mouth && "\"height\": 40" in mouth || "\"width\": 32" in mouth)
             assertTrue("$name wide mouth is too narrow", "\"width\": 76" in mouth || "\"width\": 82" in mouth)
@@ -101,6 +101,11 @@ class OledLiveFaceRigTest {
             assertTrue(
                 "Speaking clip must expose an open/wide mouth shape during its cross-fade, got $speakingShapes",
                 "open" in speakingShapes || "wide" in speakingShapes
+            )
+            val laughingShapes = mouthAttachments("laughing", 0.20)
+            assertTrue(
+                "Laughing must animate between smile and open/wide mouth shapes, got $laughingShapes",
+                "smile" in laughingShapes || "open" in laughingShapes || "wide" in laughingShapes
             )
         } finally {
             instance.dispose()
