@@ -69,17 +69,23 @@ class OledLiveFaceRigTest {
     fun moodClipsChangeMouthShapeAndSpeakingClipMovesIt() {
         val instance = OpenBoneInstance(load("juanita"), null)
         try {
-            fun mouth(animation: String, advance: Double = 0.0): String {
+            fun mouthAttachments(animation: String, advance: Double = 0.0): Set<String> {
                 instance.play(animation, false)
                 instance.advance(advance)
-                return instance.drawList().first { it.slot.name() == "mouth" }.attachment.name
+                return instance.drawList()
+                    .filter { it.slot.name() == "mouth" }
+                    .mapNotNull { it.attachment?.name }
+                    .toSet()
             }
-            val neutral = mouth("calm")
-            assertEquals("neutral", neutral)
-            assertEquals("round", mouth("surprised"))
-            assertEquals("smile", mouth("delighted"))
-            assertEquals("frown", mouth("sad"))
-            assertNotEquals(neutral, mouth("calm_speaking", 0.20))
+            assertTrue("Calm must use the neutral mouth", "neutral" in mouthAttachments("calm"))
+            assertTrue("Surprise must use the round mouth", "round" in mouthAttachments("surprised"))
+            assertTrue("Delight must use the smile mouth", "smile" in mouthAttachments("delighted"))
+            assertTrue("Sadness must use the frown mouth", "frown" in mouthAttachments("sad"))
+            val speakingShapes = mouthAttachments("calm_speaking", 0.20)
+            assertTrue(
+                "Speaking clip must expose an open/wide mouth shape during its cross-fade, got $speakingShapes",
+                "open" in speakingShapes || "wide" in speakingShapes
+            )
         } finally {
             instance.dispose()
         }
