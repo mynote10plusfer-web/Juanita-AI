@@ -40,7 +40,7 @@ Development PR: #58, branch `integration/unified-rollup-2026-11-18`. PR #58 rema
 Debug application ID must remain `ai.juanita.app.debug`.
 The stable signing certificate fingerprint and upgrade path must not change.
 Exactly one character identity may be active per voice session. Shared durable user knowledge may be available to all characters; transcript episodes and private memories remain scoped to the exact stable DigitalIdentity ID. Character voice, language, dialect and personality remain independent.
-Avatar generation/animation/lip-sync is the final roadmap phase. Do not start substantive Avatar engineering before phases 1–5 are accepted.
+The user explicitly reprioritized the graphical OLED Live face for Juanita and José as the immediate active sprint on 2026-12-25. This Live face is distinct from the removed photo-avatar/Avatar Studio feature and must not be deferred as the final roadmap phase. Complete and validate both expressive rigs before moving on. After the user accepts both faces, resume the remaining roadmap: reliability/device safety, controlled presence, character and memory work (with reliable memory M1–M7 as a major priority), then Organizer/Agenda. Keep camera viewing as a separate explicit opt-in feature; no photo-avatar or Avatar Studio.
 The user is a beginner and expects simple, truthful progress reporting.
 
 ## Engineering priorities
