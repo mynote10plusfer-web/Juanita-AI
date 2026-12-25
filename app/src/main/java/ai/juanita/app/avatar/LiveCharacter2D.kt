@@ -65,12 +65,13 @@ fun LiveCharacter2D(
 
     var frameTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(instance) {
+        val player = instance ?: return@LaunchedEffect
         var previousFrame = 0L
-        while (instance != null) {
+        while (true) {
             withFrameNanos { now ->
                 if (previousFrame != 0L) {
                     val delta = ((now - previousFrame) / 1_000_000_000.0).coerceIn(0.0, 0.1)
-                    instance.advance(delta)
+                    player.advance(delta)
                 }
                 previousFrame = now
                 frameTick++
