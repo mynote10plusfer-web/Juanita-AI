@@ -106,7 +106,6 @@ fun LiveCharacter2D(
                 slotName.startsWith("pupil_") || slotName.startsWith("glint_")
             val gazePart = slotName.startsWith("iris_") || slotName.startsWith("pupil_") ||
                 slotName.startsWith("glint_")
-            val pivotX = item.slot.bone.worldX()
             val pivotY = item.slot.bone.worldY()
             fun mapAnimatedPoint(x: Double, y: Double): Offset {
                 var adjustedX = x
