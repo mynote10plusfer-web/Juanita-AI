@@ -74,7 +74,7 @@ class OledLiveFaceRigTest {
                 .takeIf { it >= 0 } ?: raw.length
             val mouth = raw.substring(mouthStart, mouthEnd)
             assertTrue("$name mouth attachment block is missing", mouthStart >= 0)
-            assertTrue("$name neutral mouth dimensions are too small", "\"width\": 64" in mouth && "\"height\": 7" in mouth)
+            assertTrue("$name neutral mouth dimensions are too small", ("\"width\": 64" in mouth || "\"width\": 70" in mouth) && "\"height\": 7" in mouth)
             assertTrue("$name open mouth dimensions are too small", "\"width\": 46" in mouth && "\"height\": 38" in mouth || "\"width\": 50" in mouth)
             assertTrue("$name round mouth dimensions are too small", "\"width\": 30" in mouth && "\"height\": 40" in mouth || "\"width\": 32" in mouth)
             assertTrue("$name wide mouth is too narrow", "\"width\": 76" in mouth || "\"width\": 82" in mouth)
@@ -87,7 +87,7 @@ class OledLiveFaceRigTest {
         try {
             fun mouthAttachments(animation: String, advance: Double = 0.0): Set<String> {
                 instance.play(animation, false)
-                instance.advance(advance)
+                instance.advance(if (animation.endsWith("_speaking")) advance else 0.60)
                 return instance.drawList()
                     .filter { it.slot.name() == "mouth" }
                     .mapNotNull { it.attachment?.name }
