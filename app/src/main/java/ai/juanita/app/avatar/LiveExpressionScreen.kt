@@ -60,8 +60,10 @@ fun LiveExpressionScreen(
         "surprised" -> FaceMood.SURPRISED
         "speaking" -> FaceMood.SPEAKING
         "delighted", "happy", "felice", "love" -> FaceMood.DELIGHTED
+        "laughing", "laughter", "ridendo" -> FaceMood.LAUGHING
         "embarrassed", "imbarazzata", "shy" -> FaceMood.EMBARRASSED
-        "angry", "annoyed", "arrabbiata", "anger" -> FaceMood.ANGRY
+        "annoyed", "irritated", "infastidita", "infastidito" -> FaceMood.ANNOYED
+        "angry", "arrabbiata", "arrabbiato", "anger" -> FaceMood.ANGRY
         "furious", "furiosa", "rage" -> FaceMood.FURIOUS
         "affectionate", "affetto", "tender" -> FaceMood.AFFECTIONATE
         "perplexed", "confused", "perplessa", "confusa" -> FaceMood.PERPLEXED
@@ -100,8 +102,10 @@ fun LiveExpressionScreen(
                             mood == FaceMood.SURPRISED -> "OH, NON ME L'ASPETTAVO"
                             mood == FaceMood.ATTENTIVE -> "TI STO ASCOLTANDO"
                             mood == FaceMood.DELIGHTED -> "MI PIACE QUELLO CHE DICI"
+                            mood == FaceMood.LAUGHING -> "STO RIDENDO"
                             mood == FaceMood.EMBARRASSED -> "MI FAI ARROSSIRE"
-                            mood == FaceMood.ANGRY -> "SONO IRRITATA"
+                            mood == FaceMood.ANNOYED -> "SONO INFRASTITA"
+                            mood == FaceMood.ANGRY -> "SONO ARRABBIATA"
                             mood == FaceMood.FURIOUS -> "SONO MOLTO ARRABBIATA"
                             mood == FaceMood.AFFECTIONATE -> "TI SONO VICINA"
                             mood == FaceMood.PERPLEXED -> "STO CERCANDO DI CAPIRE"
@@ -167,7 +171,7 @@ fun LiveExpressionScreen(
     }
 }
 
-private enum class FaceMood { CALM, ATTENTIVE, THINKING, SPEAKING, CURIOUS, SURPRISED, DELIGHTED, AFFECTIONATE, EMBARRASSED, PERPLEXED, DISAPPOINTED, SAD, CONCERNED, ANGRY, FURIOUS }
+private enum class FaceMood { CALM, ATTENTIVE, THINKING, SPEAKING, CURIOUS, SURPRISED, DELIGHTED, LAUGHING, AFFECTIONATE, EMBARRASSED, PERPLEXED, DISAPPOINTED, SAD, CONCERNED, ANNOYED, ANGRY, FURIOUS }
 
 @Composable
 private fun ExpressiveFace(
