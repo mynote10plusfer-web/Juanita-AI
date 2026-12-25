@@ -2,12 +2,18 @@ package ai.juanita.app.avatar
 
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -34,23 +40,64 @@ fun LiveCharacter2D(
     modifier: Modifier = Modifier
 ) {
     val transition = rememberInfiniteTransition(label = "live-face")
-    val blink by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(180, delayMillis = 2600), RepeatMode.Reverse),
-        label = "blink"
-    )
     val breath by transition.animateFloat(
         initialValue = -1f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(2100), RepeatMode.Reverse),
         label = "breath"
     )
-    val talk by transition.animateFloat(
-        initialValue = 0.12f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(170, delayMillis = 30), RepeatMode.Reverse),
-        label = "talk"
+    val motionEngine = remember { LiveFaceMotionEngine() }
+    var motion by remember { mutableStateOf(LiveFaceMotionEngine.State()) }
+    LaunchedEffect(motionEngine, isSpeaking) {
+        var firstFrameNanos = 0L
+        while (true) {
+            withFrameNanos { frameNanos ->
+                if (firstFrameNanos == 0L) firstFrameNanos = frameNanos
+                val elapsedMs = (frameNanos - firstFrameNanos).coerceAtLeast(0L) / 1_000_000L
+                motion = motionEngine.step(elapsedMs, speaking = isSpeaking)
+            }
+        }
+    }
+    val m = mood.lowercase()
+    val angry = m == "angry" || m == "furious"
+    val delighted = m == "delighted" || m == "happy"
+    val surprised = m == "surprised"
+    val thinking = m == "thinking"
+    val curious = m == "curious"
+    val embarrassed = m == "embarrassed"
+    val eyeExpression by animateFloatAsState(
+        targetValue = when {
+            surprised -> 1.22f
+            angry -> 0.78f
+            thinking -> 0.88f
+            curious -> 1.08f
+            else -> 1f
+        },
+        animationSpec = tween(260),
+        label = "eye-expression"
+    )
+    val browLift by animateFloatAsState(
+        targetValue = when {
+            surprised -> -11f
+            angry -> 7f
+            thinking -> -4f
+            curious -> -7f
+            delighted -> -3f
+            else -> 0f
+        },
+        animationSpec = tween(280),
+        label = "brow-expression"
+    )
+    val smile by animateFloatAsState(
+        targetValue = when {
+            delighted -> 1f
+            embarrassed -> 0.45f
+            angry -> -0.75f
+            m == "sad" || m == "disappointed" -> -0.55f
+            else -> 0f
+        },
+        animationSpec = tween(320),
+        label = "mouth-expression"
     )
     Canvas(modifier = modifier) {
         val scale = min(size.width / 320f, size.height / 390f).coerceAtLeast(0.1f)
@@ -67,21 +114,10 @@ fun LiveCharacter2D(
             val iris = if (isMasculine) Color(0xFF594638) else Color(0xFF684333)
             val ink = Color(0xFF29201F)
             val gold = Color(0xFFE4BD69)
-            val m = mood.lowercase()
-            val angry = m == "angry" || m == "furious"
-            val delighted = m == "delighted" || m == "happy"
-            val surprised = m == "surprised"
-            val thinking = m == "thinking"
-            val curious = m == "curious"
-            val embarrassed = m == "embarrassed"
-            val eyeOpen = when {
-                surprised -> 1f
-                angry || m == "furious" -> 0.72f
-                else -> (1f - blink * 0.92f).coerceAtLeast(0.08f)
-            }
+            val eyeOpen = (motion.blink * eyeExpression).coerceIn(0.06f, 1.28f)
             val eyeY = 166f
             val eyeHeight = 24f * eyeOpen
-            val mouthOpen = if (isSpeaking) (0.18f + talk * 0.42f) else when {
+            val mouthOpen = if (isSpeaking) (0.08f + motion.mouthOpen * 0.72f) else when {
                 surprised -> 0.48f
                 delighted -> 0.16f
                 angry -> 0.06f
@@ -133,16 +169,16 @@ fun LiveCharacter2D(
             // Brows: their angle and height carry most of the readable emotion.
             val browStroke = Stroke(width = 5.5f, cap = StrokeCap.Round)
             val leftBrow = Path().apply {
-                if (angry) { moveTo(108f, 132f); quadraticTo(128f, 119f, 146f, 137f) }
-                else if (surprised) { moveTo(108f, 119f); quadraticTo(128f, 108f, 146f, 119f) }
-                else if (thinking || curious) { moveTo(108f, 128f); quadraticTo(126f, 113f, 146f, 127f) }
-                else { moveTo(108f, 128f); quadraticTo(127f, 120f, 146f, 128f) }
+                if (angry) { moveTo(108f, 132f); quadraticTo(128f, 119f + browLift, 146f, 137f + browLift) }
+                else if (surprised) { moveTo(108f, 119f); quadraticTo(128f, 108f + browLift, 146f, 119f + browLift) }
+                else if (thinking || curious) { moveTo(108f, 128f); quadraticTo(126f, 113f + browLift, 146f, 127f + browLift) }
+                else { moveTo(108f, 128f); quadraticTo(127f, 120f + browLift, 146f, 128f + browLift) }
             }
             val rightBrow = Path().apply {
-                if (angry) { moveTo(174f, 137f); quadraticTo(193f, 119f, 212f, 132f) }
-                else if (surprised) { moveTo(174f, 119f); quadraticTo(194f, 108f, 212f, 119f) }
-                else if (curious) { moveTo(174f, 123f); quadraticTo(194f, 110f, 212f, 126f) }
-                else { moveTo(174f, 128f); quadraticTo(193f, 120f, 212f, 128f) }
+                if (angry) { moveTo(174f, 137f); quadraticTo(193f, 119f + browLift, 212f, 132f + browLift) }
+                else if (surprised) { moveTo(174f, 119f); quadraticTo(194f, 108f + browLift, 212f, 119f + browLift) }
+                else if (curious) { moveTo(174f, 123f); quadraticTo(194f, 110f + browLift, 212f, 126f + browLift) }
+                else { moveTo(174f, 128f); quadraticTo(193f, 120f + browLift, 212f, 128f + browLift) }
             }
             drawPath(leftBrow, ink, style = browStroke)
             drawPath(rightBrow, ink, style = browStroke)
@@ -162,9 +198,9 @@ fun LiveCharacter2D(
                         curious -> if (index == 0) 3f else 4f
                         else -> 0f
                     }
-                    drawCircle(iris, 9.5f * eyeOpen, Offset(cx + gaze, eyeY + 1f))
-                    drawCircle(ink, 5f * eyeOpen, Offset(cx + gaze, eyeY + 1f))
-                    drawCircle(Color.White, 2.8f * eyeOpen, Offset(cx + gaze - 3f, eyeY - 4f))
+                    drawCircle(iris, 9.5f * eyeOpen, Offset(cx + gaze + motion.gazeX * 190f, eyeY + 1f + motion.gazeY * 190f))
+                    drawCircle(ink, 5f * eyeOpen, Offset(cx + gaze + motion.gazeX * 190f, eyeY + 1f + motion.gazeY * 190f))
+                    drawCircle(Color.White, 2.8f * eyeOpen, Offset(cx + gaze + motion.gazeX * 190f - 3f, eyeY - 4f + motion.gazeY * 190f))
                 }
                 val lid = Path().apply {
                     moveTo(cx - 23f, eyeY); quadraticTo(cx, eyeY - eyeHeight, cx + 23f, eyeY)
@@ -190,10 +226,10 @@ fun LiveCharacter2D(
                     close()
                 } else if (angry) {
                     moveTo(139f, 257f); quadraticTo(160f, 249f, 181f, 257f)
-                } else if (delighted) {
-                    moveTo(137f, 247f); cubicTo(149f, 270f, 171f, 270f, 183f, 247f)
                 } else {
-                    moveTo(141f, 254f); quadraticTo(160f, if (embarrassed) 262f else 259f, 179f, 254f)
+                    val smileDepth = 259f - (smile * 13f)
+                    moveTo(139f, 254f)
+                    quadraticTo(160f, smileDepth, 181f, 254f)
                 }
             }
             if (mouthOpen > 0.12f) drawPath(mouth, Color(0xFF632F35))
