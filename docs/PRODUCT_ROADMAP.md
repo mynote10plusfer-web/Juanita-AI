@@ -2919,3 +2919,14 @@ Decisione esplicita dell'utente: affrontare adesso il volto animato, prima di ri
 - Concept comparativo iniziale generato il 2026-12-25: due busti adulti cartoon, uno femminile e uno maschile. È solo riferimento stilistico statico; non è animato, non contiene livelli separati e non è stato aggiunto all'APK.
 - Nessuna dipendenza OpenBone aggiunta all'app e nessuna modifica al volto attuale in questo aggiornamento documentale.
 - PR #58 resta draft/open/unmerged. Nessuna modifica a main/stable e nessun merge o rilascio senza approvazione esplicita.
+
+
+## 2026-12-25 — Prototipo 2D riggato Juanita/José
+
+- La faccia Canvas precedente è stata rimossa dalla schermata Live. Il Live renderer ora carica due asset OpenBone distinti (juanita.obone, jose.obone) e seleziona il personaggio in base all'identità attiva.
+- Il volto è composto da livelli e ossa indipendenti (testa, occhi, iridi, sopracciglia, naso, bocca, capelli); le clip includono calma, ascolto, pensiero, curiosità, sorpresa, gioia, imbarazzo, disappunto e varianti parlanti con movimento ciclico della bocca e ammiccamento.
+- Il runtime integrato è il modulo Java-only io.openbone:openbone-runtime:0.5.0 (MIT). Non usiamo i wrapper Android/Compose della stessa release perché richiedono un toolchain Kotlin/AGP molto più recente. Il renderer locale disegna esclusivamente il draw-list generico del rig; non contiene disegno hard-coded dei tratti del volto.
+- compileSdk=35, AGP/Kotlin e package rimangono invariati. Versione candidata 0.11.42 / versionCode 81.
+- Aggiunto test JVM che carica entrambi i documenti .obone e verifica ossa, slot, clip, bocca parlante e blink.
+- Stato: implementazione sorgente iniziale presente; CI esatta e validazione visiva su hardware non ancora confermate. Non distribuire APK finché build, test e firma non sono verificati. La qualità artistica e le transizioni devono essere giudicate sul dispositivo dall'utente.
+- Dopo accettazione di entrambi i volti: tornare alla priorità già fissata della memoria affidabile M1–M7, senza dimenticare le altre voci roadmap.
