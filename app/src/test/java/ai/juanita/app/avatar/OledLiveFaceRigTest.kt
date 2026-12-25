@@ -84,7 +84,8 @@ class OledLiveFaceRigTest {
             val eyeStart = raw.indexOf("\"s_eye_l\"", attachmentsStart)
             val eyeEnd = raw.indexOf("\"s_eye_r\"", eyeStart)
             val eye = raw.substring(eyeStart, eyeEnd)
-            assertTrue("$name eye contour must use a dense smooth polygon", eye.split(",").size >= 45)            val instance = OpenBoneInstance(load(name), null)
+            assertTrue("$name eye contour must use a dense smooth polygon", eye.split(",").size >= 45)
+            val instance = OpenBoneInstance(load(name), null)
             try {
                 instance.play("calm", false)
                 instance.advance(0.60)
