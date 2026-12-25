@@ -42,6 +42,8 @@ fun LiveCharacter2D(
         OpenBoneInstance(DocumentLoader.load(bytes), null)
     }
     var drawItems by remember(instance) { mutableStateOf(instance.drawList().toList()) }
+    val motionEngine = remember(instance) { LiveFaceMotionEngine() }
+    var motion by remember(instance) { mutableStateOf(LiveFaceMotionEngine.State()) }
 
     DisposableEffect(instance) {
         onDispose { instance.dispose() }
@@ -66,14 +68,19 @@ fun LiveCharacter2D(
         instance.play(animation, true)
     }
 
-    LaunchedEffect(instance) {
+    LaunchedEffect(instance, motionEngine) {
         var previousFrame = 0L
+        var firstFrame = 0L
         while (true) {
             withFrameNanos { frame ->
+                if (firstFrame == 0L) firstFrame = frame
                 val delta = if (previousFrame == 0L) 0.0
                 else ((frame - previousFrame) / 1_000_000_000.0).coerceIn(0.0, 0.05)
                 previousFrame = frame
                 instance.advance(delta)
+                val elapsedMs = (frame - firstFrame).coerceAtLeast(0L) / 1_000_000L
+                // Blink and tiny gaze shifts are an independent layer; they never replace the mood clip.
+                motion = motionEngine.step(elapsedMs, speaking = false)
                 drawItems = instance.drawList().toList()
             }
         }
@@ -95,6 +102,25 @@ fun LiveCharacter2D(
 
         drawItems.forEach { item ->
             if (item.attachment?.type != "shape" || item.vertices.isEmpty()) return@forEach
+            val slotName = item.slot.name()
+            val eyePart = slotName.startsWith("eye_") || slotName.startsWith("iris_") ||
+                slotName.startsWith("pupil_") || slotName.startsWith("glint_")
+            val gazePart = slotName.startsWith("iris_") || slotName.startsWith("pupil_") ||
+                slotName.startsWith("glint_")
+            val pivotX = item.slot.bone.worldX()
+            val pivotY = item.slot.bone.worldY()
+            fun mapAnimatedPoint(x: Double, y: Double): Offset {
+                var adjustedX = x
+                var adjustedY = y
+                if (eyePart) {
+                    adjustedY = pivotY + (adjustedY - pivotY) * motion.blink.toDouble()
+                }
+                if (gazePart) {
+                    adjustedX += motion.gazeX * 80.0
+                    adjustedY += motion.gazeY * 70.0
+                }
+                return mapPoint(adjustedX, adjustedY)
+            }
             val vertices = item.vertices
             val indices = item.indices
             if (indices.isNotEmpty()) {
@@ -106,9 +132,9 @@ fun LiveCharacter2D(
                     val b = indices[index + 1] * 2
                     val c = indices[index + 2] * 2
                     if (a + 1 < vertices.size && b + 1 < vertices.size && c + 1 < vertices.size) {
-                        val pa = mapPoint(vertices[a], vertices[a + 1])
-                        val pb = mapPoint(vertices[b], vertices[b + 1])
-                        val pc = mapPoint(vertices[c], vertices[c + 1])
+                        val pa = mapAnimatedPoint(vertices[a], vertices[a + 1])
+                        val pb = mapAnimatedPoint(vertices[b], vertices[b + 1])
+                        val pc = mapAnimatedPoint(vertices[c], vertices[c + 1])
                         path.moveTo(pa.x, pa.y)
                         path.lineTo(pb.x, pb.y)
                         path.lineTo(pc.x, pc.y)
@@ -125,7 +151,7 @@ fun LiveCharacter2D(
                 val border = Path()
                 var point = 0
                 while (point + 1 < outline.size) {
-                    val mapped = mapPoint(outline[point], outline[point + 1])
+                    val mapped = mapAnimatedPoint(outline[point], outline[point + 1])
                     if (point == 0) border.moveTo(mapped.x, mapped.y) else border.lineTo(mapped.x, mapped.y)
                     point += 2
                 }
