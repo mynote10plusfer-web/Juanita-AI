@@ -2930,3 +2930,14 @@ Decisione esplicita dell'utente: affrontare adesso il volto animato, prima di ri
 - Aggiunto test JVM che carica entrambi i documenti .obone e verifica ossa, slot, clip, bocca parlante e blink.
 - Stato: implementazione sorgente iniziale presente; CI esatta e validazione visiva su hardware non ancora confermate. Non distribuire APK finché build, test e firma non sono verificati. La qualità artistica e le transizioni devono essere giudicate sul dispositivo dall'utente.
 - Dopo accettazione di entrambi i volti: tornare alla priorità già fissata della memoria affidabile M1–M7, senza dimenticare le altre voci roadmap.
+
+
+## 2026-12-25 — Audit reale del renderer Live e ricerca del motore rig
+
+- Aggiunta docs/LIVE_FACE_RIG_RESEARCH_2026-12-25.md con ispezione dei sorgenti Lumo, confronto dei motori e vincoli di licenza.
+- Correzione importante rispetto alle note precedenti: all'HEAD 5b1771e la schermata Live usa ancora LiveCharacter2D.kt con Compose Canvas. isMasculine modifica soprattutto le tinte; non esiste ancora una morfologia completa maschile/femminile nel renderer attivo.
+- Gli asset juanita.obone e jose.obone sono presenti e il test JVM ne verifica parsing/geometria/alcune timeline, ma LiveExpressionScreen non li carica. I due file hanno struttura scheletrica uguale, clip animate ma nessuna state machine OpenBone, e contengono elementi facciali/capelli non coerenti con il display OLED richiesto. Non dichiararli già integrati nella UI.
+- openbone-runtime:0.5.0 è già dichiarato nelle dipendenze, ma il renderer Android non è collegato. OpenBone è la prima scelta gratuita da prototipare: runtime MIT, state machine, ossa, mesh, animazioni blendate; l'esempio Robot contiene display nero, occhi e più forme bocca. Il wrapper Android ufficiale richiede compileSdk 36, mentre l'app è compileSdk 35/AGP 8.7.3: prima verificare l'opzione di renderer e toolchain in una prova isolata, senza aggiornamenti ampi non necessari.
+- Live2D/Cubism resta il riferimento di fedeltà di Lumo, ma Core e modelli hanno licenze distinte; non copiare runtime Core o modelli demo. Rive Free aggiunge uno splash e non rispetta la preferenza free-only; Lottie non offre da solo un rig scheletrico.
+- Requisito vincolante: Juanita e José devono differire nella geometria degli occhi, palpebre e sopracciglia, non soltanto nel colore. Nessun volto umano/capelli/naso/busto nel display OLED.
+- Prossimo step: prototipo OpenBone con due rig originali OLED, policy stato→emozione→clip, livelli separati per blink/gaze/bocca e test automatici. Solo dopo il prototipo si sostituisce il renderer Live; nessun cambiamento al percorso Gemini Live, camera, memoria o firma.
