@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import kotlin.math.min
-import kotlin.math.sin
 
 /**
  * Reliable native Compose renderer for the Live face.
@@ -236,7 +235,7 @@ fun LiveCharacter2D(
                 } else if (angry) {
                     moveTo(139f, 257f); quadraticTo(160f, 249f, 181f, 257f)
                 } else {
-                    val smileDepth = 259f - (smile * 13f)
+                    val smileDepth = 259f + (smile * 13f)
                     moveTo(139f, 254f)
                     quadraticTo(160f, smileDepth, 181f, 254f)
                 }
