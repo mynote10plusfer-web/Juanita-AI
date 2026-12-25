@@ -151,8 +151,8 @@ class GeminiLiveAssistant {
                 text("""
                     LIVE EXPRESSION CONTROL: Treat the visual face as part of your live conversational presence.
                     You MUST call setLiveExpression when your own response meaningfully changes tone, rather than leaving
-                    the face in one permanent neutral/speaking pose. Choose among calm, attentive, thinking, delighted, embarrassed,
-                    curious, surprised, angry and furious. Examples: use thinking while reasoning or checking details;
+                    the face in one permanent neutral/speaking pose. Choose among calm, attentive, thinking, curious, surprised, delighted, affectionate, embarrassed,
+                    perplexed, disappointed, sad, concerned, angry and furious. Examples: use thinking while reasoning or checking details;
                     curious when asking a genuine follow-up; delighted for sincere enthusiasm or affection; surprised
                     for unexpected information; angry only when your own response is genuinely firm or indignant.
                     Use attentive for ordinary listening and calm for neutral pauses. Do not infer the user's emotions.
@@ -317,7 +317,7 @@ class GeminiLiveAssistant {
                         ),
                         FunctionDeclaration(
                             name = "setLiveExpression",
-                            description = "Set the assistant character's visual facial expression only when its response tone meaningfully changes. Do not speak or mention this tool. Allowed values: calm, attentive, thinking, delighted, embarrassed, curious, surprised, angry, furious.",
+                            description = "Set the assistant character's visual facial expression only when its response tone meaningfully changes. Do not speak or mention this tool. Allowed values: calm, attentive, thinking, delighted, affectionate, embarrassed, curious, perplexed, disappointed, sad, concerned, surprised, angry, furious.",
                             parameters = mapOf("expression" to Schema.string("One of: calm, attentive, thinking, delighted, embarrassed, curious, surprised, angry, furious."))
                         ),
                         FunctionDeclaration(
@@ -437,7 +437,7 @@ class GeminiLiveAssistant {
         this.functionCallHandler = { functionCall ->
                 if (functionCall.name == "setLiveExpression") {
                     val requested = functionCall.args["expression"]?.jsonPrimitive?.content.orEmpty().trim().lowercase(Locale.ROOT)
-                    val allowed = setOf("calm", "attentive", "thinking", "delighted", "curious", "surprised", "angry", "furious")
+                    val allowed = setOf("calm", "attentive", "thinking", "delighted", "affectionate", "embarrassed", "curious", "perplexed", "disappointed", "sad", "concerned", "surprised", "angry", "furious")
                     if (requested in allowed) {
                         lastModelExpressionAtElapsedMs = SystemClock.elapsedRealtime()
                         onDiagnosticEvent("live.expression.model_hint", "expression=$requested")
@@ -1029,9 +1029,14 @@ class GeminiLiveAssistant {
             "incredibile", "non ci credo", "sorprendente", "davvero!", "wow",
             "ma davvero", "non me l'aspettavo", "increíble", "no me lo esperaba"
         )
+        val affectionate = listOf("ti sono vicina", "ti abbraccio", "con affetto", "mi importa di te", "te acompaño", "te abrazo")
+        val perplexed = listOf("non mi torna", "non capisco bene", "è strano", "sono perplessa", "no me cuadra", "qué raro")
+        val disappointed = listOf("sono delusa", "mi ha deluso", "che peccato", "mi dispiace che", "qué decepción")
+        val concerned = listOf("mi preoccupa", "sono preoccupata", "facciamo attenzione", "me preocupa", "ten cuidado")
+        val sad = listOf("mi rattrista", "che tristezza", "sono triste", "qué tristeza")
         val angry = listOf(
             "non va bene", "è inaccettabile", "sono arrabbiata", "mi irrita",
-            "non è giusto", "sono delusa", "no está bien", "me molesta"
+            "non è giusto", "mi fa arrabbiare", "no está bien", "me molesta"
         )
         val thinking = listOf(
             "fammi pensare", "lascia che controlli", "vediamo", "analizziamo",
@@ -1041,6 +1046,11 @@ class GeminiLiveAssistant {
         return when {
             angry.any { normalized.contains(it) } -> "angry"
             surprised.any { normalized.contains(it) } -> "surprised"
+            disappointed.any { normalized.contains(it) } -> "disappointed"
+            concerned.any { normalized.contains(it) } -> "concerned"
+            sad.any { normalized.contains(it) } -> "sad"
+            perplexed.any { normalized.contains(it) } -> "perplexed"
+            affectionate.any { normalized.contains(it) } -> "affectionate"
             delighted.any { normalized.contains(it) } -> "delighted"
             curious.any { normalized.contains(it) } -> "curious"
             thinking.any { normalized.contains(it) } -> "thinking"
