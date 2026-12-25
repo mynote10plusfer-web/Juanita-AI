@@ -76,14 +76,24 @@ class OledLiveFaceRigTest {
             val mouth = raw.substring(mouthStart, mouthEnd)
             assertTrue("$name mouth attachment block is missing", mouthStart >= 0)
             assertTrue("$name neutral mouth must be a renderable curved vector polygon", "\"neutral\"" in mouth && "\"type\": \"shape\"" in mouth && "\"shape\": \"polygon\"" in mouth)
-            assertTrue("$name neutral mouth must have readable bounds", "\"width\": ${if (name == "juanita") 76 else 80}" in mouth && "\"height\": 5" in mouth)
+            assertTrue("$name neutral mouth must have readable bounds", "\"width\": ${if (name == "juanita") 76 else 80}" in mouth && "\"height\": ${if (name == "juanita") 14.4 else 16.0}" in mouth)
+            assertTrue("$name neutral mouth must use a dark fill and luminous contour", "\"fill\": \"#06111C\"" in mouth && "\"strokeWidth\": 2.8" in mouth)
             assertTrue("$name open mouth dimensions are too small", "\"width\": 46" in mouth && "\"height\": 38" in mouth || "\"width\": 50" in mouth)
             assertTrue("$name round mouth dimensions are too small", "\"width\": 30" in mouth && "\"height\": 40" in mouth || "\"width\": 32" in mouth)
             assertTrue("$name wide mouth is too narrow", "\"width\": 76" in mouth || "\"width\": 82" in mouth)
             val eyeStart = raw.indexOf("\"s_eye_l\"", attachmentsStart)
             val eyeEnd = raw.indexOf("\"s_eye_r\"", eyeStart)
             val eye = raw.substring(eyeStart, eyeEnd)
-            assertTrue("$name eye contour must use a dense smooth polygon", eye.split(",").size >= 45)
+            assertTrue("$name eye contour must use a dense smooth polygon", eye.split(",").size >= 45)            val instance = OpenBoneInstance(load(name), null)
+            try {
+                instance.play("calm", false)
+                instance.advance(0.60)
+                val neutralMouth = instance.drawList().first { it.slot.name() == "mouth" && it.attachment?.name == "neutral" }
+                val xs = neutralMouth.vertices.filterIndexed { index, _ -> index % 2 == 0 }
+                val ys = neutralMouth.vertices.filterIndexed { index, _ -> index % 2 == 1 }
+                assertTrue("$name neutral mouth rendered width is too small", xs.maxOrNull()!! - xs.minOrNull()!! >= 70.0)
+                assertTrue("$name neutral mouth rendered height is too small", ys.maxOrNull()!! - ys.minOrNull()!! >= 12.0)
+            } finally { instance.dispose() }
         }
     }
 
