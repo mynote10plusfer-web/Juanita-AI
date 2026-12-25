@@ -4,17 +4,12 @@ import com.openbone.runtime.OpenBoneInstance
 import com.openbone.runtime.data.DocumentLoader
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.awt.BasicStroke
-import java.awt.Color
-import java.awt.RenderingHints
-import java.awt.geom.Path2D
-import java.awt.image.BufferedImage
 import java.io.File
-import javax.imageio.ImageIO
+import kotlin.math.roundToInt
 
 /**
- * Headless visual simulation of the exact .obone assets through the OpenBone Java runtime.
- * The generated contact sheet is uploaded by CI so the rig can be inspected before APK integration.
+ * Headless SVG preview of the exact OLED .obone assets using the OpenBone Java runtime.
+ * SVG keeps this test portable: Android's local unit-test environment has no java.awt.
  */
 class OledLiveFacePreviewTest {
     private val previewMoods = listOf("calm", "delighted", "surprised", "thinking", "angry", "sad")
@@ -23,32 +18,29 @@ class OledLiveFacePreviewTest {
     fun renderJuanitaAndJoseExpressionContactSheet() {
         val cellWidth = 360
         val cellHeight = 270
-        val image = BufferedImage(cellWidth * 2, cellHeight * previewMoods.size, BufferedImage.TYPE_INT_ARGB)
-        val graphics = image.createGraphics()
-        try {
-            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-            graphics.color = Color.BLACK
-            graphics.fillRect(0, 0, image.width, image.height)
+        val sheetWidth = cellWidth * 2
+        val sheetHeight = cellHeight * previewMoods.size
+        val svg = StringBuilder()
+        svg.append("""<svg xmlns="http://www.w3.org/2000/svg" width="$sheetWidth" height="$sheetHeight" viewBox="0 0 $sheetWidth $sheetHeight">""")
+        svg.append("""<rect width="100%" height="100%" fill="#000000"/>""")
 
-            previewMoods.forEachIndexed { row, mood ->
-                renderCharacter("juanita", mood, graphics, 0, row * cellHeight, cellWidth, cellHeight)
-                renderCharacter("jose", mood, graphics, cellWidth, row * cellHeight, cellWidth, cellHeight)
-            }
-        } finally {
-            graphics.dispose()
+        previewMoods.forEachIndexed { row, mood ->
+            appendCharacter(svg, "juanita", mood, 0, row * cellHeight, cellWidth, cellHeight)
+            appendCharacter(svg, "jose", mood, cellWidth, row * cellHeight, cellWidth, cellHeight)
         }
+        svg.append("</svg>")
 
         val output = File("build/reports/live-face-preview")
         assertTrue("Preview output directory could not be created", output.mkdirs() || output.isDirectory)
-        val preview = File(output, "oled-face-contact-sheet.png")
-        assertTrue("PNG preview could not be written", ImageIO.write(image, "png", preview))
-        assertTrue("PNG preview is unexpectedly small", preview.length() > 2_000L)
+        val preview = File(output, "oled-face-contact-sheet.svg")
+        preview.writeText(svg.toString(), Charsets.UTF_8)
+        assertTrue("SVG preview is unexpectedly small", preview.length() > 2_000L)
     }
 
-    private fun renderCharacter(
+    private fun appendCharacter(
+        svg: StringBuilder,
         name: String,
         mood: String,
-        graphics: java.awt.Graphics2D,
         offsetX: Int,
         offsetY: Int,
         width: Int,
@@ -62,61 +54,46 @@ class OledLiveFacePreviewTest {
             instance.advance(0.0)
             val sx = width.toDouble() / document.width
             val sy = height.toDouble() / document.height
+            svg.append("""<g data-character="$name" data-mood="$mood">""")
 
             instance.drawList().forEach { item ->
                 if (item.attachment?.type != "shape") return@forEach
                 val vertices = item.vertices
                 val indices = item.indices
-                val fill = color(item.color)
+                val color = item.color
+                val red = channel(color, 0)
+                val green = channel(color, 1)
+                val blue = channel(color, 2)
+                val alpha = channel(color, 3) / 255.0
                 var index = 0
                 while (index + 2 < indices.size) {
-                    val polygon = java.awt.Polygon()
+                    val points = StringBuilder()
                     for (corner in 0..2) {
                         val vertex = indices[index + corner] * 2
                         if (vertex + 1 < vertices.size) {
-                            polygon.addPoint(
-                                offsetX + ((vertices[vertex] + document.originX) * sx).toInt(),
-                                offsetY + ((document.originY - vertices[vertex + 1]) * sy).toInt()
-                            )
+                            val x = offsetX + (vertices[vertex] + document.originX) * sx
+                            val y = offsetY + (document.originY - vertices[vertex + 1]) * sy
+                            if (points.isNotEmpty()) points.append(' ')
+                            points.append("%.2f,%.2f".format(java.util.Locale.US, x, y))
                         }
                     }
-                    graphics.color = fill
-                    graphics.fillPolygon(polygon)
-                    index += 3
-                }
-
-                val stroke = item.stroke
-                val outline = stroke?.outline
-                if (stroke != null && outline != null && outline.size >= 4) {
-                    val path = Path2D.Double()
-                    var point = 0
-                    while (point + 1 < outline.size) {
-                        val x = offsetX + (outline[point] + document.originX) * sx
-                        val y = offsetY + (document.originY - outline[point + 1]) * sy
-                        if (point == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                        point += 2
+                    if (points.isNotEmpty()) {
+                        svg.append("""<polygon points="$points" fill="#%02X%02X%02X" fill-opacity="%.3f"/>"""
+                            .format(java.util.Locale.US, red, green, blue, alpha))
                     }
-                    path.closePath()
-                    graphics.color = color(stroke.color)
-                    graphics.stroke = BasicStroke((stroke.width * sx).toFloat().coerceAtLeast(0.5f))
-                    graphics.draw(path)
+                    index += 3
                 }
             }
 
-            graphics.color = if (name == "juanita") Color(98, 184, 255) else Color(85, 232, 255)
-            graphics.drawString("$name — $mood", offsetX + 10, offsetY + 18)
+            val labelColor = if (name == "juanita") "#62B8FF" else "#55E8FF"
+            svg.append("""<text x="${offsetX + 10}" y="${offsetY + 18}" fill="$labelColor" font-family="sans-serif" font-size="12">$name — $mood</text>""")
+            svg.append("</g>")
         } finally {
             instance.dispose()
         }
     }
 
-    private fun color(values: DoubleArray?): Color {
-        if (values == null || values.size < 4) return Color.WHITE
-        return Color(
-            values[0].toFloat().coerceIn(0f, 1f),
-            values[1].toFloat().coerceIn(0f, 1f),
-            values[2].toFloat().coerceIn(0f, 1f),
-            values[3].toFloat().coerceIn(0f, 1f)
-        )
-    }
+    private fun channel(values: DoubleArray?, index: Int): Int =
+        ((values?.getOrNull(index) ?: if (index == 3) 1.0 else 1.0) * 255.0)
+            .roundToInt().coerceIn(0, 255)
 }
