@@ -132,13 +132,6 @@ fun LiveCharacter2D(
                     adjustedX += gazeX * 80.0
                     adjustedY += gazeY * 70.0
                 }
-                // Blend the independent speech waveform into the rigged mouth shape.
-                // OpenBone still chooses the expressive mouth attachment; this adds a
-                // subtle continuous opening layer without touching Gemini's audio path.
-                if (slotName == "mouth" && currentSpeaking) {
-                    val mouthScale = 0.82 + motion.mouthOpen.toDouble() * 0.38
-                    adjustedY = pivotY + (adjustedY - pivotY) * mouthScale
-                }
                 return mapPoint(adjustedX, adjustedY)
             }
             val vertices = item.vertices
