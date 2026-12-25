@@ -48,6 +48,7 @@ import ai.juanita.app.vision.JuanitaImageSearch
 import ai.juanita.app.vision.VisualSearchResult
 import ai.juanita.app.voice.ConfirmedVoiceTermCorrection
 import ai.juanita.app.voice.VoiceTermNormalizer
+import ai.juanita.app.voice.AssistantSpeechTiming
 import ai.juanita.app.voice.EmergencyConnectionAnnouncer
 import java.util.Locale
 import java.time.LocalDate
@@ -787,8 +788,12 @@ class JuanitaVoiceService : Service() {
                                         // but they let the face animate while fresh assistant speech arrives.
                                         _assistantSpeaking.value = true
                                         val speakingGeneration = speakingResetGeneration.incrementAndGet()
+                                        // Gemini Live exposes output transcription, not rendered playback PCM.
+                                        // Keep the mouth animation active for an estimated speech window
+                                        // based on the received words instead of the old fixed 1.8 s timeout.
+                                        val estimatedSpeechWindowMs = AssistantSpeechTiming.estimateDurationMs(text)
                                         serviceScope.launch {
-                                            delay(1_800L)
+                                            delay(estimatedSpeechWindowMs)
                                             if (
                                                 speakingResetGeneration.get() == speakingGeneration &&
                                                 _assistantSpeaking.value
