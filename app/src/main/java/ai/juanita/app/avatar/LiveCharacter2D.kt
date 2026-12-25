@@ -64,6 +64,10 @@ fun LiveCharacter2D(
     val surprised = m == "surprised"
     val thinking = m == "thinking"
     val curious = m == "curious"
+    val affectionate = m == "affectionate"
+    val perplexed = m == "perplexed"
+    val disappointed = m == "disappointed" || m == "sad"
+    val concerned = m == "concerned"
     val embarrassed = m == "embarrassed"
     val eyeExpression by animateFloatAsState(
         targetValue = when {
@@ -71,6 +75,8 @@ fun LiveCharacter2D(
             angry -> 0.78f
             thinking -> 0.88f
             curious -> 1.08f
+            perplexed -> 0.96f
+            concerned -> 0.92f
             else -> 1f
         },
         animationSpec = tween(260),
@@ -82,7 +88,10 @@ fun LiveCharacter2D(
             angry -> 7f
             thinking -> -4f
             curious -> -7f
-            delighted -> -3f
+            perplexed -> -5f
+            concerned -> -7f
+            disappointed -> 5f
+            delighted || affectionate -> -3f
             else -> 0f
         },
         animationSpec = tween(280),
@@ -90,10 +99,10 @@ fun LiveCharacter2D(
     )
     val smile by animateFloatAsState(
         targetValue = when {
-            delighted -> 1f
+            delighted || affectionate -> 1f
             embarrassed -> 0.45f
             angry -> -0.75f
-            m == "sad" || m == "disappointed" -> -0.55f
+            disappointed -> -0.55f
             else -> 0f
         },
         animationSpec = tween(320),
@@ -160,7 +169,7 @@ fun LiveCharacter2D(
             }
 
             // Cheek warmth, subtle and only when appropriate.
-            if (delighted || embarrassed) {
+            if (delighted || affectionate || embarrassed) {
                 val blush = if (embarrassed) Color(0x66D86D72) else Color(0x44D97870)
                 drawOval(blush, Offset(99f, 216f), Size(34f, 13f))
                 drawOval(blush, Offset(187f, 216f), Size(34f, 13f))
