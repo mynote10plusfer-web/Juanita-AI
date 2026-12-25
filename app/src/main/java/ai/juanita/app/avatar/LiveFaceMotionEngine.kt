@@ -2,8 +2,6 @@ package ai.juanita.app.avatar
 
 import kotlin.math.PI
 import kotlin.math.exp
-import kotlin.math.max
-import kotlin.math.sin
 import kotlin.random.Random
 
 /**
@@ -63,8 +61,6 @@ internal class LiveFaceMotionEngine(seed: Int = 0x4A55414E) {
     private var targetLeftY = 0f
     private var targetRightX = 0f
     private var targetRightY = 0f
-    private var speechStartedAtMs = -1L
-    private var smoothedMouth = 0f
     private var lastFrameAtMs = -1L
 
     fun step(nowMs: Long, speaking: Boolean): State {
@@ -88,27 +84,16 @@ internal class LiveFaceMotionEngine(seed: Int = 0x4A55414E) {
         gazeRightX += (targetRightX - gazeRightX) * gazeBlend
         gazeRightY += (targetRightY - gazeRightY) * gazeBlend
 
-        if (speaking) {
-            if (speechStartedAtMs < 0L) speechStartedAtMs = safeNow
-            val seconds = (safeNow - speechStartedAtMs).coerceAtLeast(0L) / 1_000.0
-            // A soft 3.5 Hz / 7 Hz movement layer; not an audio/phoneme synchronizer.
-            val wave = max(
-                0.0,
-                sin(2.0 * PI * 3.5 * seconds) +
-                    0.4 * sin(2.0 * PI * 7.0 * seconds + 0.35)
-            ) / 1.4
-            smoothedMouth = smoothedMouth * 0.5f + wave.toFloat() * 0.5f
-        } else {
-            speechStartedAtMs = -1L
-            smoothedMouth *= 0.5f
-            if (smoothedMouth < 0.004f) smoothedMouth = 0f
-        }
+        // Speech mouth shapes are owned by the character's authored animation clips.
+        // Do not synthesize a free-running sine wave here: it drifts against the voice
+        // and visibly contradicts the spoken syllables. PCM/viseme input is a separate
+        // future integration point once the Live audio renderer exposes its playback clock.
 
         return State(
             blink = ((blinkLeft + blinkRight) * 0.5f).coerceIn(0.06f, 1f),
             gazeX = ((gazeLeftX + gazeRightX) * 0.5f).coerceIn(-0.035f, 0.035f),
             gazeY = ((gazeLeftY + gazeRightY) * 0.5f).coerceIn(-0.0225f, 0.0225f),
-            mouthOpen = smoothedMouth.coerceIn(0f, 1f),
+            mouthOpen = 0f,
             blinkLeft = blinkLeft,
             blinkRight = blinkRight,
             gazeLeftX = gazeLeftX,
