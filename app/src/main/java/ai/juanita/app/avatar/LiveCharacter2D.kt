@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import com.openbone.runtime.OpenBoneInstance
+import com.openbone.runtime.data.Curve
 import com.openbone.runtime.data.DocumentLoader
 import kotlin.math.min
 
@@ -64,7 +65,14 @@ fun LiveCharacter2D(
         val requested = if (isSpeaking) "${moodName}_speaking" else moodName
         val animation = requested.takeIf { name -> instance.doc.animations.any { it.name == name } }
             ?: if (isSpeaking) "calm_speaking" else "calm"
-        instance.play(animation, true)
+        // A 460 ms eased cross-fade blends the previous facial pose into the next one.
+        instance.animationState.setAnimation(
+            0,
+            animation,
+            true,
+            0.46,
+            Curve.bezier(0.22, 1.0, 0.36, 1.0)
+        )
     }
 
     LaunchedEffect(instance, motionEngine) {
