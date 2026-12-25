@@ -154,9 +154,12 @@ fun LiveCharacter2D(
                 // Happy closed crescent eyes.
                 listOf(leftX, rightX).forEach { cx ->
                     drawCircle(glow.copy(alpha = 0.07f), 44f, Offset(cx, eyeY))
-                    val arcRect = androidx.compose.ui.geometry.Rect(cx - 36f, eyeY - 23f, cx + 36f, eyeY + 25f)
-                    drawArc(glow, 205f, 130f, false, arcRect, style = Stroke(width = 11f, cap = StrokeCap.Round))
-                    drawArc(bright.copy(alpha = 0.9f), 205f, 130f, false, arcRect, style = Stroke(width = 2f, cap = StrokeCap.Round))
+                    val arc = Path().apply {
+                        moveTo(cx - 34f, eyeY + 8f)
+                        quadraticTo(cx, eyeY - 37f, cx + 34f, eyeY + 8f)
+                    }
+                    drawPath(arc, glow, style = Stroke(width = 11f, cap = StrokeCap.Round))
+                    drawPath(arc, bright.copy(alpha = 0.9f), style = Stroke(width = 2f, cap = StrokeCap.Round))
                 }
             } else if (angry) {
                 // Narrow, inward-slanting eyes; the shape itself carries the anger.
@@ -175,10 +178,12 @@ fun LiveCharacter2D(
                 }
             } else if (sad) {
                 listOf(leftX, rightX).forEachIndexed { index, cx ->
-                    val start = if (index == 0) 195f else 215f
-                    val rect = androidx.compose.ui.geometry.Rect(cx - 36f, eyeY - 24f, cx + 36f, eyeY + 28f)
+                    val arc = Path().apply {
+                        moveTo(cx - 34f, eyeY - 12f)
+                        quadraticTo(cx, eyeY + 34f, cx + 34f, eyeY - 12f)
+                    }
                     drawCircle(glow.copy(alpha = 0.06f), 45f, Offset(cx, eyeY))
-                    drawArc(glow, start, 150f, false, rect, style = Stroke(width = 10f, cap = StrokeCap.Round))
+                    drawPath(arc, glow, style = Stroke(width = 10f, cap = StrokeCap.Round))
                 }
             } else {
                 drawRoundEye(leftX, eyeTilt)
