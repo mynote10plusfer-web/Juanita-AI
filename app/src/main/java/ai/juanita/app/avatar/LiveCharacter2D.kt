@@ -178,8 +178,8 @@ fun LiveCharacter2D(
                 quadraticTo(160f, 220f, 171f, 211f)
             }
             drawPath(nose, skinShadow.copy(alpha = 0.78f), style = Stroke(width = 2.5f, cap = StrokeCap.Round))
-            drawLine(skinShadow.copy(alpha = 0.65f), 153f, 214f, 158f, 216f, 1.8f)
-            drawLine(skinShadow.copy(alpha = 0.65f), 162f, 216f, 167f, 214f, 1.8f)
+            drawLine(skinShadow.copy(alpha = 0.65f), Offset(153f, 214f), Offset(158f, 216f), strokeWidth = 1.8f)
+            drawLine(skinShadow.copy(alpha = 0.65f), Offset(162f, 216f), Offset(167f, 214f), strokeWidth = 1.8f)
 
             // Mouth changes shape with mood and with the Live speaking signal.
             val mouth = Path().apply {
