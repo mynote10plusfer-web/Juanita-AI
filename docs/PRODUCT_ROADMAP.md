@@ -2869,3 +2869,11 @@ Correzioni avviate sulla stessa PR #58:
 - La bocca può quindi animarsi durante il parlato senza sovrascrivere l'espressione emotiva selezionata dal modello. La trascrizione USER interrompe lo stato parlato e invalida i timeout precedenti; un contatore generazionale evita che timer obsoleti riportino prematuramente il volto allo stato inattivo.
 - L'interpolazione di occhi, colore e bocca resta locale a Compose. Non viene introdotto un secondo percorso audio e non si dichiara sincronizzazione fonetica.
 - La build CI è stata avviata sul nuovo HEAD; nessuna APK viene considerata pronta finché build, test e firma non risultano conclusi e verificati.
+
+
+## Aggiornamento operativo — 2026-12-25 — Finestra parlato del volto Live
+
+- Corretto il timeout fisso di 1,8 secondi che poteva riportare il volto in ascolto mentre la voce Gemini Live continuava a parlare. La finestra visiva viene ora stimata dalla lunghezza del segmento di trascrizione, con limiti min/max e test JVM.
+- Questo migliora la continuità dell'animazione della bocca durante risposte più lunghe, ma resta una stima temporale: il percorso audio nativo Firebase AI Logic non espone un callback PCM di playback. Non dichiarare lip-sync fonetico o sincronizzazione audio esatta.
+- Nessun secondo microfono, nessun cambio provider/modello, nessuna TTS cloud e nessuna modifica al ciclo di vita audio. Versione candidata 0.11.40 / versionCode 79; da validare con CI sull'HEAD esatto e prova fisica.
+- Dopo la verifica della faccia e della videocamera, riprendere la priorità memoria secondo M1–M7; nessun consenso di estrazione automatica viene modificato.
