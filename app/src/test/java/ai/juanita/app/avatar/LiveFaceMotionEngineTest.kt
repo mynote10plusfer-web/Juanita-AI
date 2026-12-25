@@ -53,8 +53,6 @@ class LiveFaceMotionEngineTest {
         assertTrue(states.all { it.gazeLeftY in -0.0225f..0.0225f && it.gazeRightY in -0.0225f..0.0225f })
         assertTrue(states.any { it.blinkLeft < 0.2f || it.blinkRight < 0.2f })
     }
-}
-
     @Test
     fun eyesBlinkAndLookIndependently() {
         val engine = LiveFaceMotionEngine(seed = 2026)
@@ -67,3 +65,4 @@ class LiveFaceMotionEngineTest {
                 kotlin.math.abs(it.gazeLeftY - it.gazeRightY) > 0.004f
         })
     }
+}
