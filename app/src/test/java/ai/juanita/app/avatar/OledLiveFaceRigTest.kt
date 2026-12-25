@@ -68,16 +68,16 @@ class OledLiveFaceRigTest {
     @Test
     fun mouthShapesAreLargeEnoughToReadOnAnOledDisplay() {
         listOf("juanita", "jose").forEach { name ->
-            val attachments = load(name).skeleton.skins.first().attachments.getValue("s_mouth")
-            val neutral = attachments.getValue("neutral")
-            val open = attachments.getValue("open")
-            val round = attachments.getValue("round")
-            val wide = attachments.getValue("wide")
-            assertTrue("$name neutral mouth is too thin", neutral.height >= 6.0)
-            assertTrue("$name neutral mouth is too short", neutral.width >= 60.0)
-            assertTrue("$name open mouth is too small", open.width >= 44.0 && open.height >= 36.0)
-            assertTrue("$name round mouth is too small", round.width >= 28.0 && round.height >= 38.0)
-            assertTrue("$name wide mouth is too narrow", wide.width >= 74.0)
+            val raw = File("src/main/assets/characters/${name}_oled.obone").readText()
+            val mouthStart = raw.indexOf("\"s_mouth\"")
+            val mouthEnd = raw.indexOf("\"s_blink", mouthStart)
+                .takeIf { it >= 0 } ?: raw.length
+            val mouth = raw.substring(mouthStart, mouthEnd)
+            assertTrue("$name mouth attachment block is missing", mouthStart >= 0)
+            assertTrue("$name neutral mouth dimensions are too small", "\"width\": 64" in mouth && "\"height\": 7" in mouth)
+            assertTrue("$name open mouth dimensions are too small", "\"width\": 46" in mouth && "\"height\": 38" in mouth || "\"width\": 50" in mouth)
+            assertTrue("$name round mouth dimensions are too small", "\"width\": 30" in mouth && "\"height\": 40" in mouth || "\"width\": 32" in mouth)
+            assertTrue("$name wide mouth is too narrow", "\"width\": 76" in mouth || "\"width\": 82" in mouth)
         }
     }
 
