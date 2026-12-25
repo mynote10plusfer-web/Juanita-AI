@@ -1151,7 +1151,12 @@
           "keys": [
             {
               "time": 0,
-              "value": 1,
+              "value": 0.965,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.035,
               "curve": "linear"
             },
             {
@@ -1160,8 +1165,13 @@
               "curve": "linear"
             },
             {
+              "time": 1.68,
+              "value": 0.9772,
+              "curve": "linear"
+            },
+            {
               "time": 2,
-              "value": 1,
+              "value": 0.965,
               "curve": "linear"
             }
           ]
@@ -1173,17 +1183,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1,
+              "value": 0.9505,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.0195,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1,
+              "value": 0.985,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.9626,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1,
+              "value": 0.9505,
               "curve": "linear"
             }
           ]
@@ -1199,7 +1219,17 @@
               "curve": "linear"
             },
             {
+              "time": 0.32,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
               "time": 1,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
               "value": 0,
               "curve": "linear"
             },
@@ -1221,7 +1251,17 @@
               "curve": "linear"
             },
             {
+              "time": 0.32,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
               "time": 1,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
               "value": 0,
               "curve": "linear"
             },
@@ -1303,7 +1343,12 @@
           "keys": [
             {
               "time": 0,
-              "value": 1,
+              "value": 0.982,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.018,
               "curve": "linear"
             },
             {
@@ -1312,8 +1357,13 @@
               "curve": "linear"
             },
             {
+              "time": 1.68,
+              "value": 0.9883,
+              "curve": "linear"
+            },
+            {
               "time": 2,
-              "value": 1,
+              "value": 0.982,
               "curve": "linear"
             }
           ]
@@ -1325,17 +1375,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1,
+              "value": 0.9673,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.0027,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1,
+              "value": 0.985,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.9735,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1,
+              "value": 0.9673,
               "curve": "linear"
             }
           ]
@@ -1351,7 +1411,17 @@
               "curve": "linear"
             },
             {
+              "time": 0.32,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
               "time": 1,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
               "value": 0,
               "curve": "linear"
             },
@@ -1373,7 +1443,17 @@
               "curve": "linear"
             },
             {
+              "time": 0.32,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
               "time": 1,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
               "value": 0,
               "curve": "linear"
             },
@@ -1509,17 +1589,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.1,
+              "value": 0.9071,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.9729,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.1,
+              "value": 0.94,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.9186,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.1,
+              "value": 0.9071,
               "curve": "linear"
             }
           ]
@@ -1531,17 +1621,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.1,
+              "value": 0.8935,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.9583,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.1,
+              "value": 0.9259,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.9048,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.1,
+              "value": 0.8935,
               "curve": "linear"
             }
           ]
@@ -1553,17 +1653,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 4,
+              "value": 1.93,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 2.07,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 4,
+              "value": 2,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 1.9545,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 4,
+              "value": 1.93,
               "curve": "linear"
             }
           ]
@@ -1575,17 +1685,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -4,
+              "value": -1.93,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -2.07,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -4,
+              "value": -2,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -1.9545,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -4,
+              "value": -1.93,
               "curve": "linear"
             }
           ]
@@ -1661,17 +1781,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.1,
+              "value": 0.9231,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.9569,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.1,
+              "value": 0.94,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.929,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.1,
+              "value": 0.9231,
               "curve": "linear"
             }
           ]
@@ -1683,17 +1813,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.1,
+              "value": 0.9092,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.9426,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.1,
+              "value": 0.9259,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.9151,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.1,
+              "value": 0.9092,
               "curve": "linear"
             }
           ]
@@ -1705,17 +1845,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 4,
+              "value": 1.6105,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.6695,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 4,
+              "value": 1.64,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 1.6208,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 4,
+              "value": 1.6105,
               "curve": "linear"
             }
           ]
@@ -1727,17 +1877,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -4,
+              "value": -1.6105,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -1.6695,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -4,
+              "value": -1.64,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -1.6208,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -4,
+              "value": -1.6105,
               "curve": "linear"
             }
           ]
@@ -1867,17 +2027,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.88,
+              "value": 0.7527,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.8073,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.88,
+              "value": 0.78,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7623,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.88,
+              "value": 0.7527,
               "curve": "linear"
             }
           ]
@@ -1889,17 +2059,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.88,
+              "value": 0.7414,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7952,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.88,
+              "value": 0.7683,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7508,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.88,
+              "value": 0.7414,
               "curve": "linear"
             }
           ]
@@ -1911,7 +2091,12 @@
           "keys": [
             {
               "time": 0,
-              "value": 10,
+              "value": 9.65,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 10.35,
               "curve": "linear"
             },
             {
@@ -1920,8 +2105,13 @@
               "curve": "linear"
             },
             {
+              "time": 1.68,
+              "value": 9.7725,
+              "curve": "linear"
+            },
+            {
               "time": 2,
-              "value": 10,
+              "value": 9.65,
               "curve": "linear"
             }
           ]
@@ -1933,17 +2123,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 3,
+              "value": -9.65,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -10.35,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 3,
+              "value": -10,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -9.7725,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 3,
+              "value": -9.65,
               "curve": "linear"
             }
           ]
@@ -2019,17 +2219,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.88,
+              "value": 0.766,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.794,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.88,
+              "value": 0.78,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7709,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.88,
+              "value": 0.766,
               "curve": "linear"
             }
           ]
@@ -2041,17 +2251,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.88,
+              "value": 0.7545,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7821,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.88,
+              "value": 0.7683,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7593,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.88,
+              "value": 0.7545,
               "curve": "linear"
             }
           ]
@@ -2063,17 +2283,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 10,
+              "value": 8.0524,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 8.3476,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 10,
+              "value": 8.2,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 8.1041,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 10,
+              "value": 8.0524,
               "curve": "linear"
             }
           ]
@@ -2085,17 +2315,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 3,
+              "value": -8.0524,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -8.3476,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 3,
+              "value": -8.2,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -8.1041,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 3,
+              "value": -8.0524,
               "curve": "linear"
             }
           ]
@@ -2225,17 +2465,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.18,
+              "value": 1.136,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.2184,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.18,
+              "value": 1.1772,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 1.1504,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.18,
+              "value": 1.136,
               "curve": "linear"
             }
           ]
@@ -2247,17 +2497,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.18,
+              "value": 1.0214,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.0954,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.18,
+              "value": 1.0584,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 1.0343,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.18,
+              "value": 1.0214,
               "curve": "linear"
             }
           ]
@@ -2269,7 +2529,12 @@
           "keys": [
             {
               "time": 0,
-              "value": 13,
+              "value": 12.545,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 13.455,
               "curve": "linear"
             },
             {
@@ -2278,8 +2543,13 @@
               "curve": "linear"
             },
             {
+              "time": 1.68,
+              "value": 12.7043,
+              "curve": "linear"
+            },
+            {
               "time": 2,
-              "value": 13,
+              "value": 12.545,
               "curve": "linear"
             }
           ]
@@ -2291,17 +2561,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -4,
+              "value": -12.545,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -13.455,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -4,
+              "value": -13,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -12.7043,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -4,
+              "value": -12.545,
               "curve": "linear"
             }
           ]
@@ -2377,17 +2657,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.18,
+              "value": 1.156,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.1984,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.18,
+              "value": 1.1772,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 1.1634,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.18,
+              "value": 1.156,
               "curve": "linear"
             }
           ]
@@ -2399,17 +2689,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.18,
+              "value": 1.0393,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.0775,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.18,
+              "value": 1.0584,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 1.046,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.18,
+              "value": 1.0393,
               "curve": "linear"
             }
           ]
@@ -2421,17 +2721,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 13,
+              "value": 10.4681,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 10.8519,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 13,
+              "value": 10.66,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 10.5353,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 13,
+              "value": 10.4681,
               "curve": "linear"
             }
           ]
@@ -2443,17 +2753,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -4,
+              "value": -10.4681,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -10.8519,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -4,
+              "value": -10.66,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -10.5353,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -4,
+              "value": -10.4681,
               "curve": "linear"
             }
           ]
@@ -2583,17 +2903,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.42,
+              "value": 1.1773,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.2627,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.42,
+              "value": 1.22,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 1.1922,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.42,
+              "value": 1.1773,
               "curve": "linear"
             }
           ]
@@ -2605,17 +2935,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.42,
+              "value": 1.1596,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.2438,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.42,
+              "value": 1.2017,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 1.1744,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.42,
+              "value": 1.1596,
               "curve": "linear"
             }
           ]
@@ -2627,17 +2967,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 12,
+              "value": 15.44,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 16.56,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 12,
+              "value": 16,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 15.636,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 12,
+              "value": 15.44,
               "curve": "linear"
             }
           ]
@@ -2649,17 +2999,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -12,
+              "value": -15.44,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -16.56,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -12,
+              "value": -16,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -15.636,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -12,
+              "value": -15.44,
               "curve": "linear"
             }
           ]
@@ -2735,17 +3095,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.42,
+              "value": 1.198,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.242,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.42,
+              "value": 1.22,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 1.2057,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.42,
+              "value": 1.198,
               "curve": "linear"
             }
           ]
@@ -2757,17 +3127,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.42,
+              "value": 1.1801,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 1.2233,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.42,
+              "value": 1.2017,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 1.1876,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.42,
+              "value": 1.1801,
               "curve": "linear"
             }
           ]
@@ -2779,17 +3159,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 12,
+              "value": 12.8838,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 13.3562,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 12,
+              "value": 13.12,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 12.9665,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 12,
+              "value": 12.8838,
               "curve": "linear"
             }
           ]
@@ -2801,17 +3191,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -12,
+              "value": -12.8838,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -13.3562,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -12,
+              "value": -13.12,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -12.9665,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -12,
+              "value": -12.8838,
               "curve": "linear"
             }
           ]
@@ -2941,17 +3341,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.58,
+              "value": 0.7527,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.8073,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.58,
+              "value": 0.78,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7623,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.58,
+              "value": 0.7527,
               "curve": "linear"
             }
           ]
@@ -2963,17 +3373,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.58,
+              "value": 0.7414,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7952,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.58,
+              "value": 0.7683,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7508,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.58,
+              "value": 0.7414,
               "curve": "linear"
             }
           ]
@@ -2985,17 +3405,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 2,
+              "value": 4.825,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 5.175,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 2,
+              "value": 5,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 4.8862,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 2,
+              "value": 4.825,
               "curve": "linear"
             }
           ]
@@ -3007,17 +3437,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -2,
+              "value": -4.825,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -5.175,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -2,
+              "value": -5,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -4.8862,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -2,
+              "value": -4.825,
               "curve": "linear"
             }
           ]
@@ -3093,17 +3533,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.58,
+              "value": 0.766,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.794,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.58,
+              "value": 0.78,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7709,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.58,
+              "value": 0.766,
               "curve": "linear"
             }
           ]
@@ -3115,17 +3565,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.58,
+              "value": 0.7545,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7821,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.58,
+              "value": 0.7683,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7593,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.58,
+              "value": 0.7545,
               "curve": "linear"
             }
           ]
@@ -3137,17 +3597,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 2,
+              "value": 4.0262,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 4.1738,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 2,
+              "value": 4.1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 4.052,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 2,
+              "value": 4.0262,
               "curve": "linear"
             }
           ]
@@ -3159,17 +3629,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -2,
+              "value": -4.0262,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -4.1738,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -2,
+              "value": -4.1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -4.052,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -2,
+              "value": -4.0262,
               "curve": "linear"
             }
           ]
@@ -3299,17 +3779,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.48,
+              "value": 0.7141,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7659,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.48,
+              "value": 0.74,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7232,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.48,
+              "value": 0.7141,
               "curve": "linear"
             }
           ]
@@ -3321,17 +3811,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.48,
+              "value": 0.7034,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7544,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.48,
+              "value": 0.7289,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7123,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.48,
+              "value": 0.7034,
               "curve": "linear"
             }
           ]
@@ -3343,17 +3843,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1,
+              "value": 6.755,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 7.245,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1,
+              "value": 7,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 6.8407,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1,
+              "value": 6.755,
               "curve": "linear"
             }
           ]
@@ -3365,17 +3875,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -1,
+              "value": -6.755,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -7.245,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -1,
+              "value": -7,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -6.8407,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -1,
+              "value": -6.755,
               "curve": "linear"
             }
           ]
@@ -3451,17 +3971,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.48,
+              "value": 0.7267,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7533,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.48,
+              "value": 0.74,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7313,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.48,
+              "value": 0.7267,
               "curve": "linear"
             }
           ]
@@ -3473,17 +4003,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.48,
+              "value": 0.7158,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.742,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.48,
+              "value": 0.7289,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7204,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.48,
+              "value": 0.7158,
               "curve": "linear"
             }
           ]
@@ -3495,17 +4035,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1,
+              "value": 5.6367,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 5.8433,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1,
+              "value": 5.74,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 5.6728,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1,
+              "value": 5.6367,
               "curve": "linear"
             }
           ]
@@ -3517,17 +4067,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -1,
+              "value": -5.6367,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -5.8433,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -1,
+              "value": -5.74,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -5.6728,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -1,
+              "value": -5.6367,
               "curve": "linear"
             }
           ]
@@ -3657,17 +4217,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.72,
+              "value": 0.7913,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.8487,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.72,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.8013,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.72,
+              "value": 0.7913,
               "curve": "linear"
             }
           ]
@@ -3679,17 +4249,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.72,
+              "value": 0.7794,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.836,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.72,
+              "value": 0.8077,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7893,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.72,
+              "value": 0.7794,
               "curve": "linear"
             }
           ]
@@ -3701,17 +4281,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -5,
+              "value": 8.685,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 9.315,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -5,
+              "value": 9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 8.7952,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -5,
+              "value": 8.685,
               "curve": "linear"
             }
           ]
@@ -3723,17 +4313,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 3,
+              "value": -8.685,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -9.315,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 3,
+              "value": -9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -8.7952,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 3,
+              "value": -8.685,
               "curve": "linear"
             }
           ]
@@ -3809,17 +4409,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.72,
+              "value": 0.8052,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.8348,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.72,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.8104,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.72,
+              "value": 0.8052,
               "curve": "linear"
             }
           ]
@@ -3831,17 +4441,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.72,
+              "value": 0.7932,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.8222,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.72,
+              "value": 0.8077,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7982,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.72,
+              "value": 0.7932,
               "curve": "linear"
             }
           ]
@@ -3853,17 +4473,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -5,
+              "value": 7.2472,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 7.5128,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -5,
+              "value": 7.38,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 7.2937,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -5,
+              "value": 7.2472,
               "curve": "linear"
             }
           ]
@@ -3875,17 +4505,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 3,
+              "value": -7.2472,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -7.5128,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 3,
+              "value": -7.38,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -7.2937,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 3,
+              "value": -7.2472,
               "curve": "linear"
             }
           ]
@@ -4015,17 +4655,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.62,
+              "value": 0.6485,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.6955,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.62,
+              "value": 0.672,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.6567,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.62,
+              "value": 0.6485,
               "curve": "linear"
             }
           ]
@@ -4037,17 +4687,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.62,
+              "value": 0.7025,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7535,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.62,
+              "value": 0.728,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7114,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.62,
+              "value": 0.7025,
               "curve": "linear"
             }
           ]
@@ -4059,17 +4719,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 15,
+              "value": 13.51,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 14.49,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 15,
+              "value": 14,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 13.6815,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 15,
+              "value": 13.51,
               "curve": "linear"
             }
           ]
@@ -4081,17 +4751,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -15,
+              "value": -13.51,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -14.49,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -15,
+              "value": -14,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -13.6815,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -15,
+              "value": -13.51,
               "curve": "linear"
             }
           ]
@@ -4167,17 +4847,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.62,
+              "value": 0.6599,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.6841,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.62,
+              "value": 0.672,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.6641,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.62,
+              "value": 0.6599,
               "curve": "linear"
             }
           ]
@@ -4189,17 +4879,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.62,
+              "value": 0.7149,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7411,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.62,
+              "value": 0.728,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7195,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.62,
+              "value": 0.7149,
               "curve": "linear"
             }
           ]
@@ -4211,17 +4911,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 15,
+              "value": 11.2734,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 11.6866,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 15,
+              "value": 11.48,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 11.3457,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 15,
+              "value": 11.2734,
               "curve": "linear"
             }
           ]
@@ -4233,17 +4943,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -15,
+              "value": -11.2734,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -11.6866,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -15,
+              "value": -11.48,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -11.3457,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -15,
+              "value": -11.2734,
               "curve": "linear"
             }
           ]
@@ -4373,17 +5093,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.7,
+              "value": 0.7141,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7659,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.7,
+              "value": 0.74,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7232,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.7,
+              "value": 0.7141,
               "curve": "linear"
             }
           ]
@@ -4395,17 +5125,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.7,
+              "value": 0.7034,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7544,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.7,
+              "value": 0.7289,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7123,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.7,
+              "value": 0.7034,
               "curve": "linear"
             }
           ]
@@ -4417,17 +5157,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -9,
+              "value": 7.72,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 8.28,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -9,
+              "value": 8,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 7.818,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -9,
+              "value": 7.72,
               "curve": "linear"
             }
           ]
@@ -4439,17 +5189,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 9,
+              "value": -7.72,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -8.28,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 9,
+              "value": -8,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -7.818,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 9,
+              "value": -7.72,
               "curve": "linear"
             }
           ]
@@ -4525,17 +5285,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.7,
+              "value": 0.7267,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7533,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.7,
+              "value": 0.74,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7313,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.7,
+              "value": 0.7267,
               "curve": "linear"
             }
           ]
@@ -4547,17 +5317,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.7,
+              "value": 0.7158,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.742,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.7,
+              "value": 0.7289,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7204,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.7,
+              "value": 0.7158,
               "curve": "linear"
             }
           ]
@@ -4569,17 +5349,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -9,
+              "value": 6.4419,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 6.6781,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -9,
+              "value": 6.56,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 6.4832,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -9,
+              "value": 6.4419,
               "curve": "linear"
             }
           ]
@@ -4591,17 +5381,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 9,
+              "value": -6.4419,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -6.6781,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 9,
+              "value": -6.56,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -6.4832,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 9,
+              "value": -6.4419,
               "curve": "linear"
             }
           ]
@@ -4731,17 +5531,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.82,
+              "value": 0.8299,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.8901,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.82,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.8404,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.82,
+              "value": 0.8299,
               "curve": "linear"
             }
           ]
@@ -4753,17 +5563,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.82,
+              "value": 0.8175,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.8767,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.82,
+              "value": 0.8471,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.8278,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.82,
+              "value": 0.8175,
               "curve": "linear"
             }
           ]
@@ -4775,17 +5595,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -7,
+              "value": 9.65,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 10.35,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -7,
+              "value": 10,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 9.7725,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -7,
+              "value": 9.65,
               "curve": "linear"
             }
           ]
@@ -4797,17 +5627,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 7,
+              "value": -9.65,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -10.35,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 7,
+              "value": -10,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -9.7725,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 7,
+              "value": -9.65,
               "curve": "linear"
             }
           ]
@@ -4883,17 +5723,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.82,
+              "value": 0.8445,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.8755,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.82,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.8499,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.82,
+              "value": 0.8445,
               "curve": "linear"
             }
           ]
@@ -4905,17 +5755,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.82,
+              "value": 0.8319,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.8623,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.82,
+              "value": 0.8471,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.8372,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.82,
+              "value": 0.8319,
               "curve": "linear"
             }
           ]
@@ -4927,17 +5787,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -7,
+              "value": 8.0524,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 8.3476,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -7,
+              "value": 8.2,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 8.1041,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -7,
+              "value": 8.0524,
               "curve": "linear"
             }
           ]
@@ -4949,17 +5819,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 7,
+              "value": -8.0524,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -8.3476,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 7,
+              "value": -8.2,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -8.1041,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 7,
+              "value": -8.0524,
               "curve": "linear"
             }
           ]
@@ -5089,17 +5969,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.08,
+              "value": 0.9144,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.9808,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.08,
+              "value": 0.9476,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.926,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.08,
+              "value": 0.9144,
               "curve": "linear"
             }
           ]
@@ -5111,17 +6001,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.08,
+              "value": 0.8079,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.8665,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.08,
+              "value": 0.8372,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.8182,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.08,
+              "value": 0.8079,
               "curve": "linear"
             }
           ]
@@ -5133,7 +6033,12 @@
           "keys": [
             {
               "time": 0,
-              "value": 12,
+              "value": 11.58,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 12.42,
               "curve": "linear"
             },
             {
@@ -5142,8 +6047,13 @@
               "curve": "linear"
             },
             {
+              "time": 1.68,
+              "value": 11.727,
+              "curve": "linear"
+            },
+            {
               "time": 2,
-              "value": 12,
+              "value": 11.58,
               "curve": "linear"
             }
           ]
@@ -5155,17 +6065,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -4,
+              "value": -11.58,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -12.42,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -4,
+              "value": -12,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -11.727,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -4,
+              "value": -11.58,
               "curve": "linear"
             }
           ]
@@ -5241,17 +6161,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.08,
+              "value": 0.9305,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.9647,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.08,
+              "value": 0.9476,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.9365,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.08,
+              "value": 0.9305,
               "curve": "linear"
             }
           ]
@@ -5263,17 +6193,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 1.08,
+              "value": 0.8221,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.8523,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 1.08,
+              "value": 0.8372,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.8274,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 1.08,
+              "value": 0.8221,
               "curve": "linear"
             }
           ]
@@ -5285,17 +6225,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 12,
+              "value": 9.6629,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 10.0171,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 12,
+              "value": 9.84,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 9.7249,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 12,
+              "value": 9.6629,
               "curve": "linear"
             }
           ]
@@ -5307,17 +6257,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -4,
+              "value": -9.6629,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -10.0171,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -4,
+              "value": -9.84,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -9.7249,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -4,
+              "value": -9.6629,
               "curve": "linear"
             }
           ]
@@ -5447,17 +6407,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.66,
+              "value": 0.7334,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7866,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.66,
+              "value": 0.76,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7427,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.66,
+              "value": 0.7334,
               "curve": "linear"
             }
           ]
@@ -5469,17 +6439,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.66,
+              "value": 0.7224,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7748,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.66,
+              "value": 0.7486,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7316,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.66,
+              "value": 0.7224,
               "curve": "linear"
             }
           ]
@@ -5491,17 +6471,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -9,
+              "value": 6.755,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 7.245,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -9,
+              "value": 7,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 6.8407,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -9,
+              "value": 6.755,
               "curve": "linear"
             }
           ]
@@ -5513,17 +6503,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 9,
+              "value": -6.755,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -7.245,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 9,
+              "value": -7,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -6.8407,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 9,
+              "value": -6.755,
               "curve": "linear"
             }
           ]
@@ -5599,17 +6599,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.66,
+              "value": 0.7463,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7737,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.66,
+              "value": 0.76,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7511,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.66,
+              "value": 0.7463,
               "curve": "linear"
             }
           ]
@@ -5621,17 +6631,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.66,
+              "value": 0.7351,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.7621,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.66,
+              "value": 0.7486,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.7398,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.66,
+              "value": 0.7351,
               "curve": "linear"
             }
           ]
@@ -5643,17 +6663,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -9,
+              "value": 5.6367,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 5.8433,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -9,
+              "value": 5.74,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 5.6728,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -9,
+              "value": 5.6367,
               "curve": "linear"
             }
           ]
@@ -5665,17 +6695,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 9,
+              "value": -5.6367,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -5.8433,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 9,
+              "value": -5.74,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -5.6728,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 9,
+              "value": -5.6367,
               "curve": "linear"
             }
           ]
@@ -5805,17 +6845,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.56,
+              "value": 0.6369,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.6831,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.56,
+              "value": 0.66,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.645,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.56,
+              "value": 0.6369,
               "curve": "linear"
             }
           ]
@@ -5827,17 +6877,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.56,
+              "value": 0.6273,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.6729,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.56,
+              "value": 0.6501,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.6353,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.56,
+              "value": 0.6273,
               "curve": "linear"
             }
           ]
@@ -5849,17 +6909,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 16,
+              "value": 18.335,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 19.665,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 16,
+              "value": 19,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 18.5678,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 16,
+              "value": 18.335,
               "curve": "linear"
             }
           ]
@@ -5871,17 +6941,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -16,
+              "value": -18.335,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -19.665,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -16,
+              "value": -19,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -18.5678,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -16,
+              "value": -18.335,
               "curve": "linear"
             }
           ]
@@ -5957,17 +7037,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.56,
+              "value": 0.6481,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.6719,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.56,
+              "value": 0.66,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.6523,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.56,
+              "value": 0.6481,
               "curve": "linear"
             }
           ]
@@ -5979,17 +7069,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.56,
+              "value": 0.6384,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.6618,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.56,
+              "value": 0.6501,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.6425,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.56,
+              "value": 0.6384,
               "curve": "linear"
             }
           ]
@@ -6001,17 +7101,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 16,
+              "value": 15.2996,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 15.8604,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 16,
+              "value": 15.58,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 15.3977,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 16,
+              "value": 15.2996,
               "curve": "linear"
             }
           ]
@@ -6023,17 +7133,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -16,
+              "value": -15.2996,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -15.8604,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -16,
+              "value": -15.58,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -15.3977,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -16,
+              "value": -15.2996,
               "curve": "linear"
             }
           ]
@@ -6163,17 +7283,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.5,
+              "value": 0.5597,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.6003,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.5,
+              "value": 0.58,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.5668,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.5,
+              "value": 0.5597,
               "curve": "linear"
             }
           ]
@@ -6185,17 +7315,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.5,
+              "value": 0.5513,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.5913,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.5,
+              "value": 0.5713,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.5583,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.5,
+              "value": 0.5513,
               "curve": "linear"
             }
           ]
@@ -6207,17 +7347,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 22,
+              "value": 23.16,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 24.84,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 22,
+              "value": 24,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 23.454,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 22,
+              "value": 23.16,
               "curve": "linear"
             }
           ]
@@ -6229,17 +7379,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -22,
+              "value": -23.16,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -24.84,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -22,
+              "value": -24,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -23.454,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -22,
+              "value": -23.16,
               "curve": "linear"
             }
           ]
@@ -6315,17 +7475,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.5,
+              "value": 0.5696,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.5904,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.5,
+              "value": 0.58,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.5732,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.5,
+              "value": 0.5696,
               "curve": "linear"
             }
           ]
@@ -6337,17 +7507,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.5,
+              "value": 0.561,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.5816,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.5,
+              "value": 0.5713,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.5646,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.5,
+              "value": 0.561,
               "curve": "linear"
             }
           ]
@@ -6359,17 +7539,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 22,
+              "value": 19.3258,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 20.0342,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 22,
+              "value": 19.68,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 19.4497,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 22,
+              "value": 19.3258,
               "curve": "linear"
             }
           ]
@@ -6381,17 +7571,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -22,
+              "value": -19.3258,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -20.0342,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -22,
+              "value": -19.68,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -19.4497,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -22,
+              "value": -19.3258,
               "curve": "linear"
             }
           ]
@@ -6521,17 +7721,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.58,
+              "value": 0.4825,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.5175,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.58,
+              "value": 0.5,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.4886,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.58,
+              "value": 0.4825,
               "curve": "linear"
             }
           ]
@@ -6543,17 +7753,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.58,
+              "value": 0.4753,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.5097,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.58,
+              "value": 0.4925,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.4813,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.58,
+              "value": 0.4753,
               "curve": "linear"
             }
           ]
@@ -6565,17 +7785,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 2,
+              "value": 5.79,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 6.21,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 2,
+              "value": 6,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 5.8635,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 2,
+              "value": 5.79,
               "curve": "linear"
             }
           ]
@@ -6587,17 +7817,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -2,
+              "value": -5.79,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -6.21,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -2,
+              "value": -6,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -5.8635,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -2,
+              "value": -5.79,
               "curve": "linear"
             }
           ]
@@ -6727,17 +7967,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.58,
+              "value": 0.491,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.509,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.58,
+              "value": 0.5,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.4941,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.58,
+              "value": 0.491,
               "curve": "linear"
             }
           ]
@@ -6749,17 +7999,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 0.58,
+              "value": 0.4836,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 0.5014,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 0.58,
+              "value": 0.4925,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 0.4867,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 0.58,
+              "value": 0.4836,
               "curve": "linear"
             }
           ]
@@ -6771,17 +8031,27 @@
           "keys": [
             {
               "time": 0,
-              "value": 2,
+              "value": 4.8314,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": 5.0086,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": 2,
+              "value": 4.92,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": 4.8624,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": 2,
+              "value": 4.8314,
               "curve": "linear"
             }
           ]
@@ -6793,17 +8063,27 @@
           "keys": [
             {
               "time": 0,
-              "value": -2,
+              "value": -4.8314,
+              "curve": "linear"
+            },
+            {
+              "time": 0.32,
+              "value": -5.0086,
               "curve": "linear"
             },
             {
               "time": 1,
-              "value": -2,
+              "value": -4.92,
+              "curve": "linear"
+            },
+            {
+              "time": 1.68,
+              "value": -4.8624,
               "curve": "linear"
             },
             {
               "time": 2,
-              "value": -2,
+              "value": -4.8314,
               "curve": "linear"
             }
           ]
