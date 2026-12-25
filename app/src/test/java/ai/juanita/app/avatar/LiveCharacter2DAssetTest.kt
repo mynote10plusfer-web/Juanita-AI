@@ -1,5 +1,6 @@
 package ai.juanita.app.avatar
 
+import com.openbone.runtime.OpenBoneInstance
 import com.openbone.runtime.data.DocumentLoader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -23,6 +24,13 @@ class LiveCharacter2DAssetTest {
                 "surprised_speaking", "delighted_speaking"
             ).forEach { expression -> assertTrue("$name missing $expression", expression in animations) }
             assertEquals(0, document.images.size)
+            val player = OpenBoneInstance(document, null)
+            player.play("calm", true)
+            player.advance(0.0)
+            assertTrue("$name rig produced no drawable face geometry", player.drawList().any {
+                it.attachment?.type == "shape" && it.vertices.isNotEmpty() && it.indices.isNotEmpty()
+            })
+            player.dispose()
         }
     }
 
