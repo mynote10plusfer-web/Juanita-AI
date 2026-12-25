@@ -77,7 +77,8 @@ fun LiveExpressionScreen(
         "surprised" -> FaceMood.SURPRISED
         "speaking" -> FaceMood.SPEAKING
         "delighted", "happy", "felice", "affectionate", "love" -> FaceMood.DELIGHTED
-        "angry", "arrabbiata", "anger" -> FaceMood.ANGRY
+        "embarrassed", "imbarazzata", "shy" -> FaceMood.EMBARRASSED
+        "angry", "annoyed", "arrabbiata", "anger" -> FaceMood.ANGRY
         "furious", "furiosa", "rage" -> FaceMood.FURIOUS
         else -> when {
             isStarting -> FaceMood.THINKING
@@ -172,7 +173,7 @@ fun LiveExpressionScreen(
     }
 }
 
-private enum class FaceMood { CALM, ATTENTIVE, THINKING, SPEAKING, CURIOUS, SURPRISED, DELIGHTED, ANGRY, FURIOUS }
+private enum class FaceMood { CALM, ATTENTIVE, THINKING, SPEAKING, CURIOUS, SURPRISED, DELIGHTED, EMBARRASSED, ANGRY, FURIOUS }
 
 @Composable
 private fun ExpressiveFace(
