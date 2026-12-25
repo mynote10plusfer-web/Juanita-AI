@@ -183,6 +183,105 @@ fun LiveCharacter2D(
                 )
             }
         }
+
+        // Separate upper/lower lid contours follow each eye's own blink channel.
+        // They are additive overlays: the OpenBone eye, iris and pupil rig remains intact.
+        val lidColor = if (isMasculine) Color(0xFF9AF4FF) else Color(0xFFB4DEFF)
+        listOf(-64.0 to motion.blinkLeft, 64.0 to motion.blinkRight).forEach { (eyeX, blink) ->
+            val upperStart = mapPoint(eyeX - 43.0, 32.0)
+            val upperEnd = mapPoint(eyeX + 43.0, 32.0)
+            val upperControl1 = mapPoint(eyeX - 23.0, 32.0 + 29.0 * blink)
+            val upperControl2 = mapPoint(eyeX + 23.0, 32.0 + 29.0 * blink)
+            val upperLid = Path().apply {
+                moveTo(upperStart.x, upperStart.y)
+                cubicTo(upperControl1.x, upperControl1.y, upperControl2.x, upperControl2.y, upperEnd.x, upperEnd.y)
+            }
+            drawPath(upperLid, lidColor.copy(alpha = 0.96f), style = Stroke(width = (2.5f * scale).coerceAtLeast(0.7f)))
+
+            val lowerStart = mapPoint(eyeX - 38.0, 29.0)
+            val lowerEnd = mapPoint(eyeX + 38.0, 29.0)
+            val lowerControl1 = mapPoint(eyeX - 20.0, 29.0 - 17.0 * blink)
+            val lowerControl2 = mapPoint(eyeX + 20.0, 29.0 - 17.0 * blink)
+            val lowerLid = Path().apply {
+                moveTo(lowerStart.x, lowerStart.y)
+                cubicTo(lowerControl1.x, lowerControl1.y, lowerControl2.x, lowerControl2.y, lowerEnd.x, lowerEnd.y)
+            }
+            drawPath(lowerLid, lidColor.copy(alpha = 0.48f), style = Stroke(width = (1.5f * scale).coerceAtLeast(0.5f)))
+        }
+
+        // Small animated emotional symbols are independent of the mouth/eye rig.
+        val effectAlpha = (0.62f + motion.effectPulse * 0.38f).coerceIn(0f, 1f)
+        val effectColor = when (moodName) {
+            "delighted", "affectionate", "laughing" -> Color(0xFFFF6B9A)
+            "sad", "disappointed", "concerned" -> Color(0xFF69C9FF)
+            "embarrassed" -> Color(0xFF8EDCFF)
+            "annoyed", "angry", "furious" -> Color(0xFFFF665E)
+            "curious", "perplexed" -> Color(0xFFFFD166)
+            "surprised" -> Color(0xFFFFE08A)
+            else -> Color.Transparent
+        }
+        if (effectColor != Color.Transparent) {
+            val center = mapPoint(112.0, 94.0)
+            val symbolSize = (18f * scale).coerceAtLeast(5f)
+            when (moodName) {
+                "delighted", "affectionate", "laughing" -> {
+                    val heart = Path().apply {
+                        val p0 = mapPoint(112.0, 56.0)
+                        val p1 = mapPoint(92.0, 77.0)
+                        val p2 = mapPoint(94.0, 103.0)
+                        val p3 = mapPoint(112.0, 91.0)
+                        val p4 = mapPoint(130.0, 103.0)
+                        val p5 = mapPoint(132.0, 77.0)
+                        moveTo(p0.x, p0.y)
+                        cubicTo(mapPoint(91.0, 70.0).x, mapPoint(91.0, 70.0).y, p1.x, p1.y, p2.x, p2.y)
+                        cubicTo(mapPoint(101.0, 112.0).x, mapPoint(101.0, 112.0).y, p3.x, p3.y, p3.x, p3.y)
+                        cubicTo(mapPoint(121.0, 112.0).x, mapPoint(121.0, 112.0).y, p4.x, p4.y, p5.x, p5.y)
+                        cubicTo(mapPoint(145.0, 60.0).x, mapPoint(145.0, 60.0).y, p0.x, p0.y, p0.x, p0.y)
+                        close()
+                    }
+                    drawPath(heart, effectColor.copy(alpha = effectAlpha))
+                    drawCircle(Color.White.copy(alpha = effectAlpha * 0.7f), radius = symbolSize * 0.13f, center = Offset(center.x - symbolSize * 0.25f, center.y - symbolSize * 0.35f))
+                }
+                "sad", "disappointed", "concerned" -> {
+                    val tear = Path().apply {
+                        val top = mapPoint(112.0, 32.0)
+                        val left = mapPoint(101.0, 10.0)
+                        val bottom = mapPoint(112.0, 2.0)
+                        val right = mapPoint(123.0, 10.0)
+                        moveTo(top.x, top.y)
+                        cubicTo(left.x, left.y, left.x, left.y, bottom.x, bottom.y)
+                        cubicTo(right.x, right.y, right.x, right.y, top.x, top.y)
+                        close()
+                    }
+                    drawPath(tear, effectColor.copy(alpha = effectAlpha))
+                }
+                "embarrassed" -> {
+                    drawCircle(effectColor.copy(alpha = effectAlpha), radius = symbolSize * 0.32f, center = center)
+                    drawCircle(Color.White.copy(alpha = effectAlpha * 0.8f), radius = symbolSize * 0.10f, center = Offset(center.x - symbolSize * 0.10f, center.y - symbolSize * 0.12f))
+                }
+                "annoyed", "angry", "furious" -> {
+                    val mark = Path().apply {
+                        val points = listOf(Offset(center.x - symbolSize, center.y - symbolSize * 0.5f), Offset(center.x - symbolSize * 0.25f, center.y - symbolSize * 0.2f), Offset(center.x, center.y - symbolSize), Offset(center.x + symbolSize * 0.15f, center.y - symbolSize * 0.12f), Offset(center.x + symbolSize, center.y + symbolSize * 0.2f))
+                        moveTo(points.first().x, points.first().y)
+                        points.drop(1).forEach { lineTo(it.x, it.y) }
+                    }
+                    drawPath(mark, effectColor.copy(alpha = effectAlpha), style = Stroke(width = (3.2f * scale).coerceAtLeast(1f)))
+                }
+                "curious", "perplexed" -> {
+                    val question = Path().apply {
+                        moveTo(center.x - symbolSize * 0.55f, center.y - symbolSize * 0.35f)
+                        cubicTo(center.x - symbolSize * 0.35f, center.y - symbolSize, center.x + symbolSize * 0.65f, center.y - symbolSize * 0.85f, center.x + symbolSize * 0.42f, center.y - symbolSize * 0.18f)
+                        lineTo(center.x, center.y + symbolSize * 0.18f)
+                    }
+                    drawPath(question, effectColor.copy(alpha = effectAlpha), style = Stroke(width = (3f * scale).coerceAtLeast(1f)))
+                    drawCircle(effectColor.copy(alpha = effectAlpha), radius = (2.2f * scale).coerceAtLeast(1f), center = Offset(center.x, center.y + symbolSize * 0.55f))
+                }
+                "surprised" -> {
+                    drawLine(effectColor.copy(alpha = effectAlpha), Offset(center.x, center.y - symbolSize), Offset(center.x, center.y - symbolSize * 0.42f), strokeWidth = (3f * scale).coerceAtLeast(1f))
+                    drawCircle(effectColor.copy(alpha = effectAlpha), radius = (2.2f * scale).coerceAtLeast(1f), center = Offset(center.x, center.y + symbolSize * 0.2f))
+                }
+            }
+        }
     }
 }
 
