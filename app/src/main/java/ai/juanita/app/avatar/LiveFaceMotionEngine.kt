@@ -2,6 +2,7 @@ package ai.juanita.app.avatar
 
 import kotlin.math.PI
 import kotlin.math.exp
+import kotlin.math.sin
 import kotlin.random.Random
 
 /**
