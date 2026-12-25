@@ -2950,3 +2950,12 @@ Decisione esplicita dell'utente: affrontare adesso il volto animato, prima di ri
 - Test aggiornato per verificare la presenza delle forme open/wide durante la dissolvenza, senza assumere che la prima attachment restituita sia già quella nuova.
 - Il job strumentale API 31 ha fallito durante l'avvio/esecuzione dell'emulatore software TCG; dai log non è possibile attribuire il fallimento a un difetto dell'app. Va ripetuto su una nuova run.
 - Versione candidata successiva: 0.11.45 / versionCode 84. Nessuna APK è pronta finché la nuova CI esatta non supera i test JVM, build, strumentali, modello wake-word e verifica release firmata. Restano obbligatorie le prove fisiche su Note10+ e S22 Ultra.
+
+## 2026-12-25 — Espressività rig OLED: animazione occhi e sopracciglia
+
+- Verificato sull'HEAD 3df0607c80c8e088fdb69553c4d6295c7cb36b1a che i 32 clip emotivi esistenti cambiavano la forma della bocca, ma le timeline di b_eye_l/b_eye_r.scaleY e b_brow_l/b_brow_r.rotation erano sostanzialmente statiche. Questo spiegava la mimica oculare insufficiente.
+- Aggiornati entrambi gli asset originali juanita_oled.obone e jose_oled.obone: ogni stato emotivo e la relativa variante parlata ora contiene curve temporali per apertura/chiusura indipendente degli occhi e inclinazione delle due sopracciglia. Curiosità, perplessità e fastidio hanno anche asimmetrie intenzionali. Le differenze geometriche tra i due personaggi restano nei rispettivi asset.
+- Aggiunta regressione JVM everyEmotionAnimatesIndependentEyeLidsAndEyebrows per controllare tutte le emozioni e le varianti parlanti, la presenza di curve animate e la relazione tra occhi spalancati nella sorpresa e occhi socchiusi nella furia.
+- Commit applicativi: a2ddeaed6ec69f6b04c01d87a1f4d4c504cb7e3c (Juanita), 4e5808d929919c7cb08bf7bdc05ced6c1e0f51df (José); test: a371218464cbe391c206e0926e13d5d527bcae1f.
+- Stato: modifiche pubblicate soltanto sul branch PR #58. La CI non ha ancora riportato un run associato all'HEAD a371218464cbe391c206e0926e13d5d527bcae1f; non dichiarare i test superati. La CI precedente 51865079087 è ancora relativa all'HEAD precedente e non valida queste modifiche.
+- Restano da verificare con preview renderizzata: leggibilità delle espressioni, orientamento delle sopracciglia, transizioni tra tutti gli stati e qualità sui display Samsung. Il movimento bocca è guidato da clip ritmici authored e non è lip-sync fonemico/PCM.
