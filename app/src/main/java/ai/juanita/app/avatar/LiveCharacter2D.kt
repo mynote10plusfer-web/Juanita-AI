@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import com.openbone.runtime.DrawItem
 import com.openbone.runtime.OpenBoneInstance
 import com.openbone.runtime.data.DocumentLoader
 import kotlin.math.min
