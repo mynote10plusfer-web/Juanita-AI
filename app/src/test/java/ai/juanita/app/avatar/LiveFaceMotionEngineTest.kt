@@ -23,22 +23,18 @@ class LiveFaceMotionEngineTest {
     }
 
     @Test
-    fun speechCreatesChangingSmoothedMouthMovement() {
+    fun mouthDoesNotInventUnsynchronizedMovementDuringSpeech() {
         val engine = LiveFaceMotionEngine(seed = 9)
         val states = (0L..2_000L step 40L).map { engine.step(it, speaking = true) }
         val values = states.map { it.mouthOpen }
-        assertTrue(values.any { it > 0.05f })
-        assertTrue(values.distinct().size > 8)
-        assertTrue(values.all { it in 0f..1f })
+        assertTrue(values.all { it == 0f })
     }
 
     @Test
-    fun mouthClosesAfterSpeechStops() {
+    fun mouthRemainsNeutralWhenNoVisemeTrackIsAvailable() {
         val engine = LiveFaceMotionEngine(seed = 11)
-        (0L..1_200L step 40L).forEach { engine.step(it, speaking = true) }
-        val closing = (1_240L..1_800L step 40L).map { engine.step(it, speaking = false).mouthOpen }
-        assertTrue(closing.last() < 0.01f)
-        assertEquals(0f, closing.last(), 0.01f)
+        val states = (0L..1_800L step 40L).map { engine.step(it, speaking = true).mouthOpen }
+        assertTrue(states.all { it == 0f })
     }
 
     @Test
