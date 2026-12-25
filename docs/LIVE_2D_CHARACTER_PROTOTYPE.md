@@ -9,7 +9,7 @@ Replace the rejected Canvas face with two expressive, original, rigged 2D charac
 OpenBone 0.5.0 (MIT) is the first candidate. Its Java/Kotlin runtime supports skeletal rigs, weighted meshes, animation mixing, constraints, state machines, events and a Jetpack Compose wrapper. The published `openbone-compose:0.5.0` and `openbone-android:0.5.0` modules declare `compileSdk = 36` and `minSdk = 24`; the current Juanita app compiles against SDK 35. Therefore integration is blocked until CI installs Android platform 36 and validates the dependency against the app's Android Gradle Plugin, Kotlin/Compose versions and API-31 emulator. Do not silently bump compileSdk or add the library before that validation. Candidate runtime documentation: https://openbone.io/runtimes/java/ and https://openbone.io/engines/android-libgdx/.
 
 Do not add it to the production app until an isolated Android prototype proves:
-- minSdk 26 compatibility; OpenBone's published Compose/Android artifacts currently require compileSdk 36, so CI must explicitly install platform 36 before integration;
+- minSdk 26 compatibility using the Java-only runtime and the existing SDK 35 toolchain;
 - smooth rendering on API 31 and current Android;
 - correct lifecycle/disposal on screen hide, call end and rotation;
 - acceptable memory, CPU, battery and APK-size impact;
@@ -44,7 +44,9 @@ No production app dependency, APK version bump, release, merge, or changes to ma
 
 - Added `app/src/main/assets/characters/juanita.obone` and `jose.obone`: separate OpenBone documents with individual skeletons, face/hair/eye/iris/brow/nose/mouth slots, and authored clips for calm, attentive, thinking, curious, surprised, delighted, embarrassed, annoyed and speaking variants. No external image assets, emoji or network fetch is required at runtime.
 - Added `LiveCharacter2D.kt` using the official OpenBone Jetpack Compose runtime; the Live screen now mounts the rigged document selected by active persona and plays the matching expression clip. The previous Canvas-drawn face has been removed from `LiveExpressionScreen.kt`.
-- Added `io.openbone:openbone-compose:0.5.0` and raised compileSdk to 36. CI explicitly installs Android SDK 36/build-tools 36.0.0 before app build and emulator tests.
+- Added `io.openbone:openbone-runtime:0.5.0` (pure Java 11, no Kotlin metadata compatibility issue); kept the app on compileSdk 35 / AGP 8.7.3. A small generic renderer consumes the OpenBone draw list; it does not hard-code facial geometry.
 - Added JVM asset tests for both rigs, required expression clips, speaking mouth timeline and blink timeline.
 - Candidate version is now 0.11.42 / versionCode 81. Package ID and release signing setup unchanged.
 - This is an initial geometric rig prototype, not yet user-accepted visual artwork. Shapes are simple and editable; visual quality, rendering and actual animation timing must be checked in CI and on Samsung devices. Do not claim it is finished until those checks pass.
+
+- Toolchain correction: the OpenBone Compose wrapper was removed before release after verifying its Kotlin 2.5.0 / AGP 9.5.3 build requirements. The production integration uses only the pure Java runtime, avoiding a forced toolchain upgrade.
