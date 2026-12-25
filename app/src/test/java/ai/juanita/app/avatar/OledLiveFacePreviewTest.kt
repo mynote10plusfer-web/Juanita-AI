@@ -84,6 +84,25 @@ class OledLiveFacePreviewTest {
                     }
                     index += 3
                 }
+                val stroke = item.stroke
+                val outline = stroke?.outline
+                if (stroke != null && outline != null && outline.size >= 4) {
+                    val points = StringBuilder()
+                    var point = 0
+                    while (point + 1 < outline.size) {
+                        val x = offsetX + (outline[point] + document.originX) * sx
+                        val y = offsetY + (document.originY - outline[point + 1]) * sy
+                        if (points.isNotEmpty()) points.append(' ')
+                        points.append("%.2f,%.2f".format(java.util.Locale.US, x, y))
+                        point += 2
+                    }
+                    val sr = channel(stroke.color, 0)
+                    val sg = channel(stroke.color, 1)
+                    val sb = channel(stroke.color, 2)
+                    val sa = channel(stroke.color, 3) / 255.0
+                    svg.append("""<polyline points="$points" fill="none" stroke="#%02X%02X%02X" stroke-opacity="%.3f" stroke-width="${stroke.width * sx}" stroke-linejoin="round" stroke-linecap="round"/>"""
+                        .format(java.util.Locale.US, sr, sg, sb, sa))
+                }
             }
 
             val labelColor = if (name == "juanita") "#62B8FF" else "#55E8FF"
