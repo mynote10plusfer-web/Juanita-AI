@@ -6,10 +6,10 @@ Date: 2026-12-25
 Replace the rejected Canvas face with two expressive, original, rigged 2D characters: feminine Juanita and masculine José. This is a focused prototype before returning to the existing product roadmap.
 
 ## Candidate runtime
-OpenBone 0.5.0 (MIT) is the first candidate. Its Android/JVM runtime supports skeletal rigs, weighted meshes, animation mixing, constraints, state machines, events and a Jetpack Compose wrapper. Candidate runtime documentation: https://openbone.io/runtimes/java/ and https://openbone.io/engines/android-libgdx/.
+OpenBone 0.5.0 (MIT) is the first candidate. Its Java/Kotlin runtime supports skeletal rigs, weighted meshes, animation mixing, constraints, state machines, events and a Jetpack Compose wrapper. The published `openbone-compose:0.5.0` and `openbone-android:0.5.0` modules declare `compileSdk = 36` and `minSdk = 24`; the current Juanita app compiles against SDK 35. Therefore integration is blocked until CI installs Android platform 36 and validates the dependency against the app's Android Gradle Plugin, Kotlin/Compose versions and API-31 emulator. Do not silently bump compileSdk or add the library before that validation. Candidate runtime documentation: https://openbone.io/runtimes/java/ and https://openbone.io/engines/android-libgdx/.
 
 Do not add it to the production app until an isolated Android prototype proves:
-- minSdk 26 compatibility and build on the repository's compile/target SDK;
+- minSdk 26 compatibility; OpenBone's published Compose/Android artifacts currently require compileSdk 36, so CI must explicitly install platform 36 before integration;
 - smooth rendering on API 31 and current Android;
 - correct lifecycle/disposal on screen hide, call end and rotation;
 - acceptable memory, CPU, battery and APK-size impact;
