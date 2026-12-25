@@ -23,7 +23,8 @@ internal class LiveFaceMotionEngine(seed: Int = 0x4A55414E) {
         val gazeLeftX: Float = 0f,
         val gazeLeftY: Float = 0f,
         val gazeRightX: Float = 0f,
-        val gazeRightY: Float = 0f
+        val gazeRightY: Float = 0f,
+        val effectPulse: Float = 0.85f
     )
 
     private class BlinkChannel(initialDelayMs: Long) {
@@ -113,7 +114,8 @@ internal class LiveFaceMotionEngine(seed: Int = 0x4A55414E) {
             gazeLeftX = gazeLeftX,
             gazeLeftY = gazeLeftY,
             gazeRightX = gazeRightX,
-            gazeRightY = gazeRightY
+            gazeRightY = gazeRightY,
+            effectPulse = (0.72 + 0.28 * sin(2.0 * PI * 0.8 * safeNow / 1_000.0)).toFloat().coerceIn(0.44f, 1f)
         )
     }
 }
