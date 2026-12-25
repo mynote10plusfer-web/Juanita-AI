@@ -51,7 +51,8 @@ class OledLiveFacePreviewTest {
         val instance = OpenBoneInstance(document, null)
         try {
             instance.play(mood, false)
-            instance.advance(0.0)
+            // Let the OpenBone state machine settle its initial pose and attachment cross-fade.
+            instance.advance(0.60)
             val sx = width.toDouble() / document.width
             val sy = height.toDouble() / document.height
             svg.append("""<g data-character="$name" data-mood="$mood">""")
