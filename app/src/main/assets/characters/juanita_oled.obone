@@ -786,7 +786,8 @@
             {
               "time": 0,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -937,52 +938,62 @@
             {
               "time": 0,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -1133,7 +1144,8 @@
             {
               "time": 0,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -1284,52 +1296,62 @@
             {
               "time": 0,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -1480,7 +1502,8 @@
             {
               "time": 0,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -1631,52 +1654,62 @@
             {
               "time": 0,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -1827,7 +1860,8 @@
             {
               "time": 0,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -1978,52 +2012,62 @@
             {
               "time": 0,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -2174,7 +2218,8 @@
             {
               "time": 0,
               "value": "round",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -2325,52 +2370,62 @@
             {
               "time": 0,
               "value": "round",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "round",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "round",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "round",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "round",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "round",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -2521,7 +2576,8 @@
             {
               "time": 0,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -2672,52 +2728,62 @@
             {
               "time": 0,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -2868,7 +2934,8 @@
             {
               "time": 0,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -3019,52 +3086,62 @@
             {
               "time": 0,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -3215,7 +3292,8 @@
             {
               "time": 0,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -3366,52 +3444,62 @@
             {
               "time": 0,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "smile",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -3562,7 +3650,8 @@
             {
               "time": 0,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -3713,52 +3802,62 @@
             {
               "time": 0,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -3909,7 +4008,8 @@
             {
               "time": 0,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -4060,52 +4160,62 @@
             {
               "time": 0,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -4256,7 +4366,8 @@
             {
               "time": 0,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -4407,52 +4518,62 @@
             {
               "time": 0,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -4603,7 +4724,8 @@
             {
               "time": 0,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -4754,52 +4876,62 @@
             {
               "time": 0,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "neutral",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -4950,7 +5082,8 @@
             {
               "time": 0,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -5101,52 +5234,62 @@
             {
               "time": 0,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -5297,7 +5440,8 @@
             {
               "time": 0,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -5448,52 +5592,62 @@
             {
               "time": 0,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
@@ -5644,7 +5798,8 @@
             {
               "time": 0,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.46
             }
           ]
         }
@@ -5795,52 +5950,62 @@
             {
               "time": 0,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.18,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.36,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.54,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.72,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 0.9,
               "value": "open",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.08,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.26,
               "value": "wide",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 1.44,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             },
             {
               "time": 2,
               "value": "frown",
-              "curve": "linear"
+              "curve": "linear",
+              "fade": 0.1
             }
           ]
         }
