@@ -744,8 +744,8 @@
               "x": 0,
               "y": 0,
               "rotation": 0,
-              "width": 0,
-              "height": 0,
+              "width": 80,
+              "height": 5,
               "radius": 0,
               "fill": "#63E8FF",
               "stroke": "#63E8FF",
@@ -851,7 +851,8 @@
                 -2.057,
                 -40,
                 -1.9
-              ]
+              ],
+              "type": "shape"
             },
             "smile": {
               "type": "shape",
