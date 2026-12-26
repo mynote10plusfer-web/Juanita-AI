@@ -63,6 +63,7 @@ internal class LiveFaceMotionEngine(seed: Int = 0x4A55414E) {
     private var targetRightX = 0f
     private var targetRightY = 0f
     private var lastFrameAtMs = -1L
+    private var mouthValue = 0f
 
     fun step(nowMs: Long, speaking: Boolean): State {
         val safeNow = nowMs.coerceAtLeast(0L)
@@ -85,16 +86,22 @@ internal class LiveFaceMotionEngine(seed: Int = 0x4A55414E) {
         gazeRightX += (targetRightX - gazeRightX) * gazeBlend
         gazeRightY += (targetRightY - gazeRightY) * gazeBlend
 
-        // Speech mouth shapes are owned by the character's authored animation clips.
-        // Do not synthesize a free-running sine wave here: it drifts against the voice
-        // and visibly contradicts the spoken syllables. PCM/viseme input is a separate
-        // future integration point once the Live audio renderer exposes its playback clock.
+        // Lumo MIT mouth-waveform port: smooth, deterministic talking motion while TTS is active.
+        // This is motion-level lip sync (not phoneme-accurate); the waveform is gated by the
+        // actual speaking state so the mouth never chatters during silence.
+        val t = safeNow / 1_000.0
+        val primary = sin(t * 3.5 * 2.0 * PI)
+        val sub = 0.4 * sin(t * 7.0 * 2.0 * PI)
+        val targetMouth = if (speaking) {
+            ((primary + sub + 1.4) / 2.8 * 1.15).toFloat().coerceIn(0f, 1f)
+        } else 0f
+        mouthValue = (mouthValue * 0.5f + targetMouth * 0.5f).coerceIn(0f, 1f)
 
         return State(
             blink = ((blinkLeft + blinkRight) * 0.5f).coerceIn(0.06f, 1f),
             gazeX = ((gazeLeftX + gazeRightX) * 0.5f).coerceIn(-0.035f, 0.035f),
             gazeY = ((gazeLeftY + gazeRightY) * 0.5f).coerceIn(-0.0225f, 0.0225f),
-            mouthOpen = 0f,
+            mouthOpen = mouthValue,
             blinkLeft = blinkLeft,
             blinkRight = blinkRight,
             gazeLeftX = gazeLeftX,
