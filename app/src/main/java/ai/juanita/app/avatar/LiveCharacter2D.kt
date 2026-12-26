@@ -126,6 +126,13 @@ fun LiveCharacter2D(
                 if (eyePart) {
                     adjustedY = pivotY + (adjustedY - pivotY) * eyeBlink.toDouble()
                 }
+                if (slotName == "mouth") {
+                    // Apply the Lumo-style smoothed mouth envelope to the authored mouth shape.
+                    // Keep the pivot fixed so the jaw opens around its center instead of drifting.
+                    val openScale = 1.0 + motion.mouthOpen * 1.65
+                    adjustedY = pivotY + (adjustedY - pivotY) * openScale
+                    adjustedX = item.slot.bone.worldX() + (adjustedX - item.slot.bone.worldX()) * (1.0 + motion.mouthOpen * 0.12)
+                }
                 if (gazePart) {
                     val gazeX = if (isLeftEye) motion.gazeLeftX else motion.gazeRightX
                     val gazeY = if (isLeftEye) motion.gazeLeftY else motion.gazeRightY
