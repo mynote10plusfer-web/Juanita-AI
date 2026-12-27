@@ -1,5 +1,7 @@
 package ai.juanita.app.memory
 
+import ai.juanita.app.voice.ConfirmedVoiceTermCorrection
+import ai.juanita.app.voice.VoiceTermNormalizer
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -1103,7 +1105,28 @@ class EncryptedMemoryStore(context: Context) {
         // The live continuity excerpt is already included above. Unless the caller explicitly
         // supplies another exclusion, never retrieve the active session again as a historical hit.
         val historicalSessionToExclude = excludeSessionId ?: activeSessionId
-        val episodes = if (hasSearchQuery) searchArchivedTurns(query, 8, historicalSessionToExclude, personaId) else emptyList()
+        val voiceCorrections = relevantMemories.asSequence()
+            .map { it.memory }
+            .filter { it.category == "voice_vocabulary" && it.confirmedByUser }
+            .mapNotNull { ConfirmedVoiceTermCorrection.fromStorageText(it.text) }
+            .toList()
+        val directEpisodes = if (hasSearchQuery) {
+            searchArchivedTurns(query, 8, historicalSessionToExclude, personaId)
+        } else emptyList()
+        // A confirmed correction may differ from the original ASR text in the archive.
+        // Search that exact old alias as a second query; never rewrite source transcripts.
+        val correctionEpisodes = VoiceTermNormalizer
+            .matchingAliasesForQuery(query, voiceCorrections)
+            .flatMap { alias ->
+                searchArchivedTurns(alias, 4, historicalSessionToExclude, personaId)
+            }
+        val episodes = (directEpisodes + correctionEpisodes)
+            .distinctBy { it.sessionId to it.turn.id }
+            .sortedWith(
+                compareByDescending<ArchivedSearchHit> { it.score }
+                    .thenByDescending { it.turn.timestampMillis }
+            )
+            .take(8)
         if (relevantMemories.isEmpty() && episodes.isEmpty() && recentTurns.isEmpty()) return ""
         return buildString {
             appendLine("RECALLED PERSONAL EXPERIENCES — retrieved from encrypted local records. The metadata below identifies the exact source; do not present an inference as a quoted record.")
