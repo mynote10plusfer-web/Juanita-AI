@@ -710,7 +710,7 @@ class JuanitaVoiceService : Service() {
                                         try {
                                             val pendingCount = automaticMemoryEngine.queueTurn(role, combinedText)
                                             _memoryState.value = when {
-                                                pendingCount == -2 -> "Coda memoria piena: gli 8 turni non elaborati sono conservati; avvia una nuova sessione quando la rete torna disponibile."
+                                                pendingCount == -2 -> "Coda automatica piena (24 turni): questo turno non è stato aggiunto alla coda di estrazione."
                                                 pendingCount > 0 -> "Trascrizione ricevuta ($userTranscriptCount) · $pendingCount turni cifrati in attesa."
                                                 else -> "Memoria automatica in pausa o nessun testo idoneo."
                                             }

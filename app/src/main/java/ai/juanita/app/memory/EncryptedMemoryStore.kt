@@ -93,7 +93,7 @@ class EncryptedMemoryStore(context: Context) {
                     for (turnIndex in 0 until turns.length()) {
                         turns.optString(turnIndex).takeIf { it.isNotBlank() }?.let { add(it.take(1800)) }
                     }
-                }.takeLast(8)
+                }.takeLast(MAX_PENDING_AUTOMATIC_TURNS)
             }
         }
         return emptyList()
@@ -125,7 +125,7 @@ class EncryptedMemoryStore(context: Context) {
                 turns.optString(index).takeIf { it.isNotBlank() }?.let { add(it.take(1800)) }
             }
         }
-        if (current.size >= 8) return -2
+        if (current.size >= MAX_PENDING_AUTOMATIC_TURNS) return -2
 
         val updated = current + turn.take(1800)
         val kept = JSONArray()
@@ -154,7 +154,7 @@ class EncryptedMemoryStore(context: Context) {
             val record = records.optJSONObject(index) ?: continue
             if (record.optString("kind") != "pending_memory_batch" || record.optString("memoryScopeId", "shared") != memoryScopeId) kept.put(record)
         }
-        val bounded = turns.filter { it.isNotBlank() }.takeLast(8).map { it.take(1800) }
+        val bounded = turns.filter { it.isNotBlank() }.takeLast(MAX_PENDING_AUTOMATIC_TURNS).map { it.take(1800) }
         if (bounded.isNotEmpty()) {
             kept.put(JSONObject().apply {
                 put("kind", "pending_memory_batch")
@@ -2036,6 +2036,7 @@ class EncryptedMemoryStore(context: Context) {
         private const val GCM_IV_LENGTH = 12
         private const val GCM_TAG_BITS = 128
         private const val MAX_IMPROVEMENT_REPORTS = 50
+        internal const val MAX_PENDING_AUTOMATIC_TURNS = 24
         private const val MAX_CONTINUITY_TURNS = 24
         private const val MAX_CONTINUITY_TURN_CHARS = 3_600
         private const val MAX_CONTINUITY_CHARS = 16_000

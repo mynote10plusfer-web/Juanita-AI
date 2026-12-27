@@ -42,10 +42,7 @@ class AutomaticMemoryEngine(
     /** Process a complete batch away from the Live transcript callback worker. */
     suspend fun processReadyBatch(): Int = mutex.withLock {
         if (!store.isAutomaticMemoryEnabled) return@withLock 0
-        val version = store.memoryClearVersion
-        val pending = store.readPendingAutomaticMemoryTurns(version, memoryScopeId)
-        if (pending.size < BATCH_TURNS) return@withLock 0
-        extractPendingLocked(version)
+        drainPendingLocked(store.memoryClearVersion, minimumPendingTurns = BATCH_TURNS)
     }
 
     /** Compatibility helper for callers that want to queue and process immediately. */
@@ -60,7 +57,28 @@ class AutomaticMemoryEngine(
 
     suspend fun flush(): Int = mutex.withLock {
         if (!store.isAutomaticMemoryEnabled) return@withLock 0
-        extractPendingLocked(store.memoryClearVersion)
+        drainPendingLocked(store.memoryClearVersion, minimumPendingTurns = 1)
+    }
+
+    /**
+     * Drain every complete batch (or every remaining turn during session shutdown/restart).
+     * A failed extraction or an unchanged queue stops the loop, preserving the encrypted
+     * pending data for a later retry instead of spinning or silently acknowledging it.
+     */
+    private suspend fun drainPendingLocked(batchVersion: Long, minimumPendingTurns: Int): Int {
+        var savedTotal = 0
+        while (store.isAutomaticMemoryEnabled && store.memoryClearVersion == batchVersion) {
+            val before = store.readPendingAutomaticMemoryTurns(batchVersion, memoryScopeId)
+            if (before.size < minimumPendingTurns) break
+
+            val saved = extractPendingLocked(batchVersion)
+            if (saved < 0) return -1
+            savedTotal += saved
+
+            val after = store.readPendingAutomaticMemoryTurns(batchVersion, memoryScopeId)
+            if (!shouldContinueAutomaticMemoryDrain(before.size, after.size, saved)) break
+        }
+        return savedTotal
     }
 
     private suspend fun extractPendingLocked(batchVersion: Long): Int {
@@ -190,7 +208,6 @@ class AutomaticMemoryEngine(
     companion object {
         private const val MODEL_NAME = "gemini-3.8-flash"
         private const val BATCH_TURNS = 3
-        private const val MAX_PENDING_TURNS = 8
         private const val MAX_TURN_CHARS = 1800
         private const val MIN_MEMORY_CHARS = 8
         private const val MAX_MEMORY_CHARS = 500
