@@ -75,7 +75,7 @@ class IdentityMemoryNamespaceTest {
         // inherit the explicit-consent toggle left by another test in the same process.
         preferences.edit().clear().commit()
         val store = EncryptedMemoryStore(context)
-        val turns = (1..8).map { "Turno automatico cifrato $it ${UUID.randomUUID()}" }
+        val turns = (1..EncryptedMemoryStore.MAX_PENDING_AUTOMATIC_TURNS).map { "Turno automatico cifrato $it ${UUID.randomUUID()}" }
         try {
             assertFalse(store.isAutomaticMemoryEnabled)
             store.setAutomaticMemoryEnabled(true)
