@@ -3,6 +3,8 @@ package ai.juanita.app.voice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class VoiceTermNormalizerTest {
@@ -97,4 +99,33 @@ class VoiceTermNormalizerTest {
             VoiceTermNormalizer.normalize("Suzuki GSX 8T", corrections)
         )
     }
+
+    @Test
+    fun canonicalModelQueryFindsThePreviouslyMisrecognizedArchiveAlias() {
+        val correction = ConfirmedVoiceTermCorrection(
+            alias = "Suzuki GSX 8S",
+            canonical = "Suzuki GSX-8TT"
+        )
+
+        assertEquals(
+            listOf("Suzuki GSX 8S"),
+            VoiceTermNormalizer.matchingAliasesForQuery(
+                "Che cosa avevamo detto della GSX-8TT?",
+                listOf(correction)
+            )
+        )
+    }
+
+    @Test
+    fun broadOrIncompleteModelQueryDoesNotExpandToAnUnrelatedAlias() {
+        val correction = ConfirmedVoiceTermCorrection(
+            alias = "Suzuki GSX 8S",
+            canonical = "Suzuki GSX-8TT"
+        )
+
+        assertTrue(VoiceTermNormalizer.matchingAliasesForQuery("Parlami della GSX", listOf(correction)).isEmpty())
+        assertTrue(VoiceTermNormalizer.matchingAliasesForQuery("Che cosa significa 8TT?", listOf(correction)).isEmpty())
+        assertFalse(VoiceTermNormalizer.matchingAliasesForQuery("Parlami della GSX-8TT", listOf(correction)).isEmpty())
+    }
+
 }
