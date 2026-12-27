@@ -126,6 +126,45 @@ object VoiceTermNormalizer {
             }
     }
 
+
+    /**
+     * Return only user-confirmed transcript aliases for a canonical term explicitly
+     * present in the current search. This lets archive search find the original ASR
+     * wording without rewriting or mutating the historical transcript.
+     */
+    fun matchingAliasesForQuery(
+        query: String,
+        corrections: List<ConfirmedVoiceTermCorrection>
+    ): List<String> {
+        if (query.isBlank() || corrections.isEmpty()) return emptyList()
+        val queryTerms = normalizeForSearch(query).split(' ').filter { it.isNotBlank() }.toSet()
+        return corrections.asSequence()
+            .filter { it.alias.isNotBlank() && it.canonical.isNotBlank() }
+            .filter { correction ->
+                val canonicalTerms = normalizeForSearch(correction.canonical)
+                    .split(' ')
+                    .filter { it.length >= 2 }
+                val numericTerms = canonicalTerms.filter { term -> term.any(Char::isDigit) }
+                if (numericTerms.isNotEmpty()) {
+                    numericTerms.all { it in queryTerms } &&
+                        canonicalTerms.any { term -> !term.any(Char::isDigit) && term in queryTerms }
+                } else {
+                    normalizeForSearch(query).contains(normalizeForSearch(correction.canonical))
+                }
+            }
+            .map { it.alias.trim() }
+            .distinctBy { it.lowercase() }
+            .take(5)
+            .toList()
+    }
+
+    private fun normalizeForSearch(value: String): String =
+        java.text.Normalizer.normalize(value.lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "")
+            .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+            .trim()
+            .replace(Regex("\\s+"), " ")
+
     private fun resolveLetter(raw: String): Char? {
         val normalized = raw.lowercase().trim()
         return if (normalized.length == 1 && normalized[0].isLetter()) normalized[0]
