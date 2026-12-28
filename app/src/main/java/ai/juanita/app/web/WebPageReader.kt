@@ -40,7 +40,7 @@ object WebPageReader {
                 if (status !in 200..299) return "Pagina non disponibile: il server ha risposto HTTP $status."
                 val contentType = connection.contentType.orEmpty().lowercase(Locale.ROOT)
                 if (!contentType.startsWith("text/html") && !contentType.startsWith("text/plain")) {
-                    return "Pagina raggiunta, ma il formato non è supportato dalla prima versione (content-type: \${contentType.ifBlank { "sconosciuto" }}). Sono supportati HTML e testo semplice; non dichiaro di aver letto PDF, immagini o video."
+                    return "Pagina raggiunta, ma il formato non è supportato dalla prima versione (content-type: ${contentType.ifBlank { "sconosciuto" }}). Sono supportati HTML e testo semplice; non dichiaro di aver letto PDF, immagini o video."
                 }
                 val bytes = connection.inputStream.use { input ->
                     val output = ByteArrayOutputStream()
