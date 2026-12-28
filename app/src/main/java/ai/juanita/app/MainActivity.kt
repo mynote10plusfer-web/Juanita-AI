@@ -167,6 +167,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var preferences: AssistantPreferences
     private val lifecycleDiagnostics by lazy { VoiceDiagnosticLog.shared(applicationContext) }
     private var keepScreenOnForCall = false
+    private var pendingSharedWebLink: String? = null
     private var screenOffReceiverRegistered = false
     /** Requests the Compose call window to disappear without stopping an opted-in Live session. */
     var screenOffUiDismissRequested by mutableStateOf(false)
@@ -195,6 +196,29 @@ class MainActivity : ComponentActivity() {
                 Intent.ACTION_SCREEN_ON -> lifecycleDiagnostics.event("activity.screen_on")
             }
         }
+    }
+
+    private fun captureSharedWebLink(incoming: Intent?) {
+        if (incoming?.action != Intent.ACTION_SEND || incoming.type?.startsWith("text/") != true) return
+        val sharedText = incoming.getStringExtra(Intent.EXTRA_TEXT).orEmpty().trim()
+        val match = sharedText.split(Regex("\\s+")).firstOrNull { it.startsWith("https://", true) || it.startsWith("http://", true) }
+        if (!match.isNullOrBlank()) {
+            pendingSharedWebLink = match.trimEnd('.', ',', ';')
+            Toast.makeText(this, "Link ricevuto. Avvia Juanita per analizzarlo.", Toast.LENGTH_LONG).show()
+            lifecycleDiagnostics.event("web_page.share_received", "urlLength=" + (pendingSharedWebLink?.length ?: 0))
+        }
+    }
+
+    fun takePendingSharedWebLink(): String? {
+        val link = pendingSharedWebLink
+        pendingSharedWebLink = null
+        return link
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureSharedWebLink(intent)
     }
 
     override fun onResume() {
@@ -245,6 +269,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        captureSharedWebLink(intent)
         ContextCompat.registerReceiver(
             this,
             screenOffReceiver,
@@ -827,6 +852,9 @@ private fun JuanitaApp(
                         instruction,
                         activeDigitalIdentity?.voiceName ?: selectedLiveVoice.id,
                         identityId = activeDigitalIdentity?.id,
+                        initialPrompt = (context as? MainActivity)?.takePendingSharedWebLink()?.let { url ->
+                            "The user shared this webpage and wants to discuss it. Call readAndAnalyzeWebPage with this exact URL, then summarize what the page says and wait for follow-up questions: $url"
+                        }.orEmpty(),
                         backgroundContinuationAuthorized = backgroundContinuationAuthorized
                     )
                 } catch (error: Exception) {

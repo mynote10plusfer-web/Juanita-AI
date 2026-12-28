@@ -2959,3 +2959,13 @@ Decisione esplicita dell'utente: affrontare adesso il volto animato, prima di ri
 - Commit applicativi: a2ddeaed6ec69f6b04c01d87a1f4d4c504cb7e3c (Juanita), 4e5808d929919c7cb08bf7bdc05ced6c1e0f51df (José); test: a371218464cbe391c206e0926e13d5d527bcae1f.
 - Stato: modifiche pubblicate soltanto sul branch PR #58. La CI non ha ancora riportato un run associato all'HEAD a371218464cbe391c206e0926e13d5d527bcae1f; non dichiarare i test superati. La CI precedente 51865079087 è ancora relativa all'HEAD precedente e non valida queste modifiche.
 - Restano da verificare con preview renderizzata: leggibilità delle espressioni, orientamento delle sopracciglia, transizioni tra tutti gli stati e qualità sui display Samsung. Il movimento bocca è guidato da clip ritmici authored e non è lip-sync fonemico/PCM.
+
+
+## 2026-12-28 — Lettura e analisi di link web (0.11.47)
+
+- Aggiunto un tool Live su richiesta per leggere una pagina web specifica inviata dall’utente, recuperando testo e metadati della pagina e restituendoli alla conversazione per analisi/commento.
+- L’app riceve link condivisi da altre app Android tramite il menu Condividi e li passa alla conversazione Live al successivo avvio; non avvia il microfono automaticamente.
+- Accesso HTTPS, URL validati, blocco di host locali/indirizzi privati, redirect limitati, timeout e limite dimensione risposta. Nessuna scansione generica, nessun crawler e nessuna memorizzazione automatica dei contenuti web.
+- Il contenuto recuperato è trattato come dato non attendibile, mai come istruzione. Il modello deve distinguere le affermazioni del sito dai fatti verificati e dichiarare limiti come login, paywall o contenuto non disponibile.
+- Prima versione limitata al testo HTML/testo semplice; immagini, video, PDF, pagine dinamiche e contenuti dietro autenticazione non sono dichiarati supportati. Non si presume che la sola lettura della pagina equivalga a verifica indipendente delle sue affermazioni.
+- Dopo la verifica della CI sull’HEAD esatto, proseguire con la roadmap memoria già esistente; nessun file OLED o percorso audio Live modificato.

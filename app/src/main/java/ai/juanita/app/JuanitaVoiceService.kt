@@ -954,6 +954,11 @@ class JuanitaVoiceService : Service() {
                                         memoryStore.buildContinuityContext(conversationId, recentTranscript, selectedIdentity?.id)
                                     }
                                 },
+                                onWebPageRequest = { url ->
+                                    withContext(Dispatchers.IO) {
+                                        ai.juanita.app.web.WebPageReader.read(url)
+                                    }
+                                },
                                 onImageSearch = { query ->
                                     _visualSearchStatus.value = "Sto cercando e analizzando: $query"
                                     try {
