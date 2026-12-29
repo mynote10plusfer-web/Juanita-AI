@@ -46,12 +46,9 @@ fun LiveExpressionScreen(
     cameraPanel: Color = Color(0xFF101010),
     cameraAccent: Color = Color(0xFFE4BD69),
     visionStatus: String = "",
-    onVideoFrame: (Bitmap) -> Unit = {},
-    onSubmitWebLink: (String) -> Boolean = { false }
+    onVideoFrame: (Bitmap) -> Unit = {}
 ) {
     var showCameraPanel by remember { mutableStateOf(false) }
-    var webLink by remember { mutableStateOf("") }
-    var webLinkStatus by remember { mutableStateOf("") }
     val lowerStatus = connectionStatus.lowercase()
     val isStarting = lowerStatus.contains("connessione") || lowerStatus.contains("avvio")
     val isStopping = lowerStatus.contains("chiusura") || lowerStatus.contains("disattivato")
@@ -147,34 +144,6 @@ fun LiveExpressionScreen(
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(connectionStatus, color = Color(0xFFB9BBC1), fontSize = 12.sp)
-                    OutlinedTextField(
-                        value = webLink,
-                        onValueChange = { webLink = it; webLinkStatus = "" },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Incolla qui il link da analizzare") },
-                        placeholder = { Text("https://…") },
-                        singleLine = true,
-                        enabled = isConnected
-                    )
-                    Button(
-                        onClick = {
-                            val accepted = onSubmitWebLink(webLink)
-                            webLinkStatus = if (accepted) {
-                                webLink = ""
-                                "Richiesta inviata: Juanita leggerà la pagina e ti risponderà qui."
-                            } else {
-                                "Non c'è una conversazione Live attiva. Avvia prima la conversazione."
-                            }
-                        },
-                        enabled = isConnected && webLink.isNotBlank(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF30343B),
-                            contentColor = Color(0xFFE4BD69)
-                        )
-                    ) { Text("Analizza link") }
-                    if (webLinkStatus.isNotBlank()) {
-                        Text(webLinkStatus, color = Color(0xFFB9BBC1), fontSize = 11.sp)
-                    }
                     TextButton(onClick = { showCameraPanel = !showCameraPanel }) {
                         Text(
                             if (showCameraPanel) "Torna al volto" else "Mostra qualcosa a $characterName",
