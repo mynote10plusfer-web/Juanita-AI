@@ -1479,7 +1479,12 @@ private fun JuanitaApp(
                     visionStatus = visionState,
                     onVideoFrame = { frame -> cameraServiceBinder?.sendVideoFrame(frame) }
                 )
-                PhotoUnderstandingSection(panel = panel, accent = gold)
+                PhotoUnderstandingSection(
+                    panel = panel,
+                    accent = gold,
+                    voiceConnected = liveState.contains("in ascolto", ignoreCase = true),
+                    onSubmitWebLinks = { urls -> cameraServiceBinder?.submitWebPageUrls(urls) == true }
+                )
                 if (visualSearchResult == null && visualSearchStatus.isNotBlank()) {
                     Text(visualSearchStatus, color = Color(0xFFB9BBC1), fontSize = 12.sp)
                 }
