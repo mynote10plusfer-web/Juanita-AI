@@ -113,7 +113,7 @@ fun PhotoUnderstandingSection(
                         status = "Avvia prima la conversazione Live con Juanita."
                     } else if (onSubmitWebLinks(submitted)) {
                         links = listOf("")
-                        status = "${submitted.size} link inviati. Ora chiedimi a voce cosa vuoi fare."
+                        status = "${submitted.size} link ricevuti. Attendi che Juanita confermi la lettura, poi chiedile a voce cosa vuoi fare."
                     } else {
                         status = "Non sono riuscita a inviare i link. Verifica che la conversazione Live sia attiva."
                     }
