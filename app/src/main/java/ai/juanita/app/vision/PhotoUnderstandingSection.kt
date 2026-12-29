@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.sp
  * The user can add up to five URLs, then give the actual instruction by voice.
  */
 @Composable
-fun PhotoUnderstandingSection(
+fun WebLinksSection(
     panel: Color,
     accent: Color,
     voiceConnected: Boolean,
