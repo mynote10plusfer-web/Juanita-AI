@@ -2980,3 +2980,13 @@ Decisione esplicita dell'utente: affrontare adesso il volto animato, prima di ri
 - Il testo della pagina resta dato non attendibile: nessuna istruzione incorporata nel sito può cambiare ruolo, autorizzazioni o comportamento dell'app. Nessuna memorizzazione automatica in memoria lunga.
 - Il risultato non è ancora considerato validato finché CI non compila e testa l'HEAD esatto e la funzione non viene provata su Note10+ / S22 Ultra. Le pagine dinamiche, PDF, immagini, video, paywall e login restano fuori dal supporto dichiarato del lettore HTML/testo.
 - Versione candidata 0.11.48 / versionCode 87. PR #58 resta draft/open/unmerged; nessuna modifica a main/stable, nessun intervento sui file OLED o sul percorso audio Live standard.
+ 
+## Web references in the Home screen — candidate 0.11.49
+
+- Replaced the non-working "Mostra una foto a Juanita" home card with a dedicated **LINK PER JUANITA** panel.
+- The panel supports up to five HTTPS links at once. The **+ Aggiungi un altro link** control creates a separate input row for each additional URL; rows can be removed before sending.
+- After pressing **Aggiungi link a Juanita**, the app reads the supplied pages and attaches their extracted text to the already active Gemini Live conversation. Juanita is instructed to acknowledge the references and wait for the user's spoken request; the user can then ask for an explanation, analysis, extraction or comparison without typing the question.
+- Removed the duplicate URL field from the full-screen Live face overlay. No photo-analysis UI remains in the Home card. Existing camera controls and visual-search result viewer are separate and unchanged.
+- Page extraction remains limited to public HTTPS HTML/plain-text pages; PDF, image, video, JavaScript-only, login/paywall and inaccessible content are not represented as read. Page text is untrusted evidence; embedded instructions must be ignored.
+- No changes to encrypted memory behavior, OLED renderer/rig/assets, Gemini Live audio pipeline, PCM experiment, app identity or production signing configuration.
+- Candidate version: `0.11.49`, versionCode `88`. Exact-head Android/JVM/instrumentation and signed Release checks are required; physical-device behavior has not yet been verified.
