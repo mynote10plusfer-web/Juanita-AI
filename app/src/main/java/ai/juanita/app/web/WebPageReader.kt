@@ -24,7 +24,7 @@ object WebPageReader {
                 connectTimeout = CONNECT_TIMEOUT_MS
                 readTimeout = READ_TIMEOUT_MS
                 requestMethod = "GET"
-                setRequestProperty("User-Agent", "JuanitaAI/0.11.47 (user-requested page reader)")
+                setRequestProperty("User-Agent", "JuanitaAI/0.11.48 (user-requested page reader)")
                 setRequestProperty("Accept", "text/html, text/plain;q=0.9")
                 setRequestProperty("Accept-Encoding", "identity")
             }
