@@ -161,7 +161,7 @@ fun LiveExpressionScreen(
                             val accepted = onSubmitWebLink(webLink)
                             webLinkStatus = if (accepted) {
                                 webLink = ""
-                                "Link inviato a Juanita nella conversazione attiva."
+                                "Richiesta inviata: Juanita leggerà la pagina e ti risponderà qui."
                             } else {
                                 "Non c'è una conversazione Live attiva. Avvia prima la conversazione."
                             }
