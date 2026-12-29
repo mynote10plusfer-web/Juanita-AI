@@ -536,12 +536,15 @@ class GeminiLiveAssistant {
                     if (requestedUrl.isBlank()) {
                         FunctionResponsePart(functionCall.name, JsonObject(mapOf("status" to JsonPrimitive("Nessun URL valido ricevuto."))), functionCall.id)
                     } else {
+                        val requestGeneration = webPageRequestGeneration.incrementAndGet()
                         webPageReadJob?.cancel()
                         webPageReadJob = recoveryScope.launch {
                             val result = runCatching { onWebPageRequest(requestedUrl) }
                                 .getOrElse { "Lettura della pagina non riuscita: ${it.localizedMessage ?: it.javaClass.simpleName}" }
                             val activeSession = session
-                            if (activeSession != null && !activeSession.isClosed() && !manualStop) {
+                            if (webPageRequestGeneration.get() == requestGeneration &&
+                                activeSession != null && !activeSession.isClosed() && !manualStop
+                            ) {
                                 runCatching { activeSession.send(result.take(18_000), turnComplete = true) }
                                     .onFailure { onDiagnosticEvent("web_page.send_result_failed", it.javaClass.simpleName) }
                             }
