@@ -1414,7 +1414,7 @@ class GeminiLiveAssistant {
                         appendLine()
                         appendLine("REFERENCE ${index + 1} URL: $url")
                         appendLine("RETRIEVED PAGE CONTENT (may be incomplete):")
-                        append(result.take(5_500))
+                        append(result.take(4_200))
                         appendLine()
                     }
                 }.take(24_000)
