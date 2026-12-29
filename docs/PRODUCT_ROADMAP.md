@@ -2969,3 +2969,14 @@ Decisione esplicita dell'utente: affrontare adesso il volto animato, prima di ri
 - Il contenuto recuperato è trattato come dato non attendibile, mai come istruzione. Il modello deve distinguere le affermazioni del sito dai fatti verificati e dichiarare limiti come login, paywall o contenuto non disponibile.
 - Prima versione limitata al testo HTML/testo semplice; immagini, video, PDF, pagine dinamiche e contenuti dietro autenticazione non sono dichiarati supportati. Non si presume che la sola lettura della pagina equivalga a verifica indipendente delle sue affermazioni.
 - Dopo la verifica della CI sull’HEAD esatto, proseguire con la roadmap memoria già esistente; nessun file OLED o percorso audio Live modificato.
+
+
+## 2026-12-29 — Link incollato direttamente nella conversazione Live (0.11.48)
+
+- Corretto il requisito di prodotto: l'utente deve poter copiare un URL da qualunque app, tornare nella conversazione Juanita già attiva, incollarlo nella schermata Live e premere **Analizza link**. Il menu Condividi Android resta una possibilità secondaria e non è il flusso principale.
+- Aggiunto alla schermata Live un campo URL con pulsante **Analizza link**, abilitato soltanto quando la sessione vocale è effettivamente in ascolto. Il campo usa la normale funzione Incolla della tastiera Android/clipboard; non richiede di aprire il browser.
+- Collegato il pulsante tramite LocalBinder al metodo `GeminiLiveAssistant.submitWebPageUrl`. Il servizio rifiuta la richiesta se non esiste una sessione Live attiva; non avvia né riavvia microfono, sessione o identità.
+- La lettura avviene in modo asincrono con il lettore web esistente e, solo se la stessa sessione è ancora attiva, il contenuto viene iniettato come messaggio utente contestualizzato. Gemini deve analizzarlo nel contesto della domanda in corso e rispondere nella stessa conversazione.
+- Il testo della pagina resta dato non attendibile: nessuna istruzione incorporata nel sito può cambiare ruolo, autorizzazioni o comportamento dell'app. Nessuna memorizzazione automatica in memoria lunga.
+- Il risultato non è ancora considerato validato finché CI non compila e testa l'HEAD esatto e la funzione non viene provata su Note10+ / S22 Ultra. Le pagine dinamiche, PDF, immagini, video, paywall e login restano fuori dal supporto dichiarato del lettore HTML/testo.
+- Versione candidata 0.11.48 / versionCode 87. PR #58 resta draft/open/unmerged; nessuna modifica a main/stable, nessun intervento sui file OLED o sul percorso audio Live standard.
