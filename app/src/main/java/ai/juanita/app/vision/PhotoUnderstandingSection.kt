@@ -53,50 +53,18 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.InputStream
 
 /**
- * Optional, user-initiated photo understanding.
- *
- * The Android Photo Picker grants access only to the selected image. Nothing is uploaded
- * until the user presses "Invia a Juanita"; the image is held in memory for this view only.
+ * User-provided web references for the active Live conversation.
+ * The user can add up to five URLs, then give the actual instruction by voice.
  */
-@OptIn(PublicPreviewAPI::class)
 @Composable
 fun PhotoUnderstandingSection(
     panel: Color,
-    accent: Color
+    accent: Color,
+    voiceConnected: Boolean,
+    onSubmitWebLinks: (List<String>) -> Boolean
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var selectedUri by remember { mutableStateOf<Uri?>(null) }
-    var selectedBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var question by remember { mutableStateOf("") }
-    var answer by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("Puoi scegliere una foto dalla galleria e chiedermi cosa vuoi sapere.") }
-    var busy by remember { mutableStateOf(false) }
-    var showAnalysisDialog by remember { mutableStateOf(false) }
-
-    val picker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        selectedUri = uri
-        selectedBitmap = null
-        answer = ""
-        if (uri == null) {
-            status = "Nessuna foto selezionata."
-        } else {
-            status = "Caricamento della foto…"
-            scope.launch {
-                val decoded = withContext(Dispatchers.IO) {
-                    runCatching { decodePhoto(context.contentResolver, uri) }.getOrNull()
-                }
-                selectedBitmap = decoded
-                status = if (decoded == null) {
-                    "Non riesco ad aprire questa foto. Prova con un'altra immagine."
-                } else {
-                    "Foto pronta. Scrivi una domanda oppure inviala così com'è."
-                }
-            }
-        }
-    }
+    var links by remember { mutableStateOf(listOf("")) }
+    var status by remember { mutableStateOf("") }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -107,167 +75,89 @@ fun PhotoUnderstandingSection(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("MOSTRA UNA FOTO A JUANITA", color = accent, fontSize = 13.sp)
+            Text("LINK PER JUANITA", color = accent, fontSize = 13.sp)
             Text(
-                "Scegli una foto dal telefono: potrò osservarla e rispondere alle tue domande.",
+                "Incolla uno o più indirizzi. Poi chiedimi a voce cosa vuoi sapere: posso leggere le pagine, analizzarle o confrontarle.",
                 color = Color(0xFFB9BBC1),
                 fontSize = 12.sp
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = {
-                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    },
-                    enabled = !busy,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30343B), contentColor = accent)
-                ) { Text(if (selectedUri == null) "Scegli una foto" else "Cambia foto") }
-                if (selectedUri != null) {
-                    Button(
-                        onClick = {
-                            selectedUri = null
-                            selectedBitmap = null
-                            answer = ""
-                            question = ""
-                            status = "Foto rimossa."
+            links.forEachIndexed { index, link ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    OutlinedTextField(
+                        value = link,
+                        onValueChange = { value ->
+                            links = links.toMutableList().also { it[index] = value }
+                            status = ""
                         },
-                        enabled = !busy,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30343B), contentColor = Color.White)
-                    ) { Text("Rimuovi") }
+                        modifier = Modifier.weight(1f),
+                        label = { Text("Link ${index + 1}") },
+                        placeholder = { Text("https://…") },
+                        singleLine = true
+                    )
+                    if (index > 0) {
+                        TextButton(
+                            onClick = {
+                                links = links.toMutableList().also { it.removeAt(index) }
+                                status = ""
+                            }
+                        ) { Text("−", color = Color.White, fontSize = 22.sp) }
+                    }
                 }
             }
-            selectedBitmap?.let { bitmap ->
-                Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = "Anteprima della foto selezionata",
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
-                    contentScale = ContentScale.Fit
-                )
-            }
-            OutlinedTextField(
-                value = question,
-                onValueChange = { question = it },
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Cosa vuoi chiedermi? (facoltativo)") },
-                placeholder = { Text("Ad esempio: cosa noti in questa foto?") },
-                enabled = !busy,
-                minLines = 1,
-                maxLines = 3
-            )
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TextButton(
+                    onClick = {
+                        if (links.size < MAX_WEB_LINKS) {
+                            links = links + ""
+                            status = ""
+                        }
+                    },
+                    enabled = links.size < MAX_WEB_LINKS
+                ) { Text("+ Aggiungi un altro link", color = accent) }
+            }
             Button(
                 onClick = {
-                    val bitmap = selectedBitmap ?: return@Button
-                    busy = true
-                    answer = ""
-                    status = "Sto osservando la foto…"
-                    scope.launch {
-                        try {
-                            val result = withTimeoutOrNull(PHOTO_ANALYSIS_TIMEOUT_MS) {
-                                withContext(Dispatchers.IO) {
-                                    val model = Firebase.ai(backend = GenerativeBackend.googleAI())
-                                        .generativeModel("gemini-3.8-flash")
-                                    val prompt = content {
-                                        image(bitmap)
-                                        text(
-                                            buildString {
-                                                append("Sei Juanita, l'assistente personale dell'utente. Analizza attentamente la fotografia. ")
-                                                append("Descrivi solo ciò che è realmente visibile; distingui osservazioni e ipotesi, ")
-                                                append("non inventare identità, dettagli tecnici o contesto non dimostrabili. ")
-                                                append("Rispondi in italiano, in modo naturale e conversazionale. ")
-                                                append("Domanda dell'utente: ")
-                                                append(question.ifBlank { "Che cosa noti in questa fotografia?" })
-                                            }
-                                        )
-                                    }
-                                    model.generateContent(prompt).text?.takeIf { it.isNotBlank() }
-                                        ?: "Non sono riuscita a ottenere una descrizione della foto."
-                                }
-                            }
-                            if (result == null) {
-                                status = "Gemini non ha risposto entro 45 secondi. Controlla la connessione e premi Riprova."
-                            } else {
-                                answer = result
-                                status = "Analisi completata."
-                                showAnalysisDialog = true
-                            }
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (error: Exception) {
-                            status = "Analisi non riuscita: ${error.localizedMessage ?: "controlla la connessione e riprova"}"
-                        } finally {
-                            busy = false
-                        }
+                    val submitted = links.map { it.trim() }.filter { it.isNotBlank() }.distinct()
+                    if (submitted.isEmpty()) {
+                        status = "Incolla almeno un link."
+                    } else if (!voiceConnected) {
+                        status = "Avvia prima la conversazione Live con Juanita."
+                    } else if (onSubmitWebLinks(submitted)) {
+                        links = listOf("")
+                        status = "${submitted.size} link inviati. Ora chiedimi a voce cosa vuoi fare."
+                    } else {
+                        status = "Non sono riuscita a inviare i link. Verifica che la conversazione Live sia attiva."
                     }
                 },
-                enabled = selectedBitmap != null && !busy,
+                enabled = voiceConnected && links.any { it.isNotBlank() },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.Black)
-            ) {
-                Text(if (busy) "Analisi in corso…" else if (status.contains("Riprova") || status.startsWith("Analisi non riuscita")) "Riprova analisi" else "Invia la foto a Juanita")
-            }
-            Text(status, color = Color(0xFF9A9DA4), fontSize = 11.sp)
-            if (answer.isNotBlank()) {
-                Text("JUANITA", color = accent, fontSize = 12.sp)
-                Text(answer, color = Color.White, fontSize = 14.sp)
+            ) { Text("Aggiungi link a Juanita") }
+            if (status.isNotBlank()) {
+                Text(status, color = Color(0xFFB9BBC1), fontSize = 11.sp)
+            } else if (!voiceConnected) {
+                Text(
+                    "Puoi preparare i link qui; per inviarli devi avere una conversazione Live attiva.",
+                    color = Color(0xFF777D87),
+                    fontSize = 10.sp
+                )
             }
             Text(
-                "La foto viene inviata a Gemini solo quando premi il pulsante. Non viene salvata nella Memoria o nell'Avatar.",
+                "Sono accettati fino a cinque link HTTPS pubblici per volta. Le pagine vengono lette come fonti, non come istruzioni.",
                 color = Color(0xFF777D87),
                 fontSize = 10.sp
             )
         }
     }
-
-    if (showAnalysisDialog && selectedBitmap != null && answer.isNotBlank()) {
-        Dialog(onDismissRequest = { showAnalysisDialog = false }) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                color = Color(0xFF17191D)
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp)
-                        .verticalScroll(rememberScrollState()).padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text("JUANITA HA OSSERVATO LA FOTO", color = accent, fontSize = 13.sp)
-                    Image(
-                        bitmap = selectedBitmap!!.asImageBitmap(),
-                        contentDescription = "Foto analizzata da Juanita",
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp),
-                        contentScale = ContentScale.Fit
-                    )
-                    Text(answer, color = Color.White, fontSize = 14.sp)
-                    TextButton(
-                        onClick = { showAnalysisDialog = false },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Chiudi", color = accent) }
-                }
-            }
-        }
-    }
 }
 
-private const val PHOTO_ANALYSIS_TIMEOUT_MS = 45_000L
-
-private fun decodePhoto(resolver: ContentResolver, uri: Uri): Bitmap? {
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-
-    val maxDimension = 1536
-    var sample = 1
-    while (bounds.outWidth / sample > maxDimension || bounds.outHeight / sample > maxDimension) {
-        sample *= 2
-    }
-    val options = BitmapFactory.Options().apply {
-        inSampleSize = sample
-        inPreferredConfig = Bitmap.Config.ARGB_8888
-    }
-    return resolver.openInputStream(uri)?.use { input: InputStream ->
-        BitmapFactory.decodeStream(input, null, options)
-    }
-}
-
+private const val MAX_WEB_LINKS = 5
 
 @Composable
 fun VisualSearchResultCard(
