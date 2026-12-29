@@ -90,7 +90,7 @@ import ai.juanita.app.identity.DigitalIdentityStore
 import ai.juanita.app.identity.RegionalTtsTargetCatalog
 import ai.juanita.app.identity.toSystemInstruction
 import ai.juanita.app.voice.RegionalVoiceLabSection
-import ai.juanita.app.vision.PhotoUnderstandingSection
+import ai.juanita.app.vision.WebLinksSection
 import ai.juanita.app.vision.VisualSearchResultDialog
 import java.util.Locale
 import java.time.ZonedDateTime
@@ -1479,7 +1479,7 @@ private fun JuanitaApp(
                     visionStatus = visionState,
                     onVideoFrame = { frame -> cameraServiceBinder?.sendVideoFrame(frame) }
                 )
-                PhotoUnderstandingSection(
+                WebLinksSection(
                     panel = panel,
                     accent = gold,
                     voiceConnected = liveState.contains("in ascolto", ignoreCase = true),
