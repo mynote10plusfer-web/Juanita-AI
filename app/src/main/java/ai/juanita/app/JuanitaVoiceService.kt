@@ -209,13 +209,13 @@ class JuanitaVoiceService : Service() {
                 (SystemClock.elapsedRealtime() - liveSessionStartedAtElapsedRealtime).coerceAtLeast(0L)
             } else 0L
 
-        /** Submit a pasted website URL to the already active Gemini Live session. */
-        fun submitWebPageUrl(url: String): Boolean {
+        /** Submit user-provided website references to the already active Gemini Live session. */
+        fun submitWebPageUrls(urls: List<String>): Boolean {
             if (lifecycleState != VoiceLifecycleState.ACTIVE || !startRequested) {
                 voiceDiagnostics.event("web_page.pasted_rejected", "reason=no_active_live_session")
                 return false
             }
-            return assistant.submitWebPageUrl(url)
+            return assistant.submitWebPageUrls(urls)
         }
 
         fun sendVideoFrame(bitmap: Bitmap) {
