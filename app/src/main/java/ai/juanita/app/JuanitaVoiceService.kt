@@ -209,6 +209,15 @@ class JuanitaVoiceService : Service() {
                 (SystemClock.elapsedRealtime() - liveSessionStartedAtElapsedRealtime).coerceAtLeast(0L)
             } else 0L
 
+        /** Submit a pasted website URL to the already active Gemini Live session. */
+        fun submitWebPageUrl(url: String): Boolean {
+            if (lifecycleState != VoiceLifecycleState.ACTIVE || !startRequested) {
+                voiceDiagnostics.event("web_page.pasted_rejected", "reason=no_active_live_session")
+                return false
+            }
+            return assistant.submitWebPageUrl(url)
+        }
+
         fun sendVideoFrame(bitmap: Bitmap) {
             if (!videoFrameInFlight.compareAndSet(false, true)) return
             // JPEG compression and the Live image upload are CPU/network work;
