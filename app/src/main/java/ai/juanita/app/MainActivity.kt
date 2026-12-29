@@ -1638,6 +1638,7 @@ private fun JuanitaApp(
                         cameraAccent = gold,
                         visionStatus = visionState,
                         onVideoFrame = { frame -> cameraServiceBinder?.sendVideoFrame(frame) },
+                        onSubmitWebLink = { url -> cameraServiceBinder?.submitWebPageUrl(url) == true },
                         onDismiss = { callScreenVisible = false },
                         onEndCall = {
                             JuanitaVoiceService.stop(context)
