@@ -1,0 +1,63 @@
+package ai.juanita.app.memory
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class VisualMemorySearchPolicyTest {
+    private fun reference(
+        id: String,
+        name: String,
+        category: String = "Animale",
+        description: String = "",
+        context: String = "",
+        relationships: String = "",
+        createdAt: Long = 1L
+    ) = VisualMemoryReference(
+        id = id,
+        name = name,
+        category = category,
+        description = description,
+        context = context,
+        relationships = relationships,
+        memoryScopeId = "shared:feminine",
+        createdAtMillis = createdAt
+    )
+
+    @Test
+    fun findsSavedPetByUserProvidedName() {
+        val cat = reference("cat-1", "Milo", description = "Gatto tigrato")
+        assertEquals(listOf("cat-1"), VisualMemorySearchPolicy.search("ti ricordi Milo?", listOf(cat)).map { it.id })
+    }
+
+    @Test
+    fun findsReferenceThroughSavedContextAndRelationship() {
+        val cat = reference(
+            "cat-2",
+            "Nerina",
+            context = "Mi hai mostrato Nerina a casa",
+            relationships = "È la sorella di Milo"
+        )
+        assertEquals(listOf("cat-2"), VisualMemorySearchPolicy.search("sorella di Milo", listOf(cat)).map { it.id })
+    }
+
+    @Test
+    fun returnsNoReferenceForUnmatchedQuery() {
+        val cat = reference("cat-3", "Milo", description = "Gatto tigrato")
+        assertTrue(VisualMemorySearchPolicy.search("motocicletta rossa", listOf(cat)).isEmpty())
+    }
+
+    @Test
+    fun ranksExactPhraseAheadOfSingleTermMatches() {
+        val broad = reference("broad", "Milo", description = "Gatto")
+        val exact = reference("exact", "Milo bianco", description = "Gatto bianco")
+        val results = VisualMemorySearchPolicy.search("Milo bianco", listOf(broad, exact))
+        assertEquals("exact", results.first().id)
+    }
+
+    @Test
+    fun limitsReturnedReferencesToRequestedBound() {
+        val references = (1..5).map { reference("ref-$it", "Gatto Milo $it", createdAt = it.toLong()) }
+        assertEquals(2, VisualMemorySearchPolicy.search("gatto milo", references, limit = 2).size)
+    }
+}
