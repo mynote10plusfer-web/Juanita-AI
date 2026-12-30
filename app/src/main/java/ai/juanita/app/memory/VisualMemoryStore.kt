@@ -124,8 +124,15 @@ class VisualMemoryStore(context: Context) {
         val queryHash = VisualFingerprint.differenceHash(bitmap)
         return listReferences(memoryScopeId)
             .asSequence()
-            .filter { it.visualHash != 0L }
-            .map { it to VisualFingerprint.distance(queryHash, it.visualHash) }
+            .mapNotNull { reference ->
+                val fingerprint = if (reference.visualHash != 0L) {
+                    reference.visualHash
+                } else {
+                    runCatching { loadReferenceBitmap(reference.id)?.let(VisualFingerprint::differenceHash) }.getOrNull()
+                        ?: return@mapNotNull null
+                }
+                reference.copy(visualHash = fingerprint) to VisualFingerprint.distance(queryHash, fingerprint)
+            }
             .filter { it.second <= maxHammingDistance.coerceIn(0, 64) }
             .sortedBy { it.second }
             .take(limit.coerceIn(1, 10))
