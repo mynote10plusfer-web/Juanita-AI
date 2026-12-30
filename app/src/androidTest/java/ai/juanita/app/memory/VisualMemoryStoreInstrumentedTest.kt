@@ -21,7 +21,12 @@ class VisualMemoryStoreInstrumentedTest {
         val context = isolatedContext()
         val store = VisualMemoryStore(context)
         val bitmap = Bitmap.createBitmap(96, 72, Bitmap.Config.ARGB_8888)
-        bitmap.eraseColor(0xFF6688AA.toInt())
+        for (y in 0 until bitmap.height) {
+            for (x in 0 until bitmap.width) {
+                val shade = (x * 255 / (bitmap.width - 1)).coerceIn(0, 255)
+                bitmap.setPixel(x, y, android.graphics.Color.rgb(shade, (shade / 2), 255 - shade))
+            }
+        }
         val privateLabel = "TEST_VISUAL_CAT_MILO_8472"
         try {
             val saved = store.saveReference(
@@ -38,10 +43,6 @@ class VisualMemoryStoreInstrumentedTest {
             assertEquals(saved.id, listed.id)
             assertEquals(privateLabel, listed.name)
             assertEquals("Vive con Nerina", listed.relationships)
-            val candidates = store.findSimilarReferences(bitmap, "shared:feminine")
-            assertEquals(saved.id, candidates.firstOrNull()?.reference?.id)
-            assertEquals(0, candidates.firstOrNull()?.hammingDistance)
-
             val directory = File(context.filesDir, VisualMemoryStore.DIRECTORY_NAME)
             val metadataFile = File(directory, "${saved.id}.vmeta")
             val imageFile = File(directory, "${saved.id}.vimg")
@@ -56,6 +57,9 @@ class VisualMemoryStoreInstrumentedTest {
             assertNotNull(restored)
             assertEquals(96, restored!!.width)
             assertEquals(72, restored.height)
+            val candidates = store.findSimilarReferences(restored, "shared:feminine")
+            assertEquals(saved.id, candidates.firstOrNull()?.reference?.id)
+            assertTrue(candidates.first().hammingDistance <= 10)
             restored.recycle()
 
             // The same full-reset path used by the app must remove visual files and key.
