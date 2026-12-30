@@ -110,7 +110,14 @@ class VisualMemoryStore(context: Context) {
         val file = imageFile(id)
         if (!file.isFile) return null
         val bytes = readEncryptedBytes(file)
-        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sampleSize = 1
+        while (bounds.outWidth / sampleSize > PREVIEW_MAX_EDGE || bounds.outHeight / sampleSize > PREVIEW_MAX_EDGE) {
+            sampleSize *= 2
+        }
+        val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
             ?: throw IllegalStateException("Visual reference image is unreadable.")
     }
 
@@ -245,6 +252,7 @@ class VisualMemoryStore(context: Context) {
         private const val RECORD_VERSION = 1
         private const val MAX_REFERENCES = 20
         private const val MAX_IMAGE_EDGE = 1024
+        private const val PREVIEW_MAX_EDGE = 384
         private const val MAX_IMAGE_BYTES = 768 * 1024
     }
 }
