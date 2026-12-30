@@ -99,7 +99,7 @@ fun CameraVisionSection(
                     frontCamera = frontCamera,
                     onCameraError = { cameraError = it },
                     onFrame = { frame ->
-                        if (voiceConnected && saveCapturePending) {
+                        if (saveCapturePending) {
                             saveCapturePending = false
                             pendingSaveFrame = frame
                             showSaveDialog = true
@@ -143,13 +143,18 @@ fun CameraVisionSection(
                         saveCapturePending = true
                         saveStatus = "Acquisizione di un'immagine per il salvataggio…"
                     },
-                    enabled = voiceConnected && !liveVision && !saveCapturePending,
+                    enabled = !liveVision && !saveCapturePending,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = androidx.compose.ui.graphics.Color.Black)
                 ) { Text(if (saveCapturePending) "Acquisizione…" else "Salva un riferimento nella memoria") }
                 if (saveStatus.isNotBlank()) {
                     Text(saveStatus, color = androidx.compose.ui.graphics.Color(0xFFB9BBC1))
                 }
+                Text(
+                    "Il salvataggio è locale e non richiede una connessione Live. Per mostrare l'immagine a Juanita in tempo reale, usa invece il pulsante dedicato.",
+                    color = androidx.compose.ui.graphics.Color(0xFF777D87),
+                    fontSize = 10.sp
+                )
             } else {
                 Button(
                     onClick = {
