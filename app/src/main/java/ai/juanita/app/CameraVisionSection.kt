@@ -53,7 +53,7 @@ fun CameraVisionSection(
     voiceConnected: Boolean,
     visionStatus: String,
     onVideoFrame: (Bitmap) -> Unit,
-    onSaveVisualReference: suspend (Bitmap, String, String, String, String) -> Unit
+    onSaveVisualReference: suspend (Bitmap, String, String, String, String, String) -> Unit
 ) {
     val context = LocalContext.current
     var cameraEnabled by remember { mutableStateOf(false) }
@@ -217,7 +217,8 @@ fun CameraVisionSection(
                                         referenceName,
                                         referenceCategory,
                                         referenceDescription,
-                                        listOf(referenceContext, referenceRelationships).filter { it.isNotBlank() }.joinToString("\\n")
+                                        referenceContext,
+                                        referenceRelationships
                                     )
                                 }
                             }.onSuccess {
