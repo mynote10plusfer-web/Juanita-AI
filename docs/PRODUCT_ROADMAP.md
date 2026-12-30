@@ -2990,3 +2990,14 @@ Decisione esplicita dell'utente: affrontare adesso il volto animato, prima di ri
 - Page extraction remains limited to public HTTPS HTML/plain-text pages; PDF, image, video, JavaScript-only, login/paywall and inaccessible content are not represented as read. Page text is untrusted evidence; embedded instructions must be ignored.
 - No changes to encrypted memory behavior, OLED renderer/rig/assets, Gemini Live audio pipeline, PCM experiment, app identity or production signing configuration.
 - Candidate version: `0.11.49`, versionCode `88`. Exact-head Android/JVM/instrumentation and signed Release checks are required; physical-device behavior has not yet been verified.
+
+
+## 2026-12-30 — MEM-2 slice 6: multilingual name recall and camera-memory boundary (0.11.50 candidate)
+
+- Extended the deterministic recent-reference detector for present-tense name/identity questions in Italian, English and Spanish (for example, “come si chiamano i miei gatti?”, “what are their names?” and “¿cómo se llaman mis gatos?”). Added regression coverage and a negative case for asking for a new pet name, which must not trigger historical recall.
+- Strengthened Gemini Live retrieval instructions: when a user asks for the name/identity of a person, pet, animal, object or place previously mentioned or shown, search the relevant prior conversation first. A current camera frame is present-time visual evidence; a retrieved transcript/memory is the evidence for a previously associated name. The assistant must not claim persistent visual memory unless a saved visual-reference record actually exists.
+- Verified current camera path: user explicitly activates the camera; single frames or opt-in Live frames are sent to Gemini Live (approximately one frame per second in Live mode). The UI explicitly states that images are not saved in the app. No persistent visual-reference store, pet identity registry, image embeddings or cross-session visual re-identification is implemented by this slice.
+- The observed cat-name behavior is therefore compatible with present-time visual understanding combined with retrieval of earlier textual conversation records. It is not proof of persistent visual memory.
+- Next visual-memory design remains separate and not yet implemented: user-controlled saving of named reference images, a short visual description, source/provenance, explicit deletion and conservative matching with an uncertainty response. No camera frames are to be retained automatically, and no biometric identification of people is in scope.
+- No changes to encrypted archive schema, memory keys, persona ownership, automatic-memory consent, camera capture pipeline, OLED files, standard Live audio, web-link reader or paid services.
+- Candidate version: `0.11.50`, versionCode `89`. Exact-head JVM/instrumentation, Android build, wake-model validation and signed Release checks are required; CI results and physical-device validation are pending.
