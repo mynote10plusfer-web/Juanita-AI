@@ -51,6 +51,16 @@ class VisualMemorySearchPolicyTest {
     }
 
     @Test
+    fun catQuestionDoesNotReturnDogReferences() {
+        val cat = reference("cat", "Milo", description = "Gatto tigrato")
+        val dog = reference("dog", "Rocky", description = "Cane marrone")
+        assertEquals(
+            listOf("cat"),
+            VisualMemorySearchPolicy.search("ricordi i miei gatti?", listOf(cat, dog)).map { it.id }
+        )
+    }
+
+    @Test
     fun findsVehicleByCommonSynonym() {
         val scooter = reference("vehicle-1", "Tricity 300", category = "Veicolo", description = "Scooter a tre ruote")
         assertEquals(listOf("vehicle-1"), VisualMemorySearchPolicy.search("ricordi la mia moto?", listOf(scooter)).map { it.id })
