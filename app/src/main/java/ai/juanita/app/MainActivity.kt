@@ -79,6 +79,8 @@ import ai.juanita.app.diagnostics.VoiceDiagnosticLog
 import ai.juanita.app.alarm.AlarmSection
 import ai.juanita.app.memory.EncryptedMemoryStore
 import ai.juanita.app.memory.MemoryItem
+import ai.juanita.app.memory.VisualMemoryStore
+import ai.juanita.app.memory.VisualMemorySection
 import ai.juanita.app.profile.PersonalProfileStore
 import ai.juanita.app.profile.PersonalProfileSection
 import ai.juanita.app.memory.ImprovementReport
@@ -282,6 +284,7 @@ class MainActivity : ComponentActivity() {
         screenOffReceiverRegistered = true
         preferences = AssistantPreferences(applicationContext)
         val memoryStore = EncryptedMemoryStore.getInstance(applicationContext)
+        val visualMemoryStore = VisualMemoryStore(applicationContext)
         val personalProfileStore = PersonalProfileStore(applicationContext)
         val digitalIdentityStore = DigitalIdentityStore(applicationContext)
         val initialDigitalIdentities = runCatching { digitalIdentityStore.list() }.getOrDefault(emptyList())
@@ -338,6 +341,12 @@ class MainActivity : ComponentActivity() {
                 onArchiveEnabledChanged = { memoryStore.setConversationArchiveEnabled(it) },
                 onAutoMemoryEnabledChanged = { memoryStore.setAutomaticMemoryEnabled(it) },
                 onRefreshMemories = { memoryStore.listMemories() },
+                onSaveVisualReference = { bitmap, name, category, description, contextText, relationships, scope ->
+                    visualMemoryStore.saveReference(bitmap, name, category, description, contextText, relationships, scope)
+                },
+                onLoadVisualReferences = { scope -> visualMemoryStore.listReferences(scope) },
+                onLoadVisualImage = { id -> visualMemoryStore.loadReferenceBitmap(id) },
+                onDeleteVisualReference = { id -> visualMemoryStore.deleteReference(id) },
                 onSaveMemory = { text ->
                     val selectedScope = preferences.activeDigitalIdentityId?.let { selectedId ->
                         runCatching { digitalIdentityStore.get(selectedId)?.effectiveMemoryScopeId }.getOrNull()
@@ -515,6 +524,10 @@ private fun JuanitaApp(
     onArchiveEnabledChanged: (Boolean) -> Unit,
     onAutoMemoryEnabledChanged: (Boolean) -> Unit,
     onRefreshMemories: () -> List<MemoryItem>,
+    onSaveVisualReference: suspend (Bitmap, String, String, String, String, String, String) -> Unit,
+    onLoadVisualReferences: (String) -> List<ai.juanita.app.memory.VisualMemoryReference>,
+    onLoadVisualImage: (String) -> Bitmap?,
+    onDeleteVisualReference: (String) -> Unit,
     onSaveMemory: (String) -> MemoryItem,
     onDeleteMemory: (String) -> Unit,
     onDeleteMemories: (Set<String>) -> Unit,
@@ -1477,7 +1490,13 @@ private fun JuanitaApp(
                     gold = gold,
                     voiceConnected = liveState.contains("in ascolto", ignoreCase = true),
                     visionStatus = visionState,
-                    onVideoFrame = { frame -> cameraServiceBinder?.sendVideoFrame(frame) }
+                    onVideoFrame = { frame -> cameraServiceBinder?.sendVideoFrame(frame) },
+                    onSaveVisualReference = { bitmap, name, category, description, contextText ->
+                        onSaveVisualReference(
+                            bitmap, name, category, description, contextText, "",
+                            activeDigitalIdentity?.effectiveMemoryScopeId ?: "shared"
+                        )
+                    }
                 )
                 WebLinksSection(
                     panel = panel,
@@ -1506,6 +1525,14 @@ private fun JuanitaApp(
                     }
                 }
                 PersonalProfileSection(panel = panel, gold = gold)
+                VisualMemorySection(
+                    panel = panel,
+                    accent = gold,
+                    memoryScopeId = activeDigitalIdentity?.effectiveMemoryScopeId ?: "shared",
+                    onLoadReferences = onLoadVisualReferences,
+                    onLoadImage = onLoadVisualImage,
+                    onDeleteReference = onDeleteVisualReference
+                )
                 MemoryPrivacySection(
                     panel = panel,
                     gold = gold,
