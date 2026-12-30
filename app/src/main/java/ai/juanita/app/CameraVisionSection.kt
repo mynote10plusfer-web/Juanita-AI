@@ -47,6 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import ai.juanita.app.memory.VisualMemoryMatch
 import java.util.concurrent.Executors
 
 @Composable
@@ -56,12 +57,16 @@ fun CameraVisionSection(
     voiceConnected: Boolean,
     visionStatus: String,
     onVideoFrame: (Bitmap) -> Unit,
-    onSaveVisualReference: suspend (Bitmap, String, String, String, String, String) -> Unit
+    onSaveVisualReference: suspend (Bitmap, String, String, String, String, String) -> Unit,
+    onFindVisualMatches: suspend (Bitmap) -> List<VisualMemoryMatch>
 ) {
     val context = LocalContext.current
     var cameraEnabled by remember { mutableStateOf(false) }
     var liveVision by remember { mutableStateOf(false) }
     var snapshotPending by remember { mutableStateOf(false) }
+    var compareCapturePending by remember { mutableStateOf(false) }
+    var visualMatches by remember { mutableStateOf(emptyList<VisualMemoryMatch>()) }
+    var showMatchesDialog by remember { mutableStateOf(false) }
     var saveCapturePending by remember { mutableStateOf(false) }
     var pendingSaveFrame by remember { mutableStateOf<Bitmap?>(null) }
     var showSaveDialog by remember { mutableStateOf(false) }
@@ -101,13 +106,34 @@ fun CameraVisionSection(
                     onFrame = { frame ->
                         if (saveCapturePending) {
                             saveCapturePending = false
+                            pendingSaveFrame?.recycle()
                             pendingSaveFrame = frame
                             showSaveDialog = true
+                        } else if (compareCapturePending) {
+                            compareCapturePending = false
+                            saveScope.launch {
+                                try {
+                                    val found = withContext(Dispatchers.IO) { onFindVisualMatches(frame) }
+                                    visualMatches = found
+                                    showMatchesDialog = true
+                                    saveStatus = if (found.isEmpty()) {
+                                        "Non ho trovato candidati sufficientemente simili. Puoi comunque salvare il soggetto come nuovo riferimento."
+                                    } else {
+                                        "Ho trovato " + found.size + " possibile/i corrispondenza/e: controlla i nomi prima di confermare."
+                                    }
+                                } catch (error: Exception) {
+                                    saveStatus = error.message ?: "Confronto visivo non riuscito."
+                                } finally {
+                                    frame.recycle()
+                                }
+                            }
                         } else if (voiceConnected && liveVision) {
                             onVideoFrame(frame)
                         } else if (voiceConnected && snapshotPending) {
                             snapshotPending = false
                             onVideoFrame(frame)
+                        } else {
+                            frame.recycle()
                         }
                     }
                 )
@@ -136,8 +162,20 @@ fun CameraVisionSection(
                     cameraEnabled = false
                     liveVision = false
                     snapshotPending = false
+                    compareCapturePending = false
                     saveCapturePending = false
+                    pendingSaveFrame?.recycle()
+                    pendingSaveFrame = null
                 }) { Text("Spegni videocamera", color = gold) }
+                Button(
+                    onClick = {
+                        compareCapturePending = true
+                        saveStatus = "Confronto locale con i riferimenti salvati…"
+                    },
+                    enabled = !liveVision && !compareCapturePending && !saveCapturePending,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = androidx.compose.ui.graphics.Color.Black)
+                ) { Text(if (compareCapturePending) "Confronto in corso…" else "Confronta con la memoria visiva") }
                 Button(
                     onClick = {
                         saveCapturePending = true
@@ -172,10 +210,42 @@ fun CameraVisionSection(
         }
     }
     
+    if (showMatchesDialog) {
+        AlertDialog(
+            onDismissRequest = { showMatchesDialog = false },
+            title = { Text("Possibili corrispondenze visive") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Confronto locale indicativo: non è un riconoscimento certo. Verifica sempre che il soggetto sia quello giusto.")
+                    if (visualMatches.isEmpty()) {
+                        Text("Nessun candidato trovato.")
+                    } else {
+                        visualMatches.forEach { match ->
+                            Text(
+                                match.reference.name + " · " + match.reference.category + " · distanza " + match.hammingDistance + "/64",
+                                color = gold
+                            )
+                            if (match.reference.description.isNotBlank()) {
+                                Text(match.reference.description, color = androidx.compose.ui.graphics.Color(0xFFB9BBC1))
+                            }
+                            if (match.reference.context.isNotBlank()) {
+                                Text(match.reference.context, color = androidx.compose.ui.graphics.Color(0xFF9A9DA4))
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showMatchesDialog = false }) { Text("Chiudi") }
+            }
+        )
+    }
+
     if (showSaveDialog && pendingSaveFrame != null) {
         AlertDialog(
             onDismissRequest = {
                 showSaveDialog = false
+                pendingSaveFrame?.recycle()
                 pendingSaveFrame = null
             },
             title = { Text("Salva nella memoria visiva") },
@@ -236,6 +306,7 @@ fun CameraVisionSection(
                             }.onSuccess {
                                 saveStatus = "Riferimento salvato nella memoria visiva."
                                 showSaveDialog = false
+                                pendingSaveFrame?.recycle()
                                 pendingSaveFrame = null
                                 referenceName = ""
                                 referenceDescription = ""
@@ -251,6 +322,7 @@ fun CameraVisionSection(
             dismissButton = {
                 TextButton(onClick = {
                     showSaveDialog = false
+                    pendingSaveFrame?.recycle()
                     pendingSaveFrame = null
                 }) { Text("Annulla") }
             }
