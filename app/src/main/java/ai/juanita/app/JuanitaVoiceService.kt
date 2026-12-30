@@ -221,7 +221,10 @@ class JuanitaVoiceService : Service() {
         }
 
         fun sendVideoFrame(bitmap: Bitmap) {
-            if (!videoFrameInFlight.compareAndSet(false, true)) return
+            if (!videoFrameInFlight.compareAndSet(false, true)) {
+                bitmap.recycle()
+                return
+            }
             // JPEG compression and the Live image upload are CPU/network work;
             // never execute them on the service's Main.immediate scope.
             serviceScope.launch(Dispatchers.IO) {
@@ -229,6 +232,7 @@ class JuanitaVoiceService : Service() {
                     runCatching { assistant.sendVideoFrame(bitmap) }
                         .onFailure { _visionState.value = "Invio immagine non riuscito: ${it.localizedMessage ?: "errore"}" }
                 } finally {
+                    bitmap.recycle()
                     videoFrameInFlight.set(false)
                 }
             }
