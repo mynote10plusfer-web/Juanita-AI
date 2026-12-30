@@ -278,6 +278,12 @@ internal object VisualMemorySearchPolicy {
         "cane" -> setOf(term, "cani", "dog", "dogs", "animale", "animal", "pet", "mascota")
         "animali", "animals", "animales" -> setOf(term, "animale", "animal", "pet", "mascota")
         "oggetti", "objects", "objetos" -> setOf(term, "oggetto", "object", "objeto")
+        "moto", "motocicletta", "scooter", "motorcycle", "bike" -> setOf(term, "veicolo", "vehicle")
+        "auto", "automobile", "car", "coche", "macchina" -> setOf(term, "veicolo", "vehicle")
+        "luoghi", "places", "sitios" -> setOf(term, "luogo", "place")
+        "luogo" -> setOf(term, "luoghi", "place", "places", "sitio")
+        "persone", "people", "persons", "personas" -> setOf(term, "persona", "person")
+        "persona" -> setOf(term, "persone", "person", "people")
         else -> setOf(term)
     }
 
