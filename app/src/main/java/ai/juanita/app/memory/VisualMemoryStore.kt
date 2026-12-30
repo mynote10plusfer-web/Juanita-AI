@@ -125,6 +125,8 @@ class VisualMemoryStore(context: Context) {
         directory().listFiles().orEmpty().forEach { file ->
             check(file.deleteRecursively()) { "Unable to clear visual reference data." }
         }
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        if (keyStore.containsAlias(KEY_ALIAS)) keyStore.deleteEntry(KEY_ALIAS)
     }
 
     private fun readRecord(file: File): VisualMemoryReference {
