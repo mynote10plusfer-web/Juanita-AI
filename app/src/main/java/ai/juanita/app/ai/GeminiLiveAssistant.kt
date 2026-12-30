@@ -189,6 +189,12 @@ class GeminiLiveAssistant {
                     for any previously associated name. Do not claim that the app has persistent visual memory or
                     stored/reidentified an image unless a saved visual-reference record is explicitly returned.
                     If the visual match or historical association is uncertain, say so instead of guessing.
+                    The searchPastConversations result may also contain SAVED VISUAL REFERENCE records.
+                    These records were explicitly saved by the user and may include a user-provided name,
+                    description, context and relationships. Treat those fields as the user's saved account
+                    of the subject, not as independently verified image recognition. If a new camera frame
+                    is present, do not claim it matches a saved reference unless a reliable local visual
+                    comparison is actually available; this version stores and retrieves references by text.
                     CONVERSATIONAL REFLECTION — NATURAL THINKING CUES:
                     When a response genuinely requires combining several memories, reconciling conflicting details,
                     comparing alternatives, or working through a multi-step explanation, you may briefly signal
