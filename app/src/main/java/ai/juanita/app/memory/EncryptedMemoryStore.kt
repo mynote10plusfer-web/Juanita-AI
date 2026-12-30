@@ -1738,6 +1738,13 @@ class EncryptedMemoryStore(context: Context) {
         archiveFiles.forEach { file ->
             check(file.deleteRecursively()) { "Unable to clear conversation archive entry: ${file.name}" }
         }
+        // Full memory reset also removes user-approved encrypted visual references.
+        val visualMemoryDirectory = File(appContext.filesDir, VisualMemoryStore.DIRECTORY_NAME)
+        if (visualMemoryDirectory.exists()) {
+            check(visualMemoryDirectory.deleteRecursively()) {
+                "Unable to clear encrypted visual memory references"
+            }
+        }
     }
 
     /**
