@@ -1,0 +1,5088 @@
+{
+  "format": "openbone",
+  "version": 1,
+  "name": "Juanita — Live 2D",
+  "width": 420,
+  "height": 500,
+  "originX": 210,
+  "originY": 340,
+  "background": null,
+  "fps": 30,
+  "images": [],
+  "skeleton": {
+    "bones": [
+      {
+        "id": "b_root",
+        "name": "root",
+        "parent": null,
+        "length": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "shearX": 0,
+        "shearY": 0,
+        "inherit": "normal"
+      },
+      {
+        "id": "b_head",
+        "name": "head",
+        "parent": "b_root",
+        "length": 0,
+        "x": 0,
+        "y": 175,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "shearX": 0,
+        "shearY": 0,
+        "inherit": "normal"
+      },
+      {
+        "id": "b_eye_l",
+        "name": "eye_l",
+        "parent": "b_head",
+        "length": 0,
+        "x": -43,
+        "y": 34,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "shearX": 0,
+        "shearY": 0,
+        "inherit": "normal"
+      },
+      {
+        "id": "b_eye_r",
+        "name": "eye_r",
+        "parent": "b_head",
+        "length": 0,
+        "x": 43,
+        "y": 34,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "shearX": 0,
+        "shearY": 0,
+        "inherit": "normal"
+      },
+      {
+        "id": "b_iris_l",
+        "name": "iris_l",
+        "parent": "b_eye_l",
+        "length": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "shearX": 0,
+        "shearY": 0,
+        "inherit": "normal"
+      },
+      {
+        "id": "b_iris_r",
+        "name": "iris_r",
+        "parent": "b_eye_r",
+        "length": 0,
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "shearX": 0,
+        "shearY": 0,
+        "inherit": "normal"
+      },
+      {
+        "id": "b_brow_l",
+        "name": "brow_l",
+        "parent": "b_head",
+        "length": 0,
+        "x": -43,
+        "y": 68,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "shearX": 0,
+        "shearY": 0,
+        "inherit": "normal"
+      },
+      {
+        "id": "b_brow_r",
+        "name": "brow_r",
+        "parent": "b_head",
+        "length": 0,
+        "x": 43,
+        "y": 68,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "shearX": 0,
+        "shearY": 0,
+        "inherit": "normal"
+      },
+      {
+        "id": "b_mouth",
+        "name": "mouth",
+        "parent": "b_head",
+        "length": 0,
+        "x": 0,
+        "y": -77,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "shearX": 0,
+        "shearY": 0,
+        "inherit": "normal"
+      }
+    ],
+    "slots": [
+      {
+        "id": "s_hair_back",
+        "name": "hair_back",
+        "bone": "b_head",
+        "color": "#ffffff",
+        "attachment": "hair_back",
+        "blend": "normal"
+      },
+      {
+        "id": "s_ear_l",
+        "name": "ear_l",
+        "bone": "b_head",
+        "color": "#ffffff",
+        "attachment": "ear",
+        "blend": "normal"
+      },
+      {
+        "id": "s_ear_r",
+        "name": "ear_r",
+        "bone": "b_head",
+        "color": "#ffffff",
+        "attachment": "ear",
+        "blend": "normal"
+      },
+      {
+        "id": "s_face",
+        "name": "face",
+        "bone": "b_head",
+        "color": "#ffffff",
+        "attachment": "face",
+        "blend": "normal"
+      },
+      {
+        "id": "s_hair_front",
+        "name": "hair_front",
+        "bone": "b_head",
+        "color": "#ffffff",
+        "attachment": "hair_front",
+        "blend": "normal"
+      },
+      {
+        "id": "s_eye_white_l",
+        "name": "eye_white_l",
+        "bone": "b_eye_l",
+        "color": "#ffffff",
+        "attachment": "eye_white",
+        "blend": "normal"
+      },
+      {
+        "id": "s_eye_white_r",
+        "name": "eye_white_r",
+        "bone": "b_eye_r",
+        "color": "#ffffff",
+        "attachment": "eye_white",
+        "blend": "normal"
+      },
+      {
+        "id": "s_iris_l",
+        "name": "iris_l",
+        "bone": "b_iris_l",
+        "color": "#ffffff",
+        "attachment": "iris",
+        "blend": "normal"
+      },
+      {
+        "id": "s_iris_r",
+        "name": "iris_r",
+        "bone": "b_iris_r",
+        "color": "#ffffff",
+        "attachment": "iris",
+        "blend": "normal"
+      },
+      {
+        "id": "s_brow_l",
+        "name": "brow_l",
+        "bone": "b_brow_l",
+        "color": "#ffffff",
+        "attachment": "brow",
+        "blend": "normal"
+      },
+      {
+        "id": "s_brow_r",
+        "name": "brow_r",
+        "bone": "b_brow_r",
+        "color": "#ffffff",
+        "attachment": "brow",
+        "blend": "normal"
+      },
+      {
+        "id": "s_nose",
+        "name": "nose",
+        "bone": "b_head",
+        "color": "#ffffff",
+        "attachment": "nose",
+        "blend": "normal"
+      },
+      {
+        "id": "s_cheek_l",
+        "name": "cheek_l",
+        "bone": "b_head",
+        "color": "#ffffff",
+        "attachment": "cheek",
+        "blend": "normal"
+      },
+      {
+        "id": "s_cheek_r",
+        "name": "cheek_r",
+        "bone": "b_head",
+        "color": "#ffffff",
+        "attachment": "cheek",
+        "blend": "normal"
+      },
+      {
+        "id": "s_mouth",
+        "name": "mouth",
+        "bone": "b_mouth",
+        "color": "#ffffff",
+        "attachment": "neutral",
+        "blend": "normal"
+      },
+      {
+        "id": "s_teeth",
+        "name": "teeth",
+        "bone": "b_mouth",
+        "color": "#ffffff",
+        "attachment": null,
+        "blend": "normal"
+      }
+    ],
+    "skins": [
+      {
+        "id": "skin_default",
+        "name": "default",
+        "attachments": {
+          "s_hair_back": {
+            "hair_back": {
+              "type": "shape",
+              "name": "hair_back",
+              "shape": "ellipse",
+              "x": 0,
+              "y": 12,
+              "rotation": 0,
+              "width": 224,
+              "height": 290,
+              "radius": 0,
+              "fill": "#392b34",
+              "stroke": "#00000000",
+              "strokeWidth": 0
+            }
+          },
+          "s_ear_l": {
+            "ear": {
+              "type": "shape",
+              "name": "ear",
+              "shape": "ellipse",
+              "x": -91,
+              "y": -4,
+              "rotation": 0,
+              "width": 28,
+              "height": 47,
+              "radius": 0,
+              "fill": "#e7b9a2",
+              "stroke": "#a97969",
+              "strokeWidth": 1.3
+            }
+          },
+          "s_ear_r": {
+            "ear": {
+              "type": "shape",
+              "name": "ear",
+              "shape": "ellipse",
+              "x": 91,
+              "y": -4,
+              "rotation": 0,
+              "width": 28,
+              "height": 47,
+              "radius": 0,
+              "fill": "#e7b9a2",
+              "stroke": "#a97969",
+              "strokeWidth": 1.3
+            }
+          },
+          "s_face": {
+            "face": {
+              "type": "shape",
+              "name": "face",
+              "shape": "ellipse",
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "width": 168,
+              "height": 238,
+              "radius": 0,
+              "fill": "#e7b9a2",
+              "stroke": "#bd9181",
+              "strokeWidth": 1.2
+            }
+          },
+          "s_hair_front": {
+            "hair_front": {
+              "type": "shape",
+              "name": "hair_front",
+              "shape": "polygon",
+              "x": 0,
+              "y": 94,
+              "rotation": 0,
+              "width": 0,
+              "height": 0,
+              "radius": 0,
+              "fill": "#392b34",
+              "stroke": "#392b34",
+              "strokeWidth": 0,
+              "points": [
+                -84,
+                26,
+                -76,
+                102,
+                -40,
+                130,
+                0,
+                138,
+                42,
+                128,
+                78,
+                100,
+                84,
+                26,
+                54,
+                67,
+                28,
+                82,
+                0,
+                74,
+                -28,
+                82,
+                -55,
+                67
+              ]
+            }
+          },
+          "s_eye_white_l": {
+            "eye_white": {
+              "type": "shape",
+              "name": "eye_white",
+              "shape": "ellipse",
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "width": 46,
+              "height": 29,
+              "radius": 0,
+              "fill": "#fffaf5",
+              "stroke": "#5d4546",
+              "strokeWidth": 1.3
+            }
+          },
+          "s_eye_white_r": {
+            "eye_white": {
+              "type": "shape",
+              "name": "eye_white",
+              "shape": "ellipse",
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "width": 46,
+              "height": 29,
+              "radius": 0,
+              "fill": "#fffaf5",
+              "stroke": "#5d4546",
+              "strokeWidth": 1.3
+            }
+          },
+          "s_iris_l": {
+            "iris": {
+              "type": "shape",
+              "name": "iris",
+              "shape": "ellipse",
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "width": 21,
+              "height": 23,
+              "radius": 0,
+              "fill": "#657b69",
+              "stroke": "#34464b",
+              "strokeWidth": 0.8
+            },
+            "pupil": {
+              "type": "shape",
+              "name": "pupil",
+              "shape": "ellipse",
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "width": 9,
+              "height": 13,
+              "radius": 0,
+              "fill": "#171a20",
+              "stroke": "#00000000",
+              "strokeWidth": 0
+            },
+            "highlight": {
+              "type": "shape",
+              "name": "highlight",
+              "shape": "ellipse",
+              "x": -4,
+              "y": 5,
+              "rotation": 0,
+              "width": 5,
+              "height": 6,
+              "radius": 0,
+              "fill": "#ffffff",
+              "stroke": "#00000000",
+              "strokeWidth": 0
+            }
+          },
+          "s_iris_r": {
+            "iris": {
+              "type": "shape",
+              "name": "iris",
+              "shape": "ellipse",
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "width": 21,
+              "height": 23,
+              "radius": 0,
+              "fill": "#657b69",
+              "stroke": "#34464b",
+              "strokeWidth": 0.8
+            },
+            "pupil": {
+              "type": "shape",
+              "name": "pupil",
+              "shape": "ellipse",
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "width": 9,
+              "height": 13,
+              "radius": 0,
+              "fill": "#171a20",
+              "stroke": "#00000000",
+              "strokeWidth": 0
+            },
+            "highlight": {
+              "type": "shape",
+              "name": "highlight",
+              "shape": "ellipse",
+              "x": -4,
+              "y": 5,
+              "rotation": 0,
+              "width": 5,
+              "height": 6,
+              "radius": 0,
+              "fill": "#ffffff",
+              "stroke": "#00000000",
+              "strokeWidth": 0
+            }
+          },
+          "s_brow_l": {
+            "brow": {
+              "type": "shape",
+              "name": "brow",
+              "shape": "polygon",
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "width": 0,
+              "height": 0,
+              "radius": 0,
+              "fill": "#392b34",
+              "stroke": "#392b34",
+              "strokeWidth": 0,
+              "points": [
+                -24,
+                -2,
+                -18,
+                5,
+                18,
+                8,
+                24,
+                2,
+                18,
+                -2,
+                -16,
+                -4
+              ]
+            }
+          },
+          "s_brow_r": {
+            "brow": {
+              "type": "shape",
+              "name": "brow",
+              "shape": "polygon",
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "width": 0,
+              "height": 0,
+              "radius": 0,
+              "fill": "#392b34",
+              "stroke": "#392b34",
+              "strokeWidth": 0,
+              "points": [
+                -24,
+                -2,
+                -18,
+                5,
+                18,
+                8,
+                24,
+                2,
+                18,
+                -2,
+                -16,
+                -4
+              ]
+            }
+          },
+          "s_nose": {
+            "nose": {
+              "type": "shape",
+              "name": "nose",
+              "shape": "polygon",
+              "x": 0,
+              "y": -23,
+              "rotation": 0,
+              "width": 0,
+              "height": 0,
+              "radius": 0,
+              "fill": "#c58f80",
+              "stroke": "#c58f80",
+              "strokeWidth": 0,
+              "points": [
+                -4,
+                10,
+                5,
+                10,
+                9,
+                -14,
+                0,
+                -20,
+                -8,
+                -14
+              ]
+            }
+          },
+          "s_cheek_l": {
+            "cheek": {
+              "type": "shape",
+              "name": "cheek",
+              "shape": "ellipse",
+              "x": -58,
+              "y": -28,
+              "rotation": 0,
+              "width": 28,
+              "height": 12,
+              "radius": 0,
+              "fill": "#d98c8b55",
+              "stroke": "#00000000",
+              "strokeWidth": 0
+            }
+          },
+          "s_cheek_r": {
+            "cheek": {
+              "type": "shape",
+              "name": "cheek",
+              "shape": "ellipse",
+              "x": 58,
+              "y": -28,
+              "rotation": 0,
+              "width": 28,
+              "height": 12,
+              "radius": 0,
+              "fill": "#d98c8b55",
+              "stroke": "#00000000",
+              "strokeWidth": 0
+            }
+          },
+          "s_mouth": {
+            "neutral": {
+              "type": "shape",
+              "name": "neutral",
+              "shape": "rect",
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "width": 48,
+              "height": 5,
+              "radius": 2.5,
+              "fill": "#a65365",
+              "stroke": "#00000000",
+              "strokeWidth": 0
+            },
+            "smile": {
+              "type": "shape",
+              "name": "smile",
+              "shape": "ellipse",
+              "x": 0,
+              "y": -1,
+              "rotation": 0,
+              "width": 56,
+              "height": 18,
+              "radius": 0,
+              "fill": "#a65365",
+              "stroke": "#00000000",
+              "strokeWidth": 0
+            },
+            "open": {
+              "type": "shape",
+              "name": "open",
+              "shape": "ellipse",
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "width": 28,
+              "height": 31,
+              "radius": 0,
+              "fill": "#572d37",
+              "stroke": "#7e414b",
+              "strokeWidth": 1
+            },
+            "frown": {
+              "type": "shape",
+              "name": "frown",
+              "shape": "rect",
+              "x": 0,
+              "y": 1,
+              "rotation": 0,
+              "width": 46,
+              "height": 5,
+              "radius": 2.5,
+              "fill": "#a65365",
+              "stroke": "#00000000",
+              "strokeWidth": 0
+            },
+            "o": {
+              "type": "shape",
+              "name": "o",
+              "shape": "ellipse",
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "width": 22,
+              "height": 28,
+              "radius": 0,
+              "fill": "#572d37",
+              "stroke": "#a65365",
+              "strokeWidth": 1
+            }
+          },
+          "s_teeth": {
+            "teeth": {
+              "type": "shape",
+              "name": "teeth",
+              "shape": "ellipse",
+              "x": 0,
+              "y": 2,
+              "rotation": 0,
+              "width": 36,
+              "height": 6,
+              "radius": 0,
+              "fill": "#fff4e8",
+              "stroke": "#00000000",
+              "strokeWidth": 0
+            }
+          }
+        }
+      }
+    ],
+    "ik": [],
+    "transform": [],
+    "path": [],
+    "physics": []
+  },
+  "events": [],
+  "animations": [
+    {
+      "id": "a_calm",
+      "name": "calm",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "neutral",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_calm_speaking",
+      "name": "calm_speaking",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.18,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.36,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.54,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.72,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.9,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.08,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.26,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.44,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.62,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.8,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 2.4,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 2.58,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "neutral",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_attentive",
+      "name": "attentive",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.05,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1.05,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1.05,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.05,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.05,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1.05,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1.05,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.05,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.5,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 2.5,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.5,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.5,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 2.5,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.5,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 4,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 4,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 4,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -4,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -4,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -4,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "neutral",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_attentive_speaking",
+      "name": "attentive_speaking",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.05,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1.05,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1.05,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.05,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.05,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1.05,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1.05,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.05,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.5,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 2.5,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.5,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.5,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 2.5,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.5,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 4,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 4,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 4,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -4,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -4,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -4,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.18,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.36,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.54,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.72,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.9,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.08,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.26,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.44,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.62,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.8,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 2.4,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 2.58,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "neutral",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_thinking",
+      "name": "thinking",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -3,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -3,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -3,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.9,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.9,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": -7,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -6,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -7,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": -7,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -6,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -7,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 9,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 9,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 3,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 3,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 3,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "neutral",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_thinking_speaking",
+      "name": "thinking_speaking",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -3,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -3,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -3,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.9,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.9,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": -7,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -6,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -7,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": -7,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -6,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -7,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 9,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 9,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 3,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 3,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 3,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.18,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.36,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.54,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.72,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.9,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.08,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.26,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.44,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.62,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.8,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 2.4,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 2.58,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "neutral",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_curious",
+      "name": "curious",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 4,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 4,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 4,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.12,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1.12,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1.12,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.12,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.12,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1.12,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1.12,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.12,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 6,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 7,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 6,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 6,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 7,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 6,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 13,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 13,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 13,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 2,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 2,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 2,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "neutral",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_curious_speaking",
+      "name": "curious_speaking",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 4,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 4,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 4,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.12,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1.12,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1.12,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.12,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.12,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1.12,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1.12,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.12,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 6,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 7,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 6,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 6,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 7,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 6,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 13,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 13,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 13,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 2,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 2,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 2,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.18,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.36,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.54,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.72,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.9,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.08,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.26,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.44,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.62,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.8,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 2.4,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 2.58,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "neutral",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_surprised",
+      "name": "surprised",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.28,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1.28,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1.28,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.28,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.28,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1.28,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1.28,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.28,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 15,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 15,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 15,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -15,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -15,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -15,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "o",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_surprised_speaking",
+      "name": "surprised_speaking",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.28,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1.28,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1.28,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.28,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1.28,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1.28,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1.28,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1.28,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 15,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 15,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 15,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -15,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -15,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -15,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "o",
+              "curve": "linear"
+            },
+            {
+              "time": 0.18,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.36,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.54,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.72,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.9,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.08,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.26,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.44,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.62,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.8,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 2.4,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 2.58,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "o",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_delighted",
+      "name": "delighted",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.82,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.82,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 7,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 7,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 7,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -7,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -7,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -7,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "smile",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "teeth",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "teeth",
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_delighted_speaking",
+      "name": "delighted_speaking",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.82,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.82,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.82,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 7,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 7,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 7,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -7,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -7,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -7,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "smile",
+              "curve": "linear"
+            },
+            {
+              "time": 0.18,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.36,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.54,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.72,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.9,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.08,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.26,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.44,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.62,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.8,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 2.4,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 2.58,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "smile",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "teeth",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "teeth",
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_embarrassed",
+      "name": "embarrassed",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -4,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -4,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -4,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.9,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.9,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": -4,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -3,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -4,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": -4,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -3,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -4,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 5,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 5,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 5,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -5,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -5,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -5,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "smile",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "teeth",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "teeth",
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_embarrassed_speaking",
+      "name": "embarrassed_speaking",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -4,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -4,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -4,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.9,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.9,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.9,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": -4,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -3,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -4,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": -4,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -3,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -4,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 5,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 5,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 5,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -5,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -5,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -5,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "smile",
+              "curve": "linear"
+            },
+            {
+              "time": 0.18,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.36,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.54,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.72,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.9,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.08,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.26,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.44,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.62,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.8,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 2.4,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 2.58,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "smile",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "teeth",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "teeth",
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_annoyed",
+      "name": "annoyed",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.86,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.86,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -14,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -14,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -14,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 14,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 14,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 14,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "frown",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_annoyed_speaking",
+      "name": "annoyed_speaking",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.86,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 0.86,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0.86,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": -14,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -14,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": -14,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 14,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 14,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 14,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "frown",
+              "curve": "linear"
+            },
+            {
+              "time": 0.18,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.36,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.54,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.72,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.9,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.08,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.26,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.44,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.62,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.8,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 2.4,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 2.58,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "frown",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_speaking",
+      "name": "speaking",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "neutral",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_speaking_speaking",
+      "name": "speaking_speaking",
+      "duration": 3,
+      "timelines": [
+        {
+          "target": "bone",
+          "id": "b_head",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_l",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_eye_r",
+          "property": "scaleY",
+          "keys": [
+            {
+              "time": 0,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 1.32,
+              "value": 0.08,
+              "curve": "linear"
+            },
+            {
+              "time": 1.4,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 1,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_l",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_iris_r",
+          "property": "x",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 1,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_l",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "bone",
+          "id": "b_brow_r",
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 0,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": 0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_mouth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.18,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.36,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.54,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 0.72,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 0.9,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.08,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.26,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.44,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 1.62,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 1.8,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 2.4,
+              "value": "open",
+              "curve": "linear"
+            },
+            {
+              "time": 2.58,
+              "value": "neutral",
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": "neutral",
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "target": "slot",
+          "id": "s_teeth",
+          "property": "attachment",
+          "keys": [
+            {
+              "time": 0,
+              "value": null,
+              "curve": "linear"
+            },
+            {
+              "time": 3,
+              "value": null,
+              "curve": "linear"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stateMachines": [],
+  "scripts": []
+}

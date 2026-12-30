@@ -19,8 +19,8 @@ import kotlin.coroutines.resumeWithException
 import com.google.android.gms.tasks.Task
 
 /**
- * Reads one fresh location while the app is in use. No background updates,
- * location history, or persistent coordinate storage are created.
+ * Reads one fresh location while the app is in use. No background updates
+ * or location history are created; only the latest valid fix is retained locally.
  */
 suspend fun readDeviceLocationContext(context: Context): String? = withContext(Dispatchers.IO) {
     val fineGranted = ContextCompat.checkSelfPermission(
@@ -62,6 +62,8 @@ suspend fun readDeviceLocationContext(context: Context): String? = withContext(D
                     .joinToString(", ")
             }
     }.getOrNull().orEmpty().ifBlank { "Località non identificata" }
+
+    LastKnownLocationStore.save(context, location, place)
 
     val latitude = String.format(Locale.US, "%.5f", location.latitude)
     val longitude = String.format(Locale.US, "%.5f", location.longitude)

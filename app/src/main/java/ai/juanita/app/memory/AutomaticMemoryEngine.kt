@@ -14,8 +14,12 @@ import org.json.JSONArray
  * request. A crash, process kill, or temporary quota/network error therefore does
  * not silently discard the only copy of an unprocessed batch.
  */
-class AutomaticMemoryEngine(private val store: EncryptedMemoryStore) {
+class AutomaticMemoryEngine(
+    private val store: EncryptedMemoryStore,
+    private val memoryScopeId: String = "shared"
+) {
     private val mutex = Mutex()
+    private val memoryCurator = MemoryCurator()
 
     /**
      * Persist a recognized user turn quickly. This method deliberately does not acquire
@@ -30,17 +34,15 @@ class AutomaticMemoryEngine(private val store: EncryptedMemoryStore) {
         val version = store.memoryClearVersion
         return store.enqueuePendingAutomaticMemoryTurn(
             "USER: ${text.take(MAX_TURN_CHARS)}",
-            version
+            version,
+            memoryScopeId
         )
     }
 
     /** Process a complete batch away from the Live transcript callback worker. */
     suspend fun processReadyBatch(): Int = mutex.withLock {
         if (!store.isAutomaticMemoryEnabled) return@withLock 0
-        val version = store.memoryClearVersion
-        val pending = store.readPendingAutomaticMemoryTurns(version)
-        if (pending.size < BATCH_TURNS) return@withLock 0
-        extractPendingLocked(version)
+        drainPendingLocked(store.memoryClearVersion, minimumPendingTurns = BATCH_TURNS)
     }
 
     /** Compatibility helper for callers that want to queue and process immediately. */
@@ -55,18 +57,47 @@ class AutomaticMemoryEngine(private val store: EncryptedMemoryStore) {
 
     suspend fun flush(): Int = mutex.withLock {
         if (!store.isAutomaticMemoryEnabled) return@withLock 0
-        extractPendingLocked(store.memoryClearVersion)
+        drainPendingLocked(store.memoryClearVersion, minimumPendingTurns = 1)
+    }
+
+    /**
+     * Drain every complete batch (or every remaining turn during session shutdown/restart).
+     * A failed extraction or an unchanged queue stops the loop, preserving the encrypted
+     * pending data for a later retry instead of spinning or silently acknowledging it.
+     */
+    private suspend fun drainPendingLocked(batchVersion: Long, minimumPendingTurns: Int): Int {
+        var savedTotal = 0
+        while (store.isAutomaticMemoryEnabled && store.memoryClearVersion == batchVersion) {
+            val before = store.readPendingAutomaticMemoryTurns(batchVersion, memoryScopeId)
+            if (before.size < minimumPendingTurns) break
+
+            val saved = extractPendingLocked(batchVersion)
+            if (saved < 0) return -1
+            savedTotal += saved
+
+            val after = store.readPendingAutomaticMemoryTurns(batchVersion, memoryScopeId)
+            if (!shouldContinueAutomaticMemoryDrain(before.size, after.size, saved)) break
+        }
+        return savedTotal
     }
 
     private suspend fun extractPendingLocked(batchVersion: Long): Int {
         if (!store.isAutomaticMemoryEnabled || store.memoryClearVersion != batchVersion) {
-            store.clearPendingAutomaticMemoryTurns(batchVersion)
+            store.clearPendingAutomaticMemoryTurns(batchVersion, memoryScopeId)
             return 0
         }
 
-        val batchTurns = store.readPendingAutomaticMemoryTurns(batchVersion)
+        // Always capture a fixed-size prefix. Turns appended while Gemini is working
+        // remain behind this prefix, so a process-death retry sees the same batch fingerprint.
+        val batchTurns = store.readPendingAutomaticMemoryTurns(batchVersion, memoryScopeId).take(BATCH_TURNS)
         if (batchTurns.isEmpty()) return 0
         val batch = batchTurns.joinToString("\n")
+        // A deterministic batch fingerprint lets the store recognize a candidate that
+        // was durably committed immediately before a process death, even if queue ACK
+        // had not yet run. The same encrypted turns therefore cannot create a second item.
+        val batchId = java.util.UUID.nameUUIDFromBytes(
+            "juanita-memory-batch:$batchVersion:$memoryScopeId:$batch".toByteArray(Charsets.UTF_8)
+        ).toString()
 
         return try {
             val model = Firebase.ai(backend = GenerativeBackend.googleAI())
@@ -82,7 +113,10 @@ class AutomaticMemoryEngine(private val store: EncryptedMemoryStore) {
                 have: "text" (string), "category" (one of preference, interest, project,
                 routine, goal, language, communication, important_event, experience,
                 person, relationship, milestone, general), "confidence" (number 0..1),
-                and "sensitive" (boolean).
+                and "sensitive" (boolean), "explicitlyRequested" (boolean, true only when
+                the user literally asked the assistant to remember/save that specific fact),
+                "recurrence" (integer 1..5), "usefulness" (number 0..1), and
+                "futureRelevance" (number 0..1).
 
                 Save only information explicitly stated by the user. Ignore greetings,
                 small talk, one-off questions, temporary moods, jokes, hypotheticals,
@@ -107,27 +141,48 @@ class AutomaticMemoryEngine(private val store: EncryptedMemoryStore) {
             if (!store.isAutomaticMemoryEnabled || store.memoryClearVersion != batchVersion) return 0
 
             val candidates = JSONArray(raw.substring(start, end + 1))
-            var savedCount = 0
-            for (index in 0 until minOf(candidates.length(), MAX_CANDIDATES)) {
-                if (!store.isAutomaticMemoryEnabled || store.memoryClearVersion != batchVersion) return 0
-                val candidate = candidates.optJSONObject(index) ?: continue
-                val memoryText = candidate.optString("text").trim()
-                val category = candidate.optString("category", "general")
-                val confidence = candidate.optDouble("confidence", 0.0).toFloat()
-                val sensitive = candidate.optBoolean("sensitive", true)
-
-                if (memoryText.length !in MIN_MEMORY_CHARS..MAX_MEMORY_CHARS) continue
-                if (confidence < MIN_CONFIDENCE || sensitive || looksSensitive(memoryText)) continue
-                if (category !in ALLOWED_CATEGORIES) continue
-
-                if (store.addAutomaticMemory(memoryText, category, confidence.coerceIn(0f, 1f), batchVersion) != null) {
-                    savedCount++
+            val curated = buildList {
+                for (index in 0 until minOf(candidates.length(), MAX_CANDIDATES)) {
+                    val candidate = candidates.optJSONObject(index) ?: continue
+                    val memoryText = candidate.optString("text").trim()
+                    val category = candidate.optString("category", "general")
+                    val confidence = candidate.optDouble("confidence", 0.0).toFloat().coerceIn(0f, 1f)
+                    val sensitive = candidate.optBoolean("sensitive", true)
+                    if (memoryText.length !in MIN_MEMORY_CHARS..MAX_MEMORY_CHARS) continue
+                    if (confidence < MIN_CONFIDENCE || sensitive || looksSensitive(memoryText)) continue
+                    if (category !in ALLOWED_CATEGORIES) continue
+                    add(MemoryCandidate(
+                        text = memoryText,
+                        category = category,
+                        source = "automatic",
+                        confidence = confidence,
+                        recurrence = candidate.optInt("recurrence", 1).coerceIn(1, 5),
+                        usefulness = candidate.optDouble("usefulness", confidence.toDouble()).toFloat().coerceIn(0f, 1f),
+                        futureRelevance = candidate.optDouble("futureRelevance", confidence.toDouble()).toFloat().coerceIn(0f, 1f),
+                        lastSeenAtMillis = System.currentTimeMillis(),
+                        sensitive = false,
+                        explicitlyRequested = candidate.optBoolean("explicitlyRequested", false)
+                    ))
                 }
+            }
+            var savedCount = 0
+            memoryCurator.rank(curated).take(MAX_CANDIDATES).forEach { ranked ->
+                if (!store.isAutomaticMemoryEnabled || store.memoryClearVersion != batchVersion) return 0
+                if (store.addAutomaticMemory(
+                        ranked.candidate.text,
+                        ranked.candidate.category,
+                        ranked.candidate.confidence,
+                        batchVersion,
+                        confirmedByUser = !ranked.requiresUserConfirmation,
+                        memoryScopeId = memoryScopeId,
+                        idempotencyKey = "$batchId|${ranked.candidate.category}|${ranked.candidate.text.trim().lowercase().replace(Regex("\\s+"), " ")}"
+                    ) != null
+                ) savedCount++
             }
 
             // Clear only after a valid model response has been processed. If the
             // process dies before this point, the encrypted queue remains for retry.
-            store.removeProcessedAutomaticMemoryTurns(batchTurns, batchVersion)
+            store.removeProcessedAutomaticMemoryTurns(batchTurns, batchVersion, memoryScopeId)
             savedCount
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
@@ -153,7 +208,6 @@ class AutomaticMemoryEngine(private val store: EncryptedMemoryStore) {
     companion object {
         private const val MODEL_NAME = "gemini-3.8-flash"
         private const val BATCH_TURNS = 3
-        private const val MAX_PENDING_TURNS = 8
         private const val MAX_TURN_CHARS = 1800
         private const val MIN_MEMORY_CHARS = 8
         private const val MAX_MEMORY_CHARS = 500
