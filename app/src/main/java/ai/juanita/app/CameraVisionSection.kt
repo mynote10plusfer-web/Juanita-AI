@@ -373,9 +373,11 @@ private fun JuanitaCameraPreview(
                             val now = System.currentTimeMillis()
                             if (now - lastFrameAt >= 1000L) {
                                 lastFrameAt = now
-                                val bitmap = image.toBitmap()
-                                ContextCompat.getMainExecutor(context).execute {
-                                    if (!disposed) currentOnFrame(bitmap) else bitmap.recycle()
+                                val bitmap = runCatching { image.toBitmap() }.getOrNull()
+                                if (bitmap != null) {
+                                    ContextCompat.getMainExecutor(context).execute {
+                                        if (!disposed) currentOnFrame(bitmap) else bitmap.recycle()
+                                    }
                                 }
                             }
                         } finally {
