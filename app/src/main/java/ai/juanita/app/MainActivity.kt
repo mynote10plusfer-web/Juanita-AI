@@ -284,7 +284,7 @@ class MainActivity : ComponentActivity() {
         screenOffReceiverRegistered = true
         preferences = AssistantPreferences(applicationContext)
         val memoryStore = EncryptedMemoryStore.getInstance(applicationContext)
-        val visualMemoryStore = VisualMemoryStore(applicationContext)
+        val visualMemoryStore = VisualMemoryStore.getInstance(applicationContext)
         val personalProfileStore = PersonalProfileStore(applicationContext)
         val digitalIdentityStore = DigitalIdentityStore(applicationContext)
         val initialDigitalIdentities = runCatching { digitalIdentityStore.list() }.getOrDefault(emptyList())
