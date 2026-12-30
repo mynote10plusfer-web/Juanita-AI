@@ -32,9 +32,9 @@ data class VisualMemoryReference(
 )
 
 /**
- * Local-only visual reference store. Each image and its contextual metadata are stored
- * together in an AES-256-GCM authenticated record, encrypted with a non-exportable
- * Android Keystore key. No image bytes are placed in transcripts or text memory.
+ * Local-only visual reference store. Image bytes and contextual metadata use separate
+ * AES-256-GCM authenticated files under a non-exportable Android Keystore key. No image
+ * bytes are placed in transcripts or text memory.
  */
 class VisualMemoryStore(context: Context) {
     private val appContext = context.applicationContext
