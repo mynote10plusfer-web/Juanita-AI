@@ -19,7 +19,8 @@ class VisualMemoryStoreInstrumentedTest {
     @Test
     fun explicitlySavedVisualReferenceIsEncryptedReadableAndDeletedByFullReset() {
         val context = isolatedContext()
-        val store = VisualMemoryStore(context)
+        VisualMemoryStore.resetInstanceForTests()
+        val store = VisualMemoryStore.getInstance(context)
         val bitmap = Bitmap.createBitmap(96, 72, Bitmap.Config.ARGB_8888)
         for (y in 0 until bitmap.height) {
             for (x in 0 until bitmap.width) {
@@ -77,6 +78,7 @@ class VisualMemoryStoreInstrumentedTest {
         } finally {
             bitmap.recycle()
             store.clearAll()
+            VisualMemoryStore.resetInstanceForTests()
         }
     }
 
