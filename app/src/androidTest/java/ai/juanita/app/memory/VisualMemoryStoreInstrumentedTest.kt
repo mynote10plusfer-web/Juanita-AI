@@ -38,6 +38,9 @@ class VisualMemoryStoreInstrumentedTest {
             assertEquals(saved.id, listed.id)
             assertEquals(privateLabel, listed.name)
             assertEquals("Vive con Nerina", listed.relationships)
+            val candidates = store.findSimilarReferences(bitmap, "shared:feminine")
+            assertEquals(saved.id, candidates.firstOrNull()?.reference?.id)
+            assertEquals(0, candidates.firstOrNull()?.hammingDistance)
 
             val directory = File(context.filesDir, VisualMemoryStore.DIRECTORY_NAME)
             val metadataFile = File(directory, "${saved.id}.vmeta")
