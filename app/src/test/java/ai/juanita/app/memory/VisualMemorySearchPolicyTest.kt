@@ -66,7 +66,7 @@ class VisualMemorySearchPolicyTest {
     fun visualFingerprintDistanceCountsDifferentBits() {
         assertEquals(0, VisualFingerprint.distance(0x55L, 0x55L))
         assertEquals(1, VisualFingerprint.distance(0x55L, 0x54L))
-        assertEquals(4, VisualFingerprint.distance(0x0FL, 0xF0L))
+        assertEquals(8, VisualFingerprint.distance(0x0FL, 0xF0L))
     }
 
     @Test
