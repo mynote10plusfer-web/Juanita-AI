@@ -241,7 +241,7 @@ class JuanitaVoiceService : Service() {
         super.onCreate()
         voiceDiagnostics.event("service.created")
         memoryStore = EncryptedMemoryStore.getInstance(applicationContext)
-        visualMemoryStore = VisualMemoryStore(applicationContext)
+        visualMemoryStore = VisualMemoryStore.getInstance(applicationContext)
         automaticMemoryEngine = AutomaticMemoryEngine(memoryStore)
         personalProfileStore = PersonalProfileStore(applicationContext)
         emergencyConnectionAnnouncer = EmergencyConnectionAnnouncer(applicationContext)
