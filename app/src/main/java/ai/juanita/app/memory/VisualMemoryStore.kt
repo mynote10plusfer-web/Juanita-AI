@@ -94,7 +94,7 @@ class VisualMemoryStore(context: Context) {
     fun listReferences(memoryScopeId: String? = null): List<VisualMemoryReference> =
         directory().listFiles().orEmpty()
             .filter { it.isFile && it.extension == "vmeta" }
-            .map { readRecord(it).first }
+            .map(::readRecord)
             .filter { memoryScopeId == null || it.memoryScopeId == memoryScopeId || it.memoryScopeId == "shared" }
             .sortedByDescending { it.createdAtMillis }
 
