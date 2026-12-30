@@ -2,6 +2,7 @@ package ai.juanita.app.avatar
 
 import android.graphics.Bitmap
 import ai.juanita.app.CameraVisionSection
+import ai.juanita.app.memory.VisualMemoryMatch
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +46,9 @@ fun LiveExpressionScreen(
     cameraPanel: Color = Color(0xFF101010),
     cameraAccent: Color = Color(0xFFE4BD69),
     visionStatus: String = "",
-    onVideoFrame: (Bitmap) -> Unit = {}
+    onVideoFrame: (Bitmap) -> Unit = {},
+    onSaveVisualReference: suspend (Bitmap, String, String, String, String, String) -> Unit = { _, _, _, _, _, _ -> },
+    onFindVisualMatches: suspend (Bitmap) -> List<VisualMemoryMatch> = { emptyList() }
 ) {
     var showCameraPanel by remember { mutableStateOf(false) }
     val lowerStatus = connectionStatus.lowercase()
@@ -130,7 +133,9 @@ fun LiveExpressionScreen(
                         gold = cameraAccent,
                         voiceConnected = isConnected,
                         visionStatus = visionStatus,
-                        onVideoFrame = onVideoFrame
+                        onVideoFrame = onVideoFrame,
+                        onSaveVisualReference = onSaveVisualReference,
+                        onFindVisualMatches = onFindVisualMatches
                     )
                 } else {
                     ExpressiveFace(

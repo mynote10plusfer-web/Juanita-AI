@@ -124,23 +124,26 @@ class VisualMemoryStore(context: Context) {
         val queryHash = VisualFingerprint.differenceHash(bitmap)
         // A zero difference-hash carries almost no useful horizontal structure (e.g. a flat image).
         if (queryHash == 0L) return emptyList()
-        return listReferences(memoryScopeId)
-            .asSequence()
-            .mapNotNull { reference ->
-                val fingerprint = if (reference.visualHash != 0L) {
-                    reference.visualHash
-                } else {
-                    runCatching { loadReferenceBitmap(reference.id)?.let { VisualFingerprint.differenceHash(it) } }.getOrNull()
-                        ?: return@mapNotNull null
+        val threshold = maxHammingDistance.coerceIn(0, 64)
+        val matches = mutableListOf<VisualMemoryMatch>()
+        for (reference in listReferences(memoryScopeId)) {
+            val fingerprint = if (reference.visualHash != 0L) {
+                reference.visualHash
+            } else {
+                val storedBitmap = runCatching { loadReferenceBitmap(reference.id) }.getOrNull() ?: continue
+                try {
+                    VisualFingerprint.differenceHash(storedBitmap)
+                } finally {
+                    storedBitmap.recycle()
                 }
-                if (fingerprint == 0L) return@mapNotNull null
-                reference.copy(visualHash = fingerprint) to VisualFingerprint.distance(queryHash, fingerprint)
             }
-            .filter { it.second <= maxHammingDistance.coerceIn(0, 64) }
-            .sortedBy { it.second }
-            .take(limit.coerceIn(1, 10))
-            .map { VisualMemoryMatch(it.first, it.second) }
-            .toList()
+            if (fingerprint == 0L) continue
+            val distance = VisualFingerprint.distance(queryHash, fingerprint)
+            if (distance <= threshold) {
+                matches.add(VisualMemoryMatch(reference.copy(visualHash = fingerprint), distance))
+            }
+        }
+        return matches.sortedBy { it.hammingDistance }.take(limit.coerceIn(1, 10))
     }
 
     @Synchronized
@@ -343,22 +346,30 @@ internal object VisualFingerprint {
 internal object VisualMemorySearchPolicy {
     fun search(query: String, references: List<VisualMemoryReference>, limit: Int = 8): List<VisualMemoryReference> {
         val normalizedQuery = normalize(query)
-        val terms = normalizedQuery.split(Regex("\\s+"))
-            .filter { it.length >= 2 && it !in STOP_WORDS }
-            .flatMap { term -> expand(term) }
+        val terms: Set<String> = normalizedQuery.split(Regex("\\s+"))
+            .filter { term: String -> term.length >= 2 && term !in STOP_WORDS }
+            .flatMap { term: String -> expand(term) }
             .toSet()
         if (terms.isEmpty()) return emptyList()
-        return references.map { item ->
-            val searchable = normalize(listOf(item.name, item.category, item.description, item.context, item.relationships).joinToString(" "))
-            val expandedSearchable = searchable.split(Regex("\\s+")).flatMap { expand(it) }.toSet()
-            val score = terms.sumOf { term -> if (term in expandedSearchable) 2 else 0 } +
-                if (searchable.contains(normalizedQuery)) 4 else 0
-            item to score
+        val ranked = mutableListOf<Pair<VisualMemoryReference, Int>>()
+        for (item in references) {
+            val searchable = normalize(
+                listOf(item.name, item.category, item.description, item.context, item.relationships).joinToString(" ")
+            )
+            val expandedSearchable: Set<String> = searchable.split(Regex("\\s+"))
+                .flatMap { word: String -> expand(word) }
+                .toSet()
+            var score = 0
+            for (term in terms) {
+                if (term in expandedSearchable) score += 2
+            }
+            if (searchable.contains(normalizedQuery)) score += 4
+            if (score > 0) ranked.add(item to score)
         }
-            .filter { it.second > 0 }
+        return ranked
             .sortedWith(compareByDescending<Pair<VisualMemoryReference, Int>> { it.second }.thenByDescending { it.first.createdAtMillis })
             .take(limit.coerceIn(1, 20))
-            .map { it.first }
+            .map { pair -> pair.first }
     }
 
     private fun expand(term: String): Set<String> = when (term) {

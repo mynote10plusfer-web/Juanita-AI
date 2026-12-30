@@ -80,6 +80,7 @@ import ai.juanita.app.alarm.AlarmSection
 import ai.juanita.app.memory.EncryptedMemoryStore
 import ai.juanita.app.memory.MemoryItem
 import ai.juanita.app.memory.VisualMemoryStore
+import ai.juanita.app.memory.VisualMemoryMatch
 import ai.juanita.app.memory.VisualMemorySection
 import ai.juanita.app.profile.PersonalProfileStore
 import ai.juanita.app.profile.PersonalProfileSection
@@ -344,6 +345,9 @@ class MainActivity : ComponentActivity() {
                 onSaveVisualReference = { bitmap, name, category, description, contextText, relationships, scope ->
                     visualMemoryStore.saveReference(bitmap, name, category, description, contextText, relationships, scope)
                 },
+                onFindVisualMatches = { bitmap, scope ->
+                    visualMemoryStore.findSimilarReferences(bitmap, scope, maxHammingDistance = 10, limit = 3)
+                },
                 onLoadVisualReferences = { scope -> visualMemoryStore.listReferences(scope) },
                 onLoadVisualImage = { id -> visualMemoryStore.loadReferenceBitmap(id) },
                 onDeleteVisualReference = { id -> visualMemoryStore.deleteReference(id) },
@@ -525,6 +529,7 @@ private fun JuanitaApp(
     onAutoMemoryEnabledChanged: (Boolean) -> Unit,
     onRefreshMemories: () -> List<MemoryItem>,
     onSaveVisualReference: suspend (Bitmap, String, String, String, String, String, String) -> Unit,
+    onFindVisualMatches: suspend (Bitmap, String) -> List<VisualMemoryMatch>,
     onLoadVisualReferences: (String) -> List<ai.juanita.app.memory.VisualMemoryReference>,
     onLoadVisualImage: (String) -> Bitmap?,
     onDeleteVisualReference: (String) -> Unit,
@@ -1498,12 +1503,7 @@ private fun JuanitaApp(
                         )
                     },
                     onFindVisualMatches = { bitmap ->
-                        visualMemoryStore.findSimilarReferences(
-                            bitmap,
-                            memoryScopeId = activeDigitalIdentity?.effectiveMemoryScopeId ?: "shared",
-                            maxHammingDistance = 10,
-                            limit = 3
-                        )
+                        onFindVisualMatches(bitmap, activeDigitalIdentity?.effectiveMemoryScopeId ?: "shared")
                     }
                 )
                 WebLinksSection(
@@ -1678,6 +1678,13 @@ private fun JuanitaApp(
                         cameraAccent = gold,
                         visionStatus = visionState,
                         onVideoFrame = { frame -> cameraServiceBinder?.sendVideoFrame(frame) },
+                        onSaveVisualReference = { bitmap, name, category, description, contextText, relationships ->
+                            onSaveVisualReference(bitmap, name, category, description, contextText, relationships,
+                                activeDigitalIdentity?.effectiveMemoryScopeId ?: "shared")
+                        },
+                        onFindVisualMatches = { bitmap ->
+                            onFindVisualMatches(bitmap, activeDigitalIdentity?.effectiveMemoryScopeId ?: "shared")
+                        },
                         onDismiss = { callScreenVisible = false },
                         onEndCall = {
                             JuanitaVoiceService.stop(context)
