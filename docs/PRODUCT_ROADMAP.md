@@ -3001,3 +3001,47 @@ Decisione esplicita dell'utente: affrontare adesso il volto animato, prima di ri
 - Next visual-memory design remains separate and not yet implemented: user-controlled saving of named reference images, a short visual description, source/provenance, explicit deletion and conservative matching with an uncertainty response. No camera frames are to be retained automatically, and no biometric identification of people is in scope.
 - No changes to encrypted archive schema, memory keys, persona ownership, automatic-memory consent, camera capture pipeline, OLED files, standard Live audio, web-link reader or paid services.
 - Candidate version: `0.11.50`, versionCode `89`. Exact-head JVM/instrumentation, Android build, wake-model validation and signed Release checks are required; CI results and physical-device validation are pending.
+
+
+## Next planned milestone — MEM-VIS: persistent contextual visual memory (approved 2026-12-30)
+
+**Priority: include this in the next memory development step, not as a distant optional idea.** This is a new, distinct capability connected to the existing encrypted personal-memory system.
+
+### Goal
+When Riccardo explicitly shows Juanita an animal, object, place, vehicle, person or other subject, Juanita should be able to remember what the subject is, its name or identity when supplied, and the context and relationships the user explains. On a later occasion, she should be able to compare a newly supplied image with saved references, retrieve the associated facts and context, and answer naturally. A picture alone must not cause invented names, relationships, histories or attributes.
+
+### Proposed record model
+- Stable subject/reference ID and user-confirmed display name (optional until supplied).
+- Category and concise visual description based only on observable features.
+- One or more user-approved reference images, stored privately and encrypted at rest; do not retain camera frames automatically.
+- Context notes: where/how the subject was introduced, what the user said it is, why it matters, and relevant events.
+- Explicit relationships to other subjects, people, places, objects and events (for example: animal → name → household; vehicle → model → owner-provided context).
+- Provenance for each fact (user-stated, visually observed, inferred, corrected), confidence, timestamps and supersession/correction history.
+- Persona ownership follows the existing gender-group shared-memory rules; private episodes remain scoped to the exact digital identity. Do not infer identity ownership from a display name.
+
+### Capture and recall behavior
+- Saving is explicit and user-controlled: Juanita asks/receives confirmation before keeping an image as a persistent reference. Existing transient Live camera frames remain transient unless the user deliberately saves a selected reference.
+- User can name/rename, add context, review, replace and delete each visual reference and its linked facts. A full memory reset must include these records and indexes.
+- On a later image, compare against saved references and combine the visual match with the associated contextual memory. Report a match only when evidence is sufficient; otherwise ask a short clarification or say she is unsure.
+- Distinguish current visual observation from historical/contextual recall. Never imply that an image was saved or recognized from a persistent archive unless the relevant saved record was actually retrieved.
+- No biometric identification of people, no automatic face/person identity recognition, and no background capture/retention. People-related references may store only user-provided non-biometric context and user-approved images, with conservative subject matching.
+- Keep web-page extraction, transient Live frames, and persistent visual references as separate data sources and permissions.
+
+### Engineering and privacy constraints
+- Audit Android private storage, encryption/key lifecycle, image resizing/thumbnail generation, metadata stripping, storage quotas, backup/restore behavior, deletion semantics and index invalidation before implementation.
+- Reuse the existing encrypted memory architecture where suitable; add a separate visual-reference repository and explicit association layer rather than stuffing image bytes into text memory or conversation transcripts.
+- Prefer on-device lightweight visual descriptors/embeddings if supported and benchmarked on Samsung Note10+ and S22 Ultra. No cloud image embeddings, paid API, new subscription or third-party upload without explicit approval.
+- Evaluate whether local image comparison is reliable on supported devices before claiming cross-session recognition. If reliable local matching is not feasible, retain saved images and descriptions and ask for confirmation rather than silently sending private images to a remote service.
+- Add unit, persistence, encryption, reset/delete, migration, privacy and retrieval tests; no destructive migration and no automatic memory/consent enablement.
+- Keep the camera capture pipeline, standard Gemini Live audio, OLED renderer/rig/assets and Copilot OLED handoff untouched during the initial visual-memory implementation.
+
+### Delivery sequence
+1. Audit existing image/camera handling, encrypted store, memory associations, reset/export and Android storage constraints.
+2. Define schema, consent UX, subject/context relationship model and retention/deletion rules.
+3. Implement encrypted user-approved reference storage and CRUD first.
+4. Implement contextual linking and provenance-aware retrieval.
+5. Add conservative local image matching only after device benchmarks; otherwise use explicit user confirmation.
+6. Validate end-to-end on Note10+ and S22 Ultra, including restart, offline behavior, correction, export and complete deletion.
+
+Status: **approved and scheduled as the next memory milestone**. Design/audit first; implementation follows after the current 0.11.50 exact-head CI is assessed. No claim of existing persistent visual memory.
+
