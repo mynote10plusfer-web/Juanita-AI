@@ -51,6 +51,18 @@ class VisualMemorySearchPolicyTest {
     }
 
     @Test
+    fun findsVehicleByCommonSynonym() {
+        val scooter = reference("vehicle-1", "Tricity 300", category = "Veicolo", description = "Scooter a tre ruote")
+        assertEquals(listOf("vehicle-1"), VisualMemorySearchPolicy.search("ricordi la mia moto?", listOf(scooter)).map { it.id })
+    }
+
+    @Test
+    fun findsPlaceByPluralSynonym() {
+        val place = reference("place-1", "Casa", category = "Luogo", context = "Dove vive il soggetto")
+        assertEquals(listOf("place-1"), VisualMemorySearchPolicy.search("show me the places", listOf(place)).map { it.id })
+    }
+
+    @Test
     fun returnsNoReferenceForUnmatchedQuery() {
         val cat = reference("cat-3", "Milo", description = "Gatto tigrato")
         assertTrue(VisualMemorySearchPolicy.search("motocicletta rossa", listOf(cat)).isEmpty())
