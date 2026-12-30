@@ -1,3 +1,13 @@
+# 2026-12-30 — MEM-VIS: prima implementazione memoria visiva contestuale (0.11.51 candidate)
+
+- Aggiunto un archivio locale per riferimenti visivi salvati esplicitamente dall'utente. Il flusso parte dalla videocamera già attivata: il pulsante **Salva un riferimento nella memoria** acquisisce un singolo fotogramma e apre una scheda di conferma; senza conferma non viene scritto alcun file.
+- La scheda raccoglie nome/identificativo, categoria, descrizione visiva, contesto e relazioni dichiarate dall'utente. I riferimenti sono isolati secondo lo scope di memoria dell'identità attiva.
+- Immagine e metadati sono conservati in file separati, entrambi AES-256-GCM, con chiave non esportabile Android Keystore dedicata. Directory app-private `filesDir/visual_memory`; immagine ridimensionata a massimo 1024 px e 768 KiB; massimo 20 riferimenti. Nessun upload cloud, backup o servizio a pagamento.
+- Aggiunta in **Memoria** una libreria per visualizzare i riferimenti, rileggere il contesto e cancellare singoli elementi. Il reset completo memoria+archivio elimina anche i file visivi e la chiave Keystore dedicata.
+- Il richiamo Live include i riferimenti pertinenti restituiti dalla ricerca testuale locale su nome, categoria, descrizione, contesto e relazioni; sono trattati come dichiarazioni salvate dall'utente, non come identificazione visiva verificata.
+- **Limite dichiarato:** questa prima slice salva e recupera riferimenti tramite testo. Non implementa ancora il confronto automatico tra una nuova immagine e le immagini archiviate, né riconoscimento biometrico delle persone. Il prossimo step MEM-VIS è valutare un matcher locale leggero e misurarne accuratezza, RAM, CPU e batteria su Note10+ e S22 Ultra prima di abilitarlo.
+- Nessun frame Live viene archiviato automaticamente. Nessuna modifica a OLED, rig/renderer/asset o audio Live standard/esperimento PCM.
+
 - Briefing preparation now runs during the initial five-second tone, so weather/calendar preparation does not add avoidable silent time after the lead-in. If preparation or Live connection is slow, the tone remains active until the first assistant output transcript.
 ## 2026-12-06 — Sveglia 0.11.23 regression correction (0.11.24 candidate)
 
