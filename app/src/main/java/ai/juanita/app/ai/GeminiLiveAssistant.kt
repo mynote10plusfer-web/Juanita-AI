@@ -183,6 +183,12 @@ class GeminiLiveAssistant {
                     clearly distinguish those from user-confirmed facts. Search with concise names, model numbers,
                     entities and topic keywords; if the first result is empty or incomplete, retry with a broader
                     synonym, paraphrase or related topic. Never ask the user to repeat a prior fact before searching.
+                    When the user asks for the name or identity of a person, pet, animal, object or place that was
+                    previously mentioned or shown, search the relevant prior conversation before answering. Use the
+                    current camera frame only as present-time visual evidence; use retrieved records as the source
+                    for any previously associated name. Do not claim that the app has persistent visual memory or
+                    stored/reidentified an image unless a saved visual-reference record is explicitly returned.
+                    If the visual match or historical association is uncertain, say so instead of guessing.
                     CONVERSATIONAL REFLECTION — NATURAL THINKING CUES:
                     When a response genuinely requires combining several memories, reconciling conflicting details,
                     comparing alternatives, or working through a multi-step explanation, you may briefly signal
