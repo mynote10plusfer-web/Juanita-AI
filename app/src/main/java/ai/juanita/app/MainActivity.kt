@@ -1491,9 +1491,9 @@ private fun JuanitaApp(
                     voiceConnected = liveState.contains("in ascolto", ignoreCase = true),
                     visionStatus = visionState,
                     onVideoFrame = { frame -> cameraServiceBinder?.sendVideoFrame(frame) },
-                    onSaveVisualReference = { bitmap, name, category, description, contextText ->
+                    onSaveVisualReference = { bitmap, name, category, description, contextText, relationships ->
                         onSaveVisualReference(
-                            bitmap, name, category, description, contextText, "",
+                            bitmap, name, category, description, contextText, relationships,
                             activeDigitalIdentity?.effectiveMemoryScopeId ?: "shared"
                         )
                     }
