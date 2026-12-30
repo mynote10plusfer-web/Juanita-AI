@@ -355,11 +355,12 @@ internal object VisualMemorySearchPolicy {
     }
 
     private fun expand(term: String): Set<String> = when (term) {
-        "gatti", "cat", "cats", "gato", "gatos" -> setOf(term, "gatto", "gato", "animale", "animal", "pet", "mascota")
-        "gatto" -> setOf(term, "gatti", "cat", "cats", "animale", "animal", "pet", "mascota")
-        "cani", "dog", "dogs", "perro", "perros" -> setOf(term, "cane", "perro", "animale", "animal", "pet", "mascota")
-        "cane" -> setOf(term, "cani", "dog", "dogs", "animale", "animal", "pet", "mascota")
-        "animali", "animals", "animales" -> setOf(term, "animale", "animal", "pet", "mascota")
+        "gatti", "cat", "cats", "gato", "gatos" -> setOf(term, "gatto", "gatti", "cat", "cats", "gato", "gatos")
+        "gatto" -> setOf(term, "gatti", "cat", "cats", "gato", "gatos")
+        "cani", "dog", "dogs", "perro", "perros" -> setOf(term, "cane", "cani", "dog", "dogs", "perro", "perros")
+        "cane" -> setOf(term, "cani", "dog", "dogs", "perro", "perros")
+        "animali", "animals", "animales", "animal", "animale", "pet", "mascota" ->
+            setOf(term, "animali", "animals", "animales", "animal", "animale", "pet", "mascota")
         "oggetti", "objects", "objetos" -> setOf(term, "oggetto", "object", "objeto")
         "moto", "motocicletta", "scooter", "motorcycle", "bike" -> setOf(term, "veicolo", "vehicle")
         "auto", "automobile", "car", "coche", "macchina" -> setOf(term, "veicolo", "vehicle")
