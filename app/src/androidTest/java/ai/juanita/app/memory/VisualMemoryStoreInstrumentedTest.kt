@@ -55,8 +55,8 @@ class VisualMemoryStoreInstrumentedTest {
                 String(imageFile.readBytes(), Charsets.ISO_8859_1).contains(privateLabel))
 
             val restored = store.loadReferenceBitmap(saved.id)
-            assertNotNull(restored)
-            assertEquals(96, restored!!.width)
+                ?: throw AssertionError("Encrypted visual reference did not decode.")
+            assertEquals(96, restored.width)
             assertEquals(72, restored.height)
             val candidates = store.findSimilarReferences(restored, "shared:feminine")
             assertEquals(saved.id, candidates.firstOrNull()?.reference?.id)
