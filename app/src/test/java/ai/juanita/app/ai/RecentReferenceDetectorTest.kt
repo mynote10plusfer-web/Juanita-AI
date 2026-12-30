@@ -29,6 +29,17 @@ class RecentReferenceDetectorTest {
     }
 
     @Test
+    fun detectsPresentTenseNameRecallAcrossLanguages() {
+        assertTrue(RecentReferenceDetector.shouldRecall("Come si chiamano i miei gatti?"))
+        assertTrue(RecentReferenceDetector.shouldRecall("Quali sono i nomi dei miei gatti?"))
+        assertTrue(RecentReferenceDetector.shouldRecall("Come si chiama il gatto?"))
+        assertTrue(RecentReferenceDetector.shouldRecall("What are their names?"))
+        assertTrue(RecentReferenceDetector.shouldRecall("What are my cats called?"))
+        assertTrue(RecentReferenceDetector.shouldRecall("¿Cómo se llaman mis gatos?"))
+        assertFalse(RecentReferenceDetector.shouldRecall("Che nome posso dare al mio gatto?"))
+    }
+
+    @Test
     fun avoidsUnrelatedContinuationAndOrdinaryRequests() {
         assertFalse(RecentReferenceDetector.shouldRecall("E se piove domani?"))
         assertFalse(RecentReferenceDetector.shouldRecall("E poi raccontami una barzelletta"))
