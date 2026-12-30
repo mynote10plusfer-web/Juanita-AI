@@ -375,7 +375,7 @@ private fun JuanitaCameraPreview(
                                 lastFrameAt = now
                                 val bitmap = image.toBitmap()
                                 ContextCompat.getMainExecutor(context).execute {
-                                    if (!disposed) currentOnFrame(bitmap)
+                                    if (!disposed) currentOnFrame(bitmap) else bitmap.recycle()
                                 }
                             }
                         } finally {
