@@ -128,7 +128,7 @@ class VisualMemoryStore(context: Context) {
                 val fingerprint = if (reference.visualHash != 0L) {
                     reference.visualHash
                 } else {
-                    runCatching { loadReferenceBitmap(reference.id)?.let(VisualFingerprint::differenceHash) }.getOrNull()
+                    runCatching { loadReferenceBitmap(reference.id)?.let { VisualFingerprint.differenceHash(it) } }.getOrNull()
                         ?: return@mapNotNull null
                 }
                 reference.copy(visualHash = fingerprint) to VisualFingerprint.distance(queryHash, fingerprint)
