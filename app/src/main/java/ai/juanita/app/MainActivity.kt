@@ -80,6 +80,7 @@ import ai.juanita.app.alarm.AlarmSection
 import ai.juanita.app.memory.EncryptedMemoryStore
 import ai.juanita.app.memory.MemoryItem
 import ai.juanita.app.memory.VisualMemoryStore
+import ai.juanita.app.memory.VisualMemoryMatch
 import ai.juanita.app.memory.VisualMemorySection
 import ai.juanita.app.profile.PersonalProfileStore
 import ai.juanita.app.profile.PersonalProfileSection
@@ -1495,6 +1496,14 @@ private fun JuanitaApp(
                         onSaveVisualReference(
                             bitmap, name, category, description, contextText, relationships,
                             activeDigitalIdentity?.effectiveMemoryScopeId ?: "shared"
+                        )
+                    },
+                    onFindVisualMatches = { bitmap ->
+                        visualMemoryStore.findSimilarReferences(
+                            bitmap,
+                            memoryScopeId = activeDigitalIdentity?.effectiveMemoryScopeId ?: "shared",
+                            maxHammingDistance = 10,
+                            limit = 3
                         )
                     }
                 )
