@@ -42,6 +42,15 @@ class VisualMemorySearchPolicyTest {
     }
 
     @Test
+    fun findsAnimalReferenceFromNaturalQuestionAboutCats() {
+        val cat = reference("cat-question", "Milo", category = "Animale", description = "Gatto tigrato")
+        assertEquals(
+            listOf("cat-question"),
+            VisualMemorySearchPolicy.search("come si chiamano i miei gatti?", listOf(cat)).map { it.id }
+        )
+    }
+
+    @Test
     fun returnsNoReferenceForUnmatchedQuery() {
         val cat = reference("cat-3", "Milo", description = "Gatto tigrato")
         assertTrue(VisualMemorySearchPolicy.search("motocicletta rossa", listOf(cat)).isEmpty())
