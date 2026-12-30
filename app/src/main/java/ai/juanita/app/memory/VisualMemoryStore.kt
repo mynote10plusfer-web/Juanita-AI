@@ -249,11 +249,15 @@ class VisualMemoryStore(context: Context) {
 internal object VisualMemorySearchPolicy {
     fun search(query: String, references: List<VisualMemoryReference>, limit: Int = 8): List<VisualMemoryReference> {
         val normalizedQuery = normalize(query)
-        val terms = normalizedQuery.split(Regex("\\s+")).filter { it.length >= 2 }.toSet()
+        val terms = normalizedQuery.split(Regex("\\s+"))
+            .filter { it.length >= 2 && it !in STOP_WORDS }
+            .flatMap { term -> expand(term) }
+            .toSet()
         if (terms.isEmpty()) return emptyList()
         return references.map { item ->
             val searchable = normalize(listOf(item.name, item.category, item.description, item.context, item.relationships).joinToString(" "))
-            val score = terms.sumOf { term -> if (searchable.contains(term)) 2 else 0 } +
+            val expandedSearchable = searchable.split(Regex("\\s+")).flatMap { expand(it) }.toSet()
+            val score = terms.sumOf { term -> if (term in expandedSearchable) 2 else 0 } +
                 if (searchable.contains(normalizedQuery)) 4 else 0
             item to score
         }
@@ -262,6 +266,23 @@ internal object VisualMemorySearchPolicy {
             .take(limit.coerceIn(1, 20))
             .map { it.first }
     }
+
+    private fun expand(term: String): Set<String> = when (term) {
+        "gatti", "cat", "cats", "gato", "gatos" -> setOf(term, "gatto", "gato", "animale", "animal", "pet", "mascota")
+        "gatto" -> setOf(term, "gatti", "cat", "cats", "animale", "animal", "pet", "mascota")
+        "cani", "dog", "dogs", "perro", "perros" -> setOf(term, "cane", "perro", "animale", "animal", "pet", "mascota")
+        "cane" -> setOf(term, "cani", "dog", "dogs", "animale", "animal", "pet", "mascota")
+        "animali", "animals", "animales" -> setOf(term, "animale", "animal", "pet", "mascota")
+        "oggetti", "objects", "objetos" -> setOf(term, "oggetto", "object", "objeto")
+        else -> setOf(term)
+    }
+
+    private val STOP_WORDS = setOf(
+        "come", "si", "sono", "miei", "mie", "mio", "mia", "il", "lo", "la", "i", "gli", "le",
+        "di", "da", "che", "cosa", "quale", "quali", "ricordi", "ricordare", "mostrato", "mostrata",
+        "the", "what", "are", "my", "is", "do", "you", "remember", "showed", "me",
+        "como", "se", "llaman", "mis", "mi", "que", "recuerdas", "mostre"
+    )
 
     private fun normalize(value: String): String = value.lowercase(Locale.ROOT)
         .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
