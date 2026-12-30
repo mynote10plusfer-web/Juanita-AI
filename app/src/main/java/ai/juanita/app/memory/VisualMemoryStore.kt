@@ -80,11 +80,13 @@ class VisualMemoryStore(context: Context) {
         }
         val metadataFile = File(folder, "${item.id}.vmeta")
         val imageFile = File(folder, "${item.id}.vimg")
-        writeEncrypted(metadataFile, root.toString().toByteArray(Charsets.UTF_8))
+        // Publish metadata last: readers only enumerate .vmeta files, so they never
+        // observe a reference whose image has not finished its encrypted write.
+        writeEncrypted(imageFile, jpeg)
         try {
-            writeEncrypted(imageFile, jpeg)
+            writeEncrypted(metadataFile, root.toString().toByteArray(Charsets.UTF_8))
         } catch (failure: Exception) {
-            metadataFile.delete()
+            imageFile.delete()
             throw failure
         }
         return item
