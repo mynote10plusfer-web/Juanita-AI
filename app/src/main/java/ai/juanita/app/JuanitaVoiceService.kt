@@ -28,6 +28,7 @@ import ai.juanita.app.alarm.AlarmVoiceHandoffPolicy
 import ai.juanita.app.alarm.JuanitaAlarmRingingService
 import ai.juanita.app.memory.EncryptedMemoryStore
 import ai.juanita.app.memory.AutomaticMemoryEngine
+import ai.juanita.app.memory.VisualMemoryStore
 import ai.juanita.app.identity.DigitalIdentityStore
 import ai.juanita.app.identity.CharacterNameMatcher
 import ai.juanita.app.identity.IdentityPresentation
@@ -98,6 +99,7 @@ class JuanitaVoiceService : Service() {
     }
     private val audioRouteController by lazy { VoiceAudioRouteController(applicationContext) }
     private lateinit var memoryStore: EncryptedMemoryStore
+    private lateinit var visualMemoryStore: VisualMemoryStore
     private lateinit var automaticMemoryEngine: AutomaticMemoryEngine
     private lateinit var personalProfileStore: PersonalProfileStore
     private var startRequested = false
@@ -239,6 +241,7 @@ class JuanitaVoiceService : Service() {
         super.onCreate()
         voiceDiagnostics.event("service.created")
         memoryStore = EncryptedMemoryStore.getInstance(applicationContext)
+        visualMemoryStore = VisualMemoryStore(applicationContext)
         automaticMemoryEngine = AutomaticMemoryEngine(memoryStore)
         personalProfileStore = PersonalProfileStore(applicationContext)
         emergencyConnectionAnnouncer = EmergencyConnectionAnnouncer(applicationContext)
@@ -956,7 +959,26 @@ class JuanitaVoiceService : Service() {
                                         profile,
                                         includeBirthData = PersonalProfileContextBuilder.shouldIncludeBirthData(query)
                                     )
-                                    listOf(archive, profileContext).filter { it.isNotBlank() }.joinToString("\n")
+                                    // User-approved visual references are local encrypted evidence.
+                                    // Retrieval uses saved labels/context, not unimplemented image matching.
+                                    val visualContext = withContext(Dispatchers.IO) {
+                                        visualMemoryStore.searchReferences(
+                                            query,
+                                            memoryScopeId = selectedIdentity?.effectiveMemoryScopeId,
+                                            limit = 6
+                                        )
+                                    }.joinToString("\n") { reference ->
+                                        buildString {
+                                            append("SAVED VISUAL REFERENCE: ")
+                                            append(reference.name)
+                                            append(" [").append(reference.category).append("]. ")
+                                            if (reference.description.isNotBlank()) append("Visible description: ").append(reference.description).append(". ")
+                                            if (reference.context.isNotBlank()) append("User-provided context: ").append(reference.context).append(". ")
+                                            if (reference.relationships.isNotBlank()) append("User-provided relationships: ").append(reference.relationships).append(". ")
+                                            append("Saved with explicit user approval; use as prior context, not as proof that the current image is the same subject.")
+                                        }
+                                    }
+                                    listOf(archive, profileContext, visualContext).filter { it.isNotBlank() }.joinToString("\n")
                                 },
                                 onContinuityContext = { recentTranscript ->
                                     withContext(Dispatchers.IO) {
