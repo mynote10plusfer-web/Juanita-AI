@@ -16,7 +16,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -133,6 +136,7 @@ fun CameraVisionSection(
                     cameraEnabled = false
                     liveVision = false
                     snapshotPending = false
+                    saveCapturePending = false
                 }) { Text("Spegni videocamera", color = gold) }
                 Button(
                     onClick = {
@@ -171,7 +175,10 @@ fun CameraVisionSection(
             },
             title = { Text("Salva nella memoria visiva") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text("Questa immagine verrà conservata solo dopo la tua conferma, in forma cifrata sul dispositivo.")
                     OutlinedTextField(
                         value = referenceName,
@@ -289,7 +296,10 @@ private fun JuanitaCameraPreview(
                             val now = System.currentTimeMillis()
                             if (now - lastFrameAt >= 1000L) {
                                 lastFrameAt = now
-                                runCatching { currentOnFrame(image.toBitmap()) }
+                                val bitmap = image.toBitmap()
+                                ContextCompat.getMainExecutor(context).execute {
+                                    if (!disposed) currentOnFrame(bitmap)
+                                }
                             }
                         } finally {
                             image.close()
