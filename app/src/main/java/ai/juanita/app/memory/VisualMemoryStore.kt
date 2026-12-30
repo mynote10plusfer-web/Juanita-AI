@@ -287,6 +287,10 @@ class VisualMemoryStore(context: Context) {
                 instance ?: VisualMemoryStore(context.applicationContext).also { instance = it }
             }
 
+        internal fun resetInstanceForTests() {
+            synchronized(this) { instance = null }
+        }
+
         internal const val DIRECTORY_NAME = "visual_memory"
         private const val KEY_ALIAS = "juanita_visual_memory_aes_gcm_v1"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
