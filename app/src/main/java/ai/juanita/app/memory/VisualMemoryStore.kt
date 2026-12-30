@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import android.util.Base64
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -54,7 +53,7 @@ class VisualMemoryStore(context: Context) {
         require(safeName.isNotBlank()) { "A name or identifying label is required." }
         require(!bitmap.isRecycled && bitmap.width > 0 && bitmap.height > 0) { "Invalid image." }
         val folder = directory()
-        val count = folder.listFiles()?.count { it.isFile && it.extension == "vref" } ?: 0
+        val count = folder.listFiles()?.count { it.isFile && it.extension == "vmeta" } ?: 0
         require(count < MAX_REFERENCES) { "Visual memory is full. Delete an old reference first." }
 
         val item = VisualMemoryReference(
@@ -78,16 +77,23 @@ class VisualMemoryStore(context: Context) {
             put("relationships", item.relationships)
             put("memoryScopeId", item.memoryScopeId)
             put("createdAt", item.createdAtMillis)
-            put("imageJpeg", Base64.encodeToString(jpeg, Base64.NO_WRAP))
         }
-        writeEncrypted(File(folder, "${item.id}.vref"), root.toString().toByteArray(Charsets.UTF_8))
+        val metadataFile = File(folder, "${item.id}.vmeta")
+        val imageFile = File(folder, "${item.id}.vimg")
+        writeEncrypted(metadataFile, root.toString().toByteArray(Charsets.UTF_8))
+        try {
+            writeEncrypted(imageFile, jpeg)
+        } catch (failure: Exception) {
+            metadataFile.delete()
+            throw failure
+        }
         return item
     }
 
     @Synchronized
     fun listReferences(memoryScopeId: String? = null): List<VisualMemoryReference> =
         directory().listFiles().orEmpty()
-            .filter { it.isFile && it.extension == "vref" }
+            .filter { it.isFile && it.extension == "vmeta" }
             .map { readRecord(it).first }
             .filter { memoryScopeId == null || it.memoryScopeId == memoryScopeId || it.memoryScopeId == "shared" }
             .sortedByDescending { it.createdAtMillis }
@@ -99,21 +105,19 @@ class VisualMemoryStore(context: Context) {
 
     @Synchronized
     fun loadReferenceBitmap(id: String): Bitmap? {
-        val file = referenceFile(id)
+        val file = imageFile(id)
         if (!file.isFile) return null
-        val root = readEncrypted(file)
-        require(root.optString("id") == id) { "Visual reference ID mismatch." }
-        val encoded = root.optString("imageJpeg")
-        require(encoded.isNotBlank()) { "Visual reference image is missing." }
-        val bytes = Base64.decode(encoded, Base64.NO_WRAP)
+        val bytes = readEncryptedBytes(file)
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
             ?: throw IllegalStateException("Visual reference image is unreadable.")
     }
 
     @Synchronized
     fun deleteReference(id: String) {
-        val file = referenceFile(id)
-        if (file.exists()) check(file.delete()) { "Unable to delete visual reference." }
+        val metadata = metadataFile(id)
+        val image = imageFile(id)
+        if (metadata.exists()) check(metadata.delete()) { "Unable to delete visual reference metadata." }
+        if (image.exists()) check(image.delete()) { "Unable to delete visual reference image." }
     }
 
     @Synchronized
@@ -123,14 +127,15 @@ class VisualMemoryStore(context: Context) {
         }
     }
 
-    private fun readRecord(file: File): Pair<VisualMemoryReference, ByteArray> {
+    private fun readRecord(file: File): VisualMemoryReference {
         val root = readEncrypted(file)
         require(root.optInt("version", -1) == RECORD_VERSION) { "Unsupported visual reference format." }
         val id = root.getString("id")
-        require(file.name == "$id.vref" && id.matches(Regex("[A-Za-z0-9-]{1,80}"))) {
+        require(file.name == "$id.vmeta" && id.matches(Regex("[A-Za-z0-9-]{1,80}"))) {
             "Visual reference file identity is invalid."
         }
-        val item = VisualMemoryReference(
+        require(imageFile(id).isFile) { "Visual reference image is missing." }
+        return VisualMemoryReference(
             id = id,
             name = root.getString("name"),
             category = root.optString("category", "Altro"),
@@ -140,7 +145,6 @@ class VisualMemoryStore(context: Context) {
             memoryScopeId = root.optString("memoryScopeId", "shared"),
             createdAtMillis = root.optLong("createdAt")
         )
-        return item to Base64.decode(root.getString("imageJpeg"), Base64.NO_WRAP)
     }
 
     private fun encodeBoundedJpeg(source: Bitmap): ByteArray {
@@ -182,14 +186,17 @@ class VisualMemoryStore(context: Context) {
         }
     }
 
-    private fun readEncrypted(file: File): JSONObject {
+    private fun readEncrypted(file: File): JSONObject =
+        JSONObject(String(readEncryptedBytes(file), Charsets.UTF_8))
+
+    private fun readEncryptedBytes(file: File): ByteArray {
         val packed = file.readBytes()
         require(packed.size > GCM_IV_LENGTH) { "Encrypted visual reference is truncated." }
         val iv = packed.copyOfRange(0, GCM_IV_LENGTH)
         val ciphertext = packed.copyOfRange(GCM_IV_LENGTH, packed.size)
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(GCM_TAG_BITS, iv))
-        return JSONObject(String(cipher.doFinal(ciphertext), Charsets.UTF_8))
+        return cipher.doFinal(ciphertext)
     }
 
     private fun getOrCreateKey(): SecretKey {
@@ -207,9 +214,18 @@ class VisualMemoryStore(context: Context) {
         return generator.generateKey()
     }
 
-    private fun referenceFile(id: String): File {
+    private fun validateId(id: String) {
         require(id.matches(Regex("[A-Za-z0-9-]{1,80}"))) { "Invalid visual reference ID." }
-        return File(directory(), "$id.vref")
+    }
+
+    private fun metadataFile(id: String): File {
+        validateId(id)
+        return File(directory(), "$id.vmeta")
+    }
+
+    private fun imageFile(id: String): File {
+        validateId(id)
+        return File(directory(), "$id.vimg")
     }
 
     private fun directory(): File = File(appContext.filesDir, DIRECTORY_NAME).apply {
