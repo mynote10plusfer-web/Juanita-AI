@@ -961,13 +961,11 @@ class JuanitaVoiceService : Service() {
                                     )
                                     // User-approved visual references are local encrypted evidence.
                                     // Retrieval uses saved labels/context, not unimplemented image matching.
-                                    val visualContext = withContext(Dispatchers.IO) {
-                                        visualMemoryStore.searchReferences(
-                                            query,
-                                            memoryScopeId = selectedIdentity?.effectiveMemoryScopeId ?: "shared",
-                                            limit = 6
-                                        )
-                                    }.joinToString("\n") { reference ->
+                                    val visualContext = visualMemoryStore.searchReferences(
+                                        query,
+                                        memoryScopeId = selectedIdentity?.effectiveMemoryScopeId ?: "shared",
+                                        limit = 6
+                                    ).joinToString("\n") { reference ->
                                         buildString {
                                             append("SAVED VISUAL REFERENCE: ")
                                             append(reference.name)
