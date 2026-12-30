@@ -80,7 +80,6 @@ import ai.juanita.app.alarm.AlarmSection
 import ai.juanita.app.memory.EncryptedMemoryStore
 import ai.juanita.app.memory.MemoryItem
 import ai.juanita.app.memory.VisualMemoryStore
-import ai.juanita.app.memory.VisualMemoryMatch
 import ai.juanita.app.memory.VisualMemorySection
 import ai.juanita.app.profile.PersonalProfileStore
 import ai.juanita.app.profile.PersonalProfileSection
@@ -1491,7 +1490,7 @@ private fun JuanitaApp(
                     gold = gold,
                     voiceConnected = liveState.contains("in ascolto", ignoreCase = true),
                     visionStatus = visionState,
-                    onVideoFrame = { frame -> cameraServiceBinder?.sendVideoFrame(frame) },
+                    onVideoFrame = { frame -> if (cameraServiceBinder != null) cameraServiceBinder?.sendVideoFrame(frame) else frame.recycle() },
                     onSaveVisualReference = { bitmap, name, category, description, contextText, relationships ->
                         onSaveVisualReference(
                             bitmap, name, category, description, contextText, relationships,
