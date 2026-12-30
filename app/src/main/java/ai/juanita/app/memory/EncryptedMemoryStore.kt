@@ -1739,7 +1739,7 @@ class EncryptedMemoryStore(context: Context) {
             check(file.deleteRecursively()) { "Unable to clear conversation archive entry: ${file.name}" }
         }
         // Full memory reset also removes user-approved encrypted visual references and their Keystore key.
-        VisualMemoryStore(appContext).clearAll()
+        VisualMemoryStore.getInstance(appContext).clearAll()
     }
 
     /**
