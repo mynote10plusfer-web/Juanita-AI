@@ -28,7 +28,13 @@ data class VisualMemoryReference(
     val context: String,
     val relationships: String,
     val memoryScopeId: String,
-    val createdAtMillis: Long
+    val createdAtMillis: Long,
+    val visualHash: Long = 0L
+)
+
+data class VisualMemoryMatch(
+    val reference: VisualMemoryReference,
+    val hammingDistance: Int
 )
 
 /**
@@ -64,7 +70,8 @@ class VisualMemoryStore(context: Context) {
             context = context.trim().take(1800),
             relationships = relationships.trim().take(1200),
             memoryScopeId = memoryScopeId.trim().ifBlank { "shared" }.take(160),
-            createdAtMillis = System.currentTimeMillis()
+            createdAtMillis = System.currentTimeMillis(),
+            visualHash = VisualFingerprint.differenceHash(bitmap)
         )
         val jpeg = encodeBoundedJpeg(bitmap)
         val root = JSONObject().apply {
@@ -77,6 +84,7 @@ class VisualMemoryStore(context: Context) {
             put("relationships", item.relationships)
             put("memoryScopeId", item.memoryScopeId)
             put("createdAt", item.createdAtMillis)
+            put("visualHash", item.visualHash.toString())
         }
         val metadataFile = File(folder, "${item.id}.vmeta")
         val imageFile = File(folder, "${item.id}.vimg")
@@ -103,6 +111,26 @@ class VisualMemoryStore(context: Context) {
     @Synchronized
     fun searchReferences(query: String, memoryScopeId: String? = null, limit: Int = 8): List<VisualMemoryReference> {
         return VisualMemorySearchPolicy.search(query, listReferences(memoryScopeId), limit)
+    }
+
+    @Synchronized
+    fun findSimilarReferences(
+        bitmap: Bitmap,
+        memoryScopeId: String? = null,
+        maxHammingDistance: Int = 10,
+        limit: Int = 3
+    ): List<VisualMemoryMatch> {
+        require(!bitmap.isRecycled && bitmap.width > 0 && bitmap.height > 0) { "Invalid comparison image." }
+        val queryHash = VisualFingerprint.differenceHash(bitmap)
+        return listReferences(memoryScopeId)
+            .asSequence()
+            .filter { it.visualHash != 0L }
+            .map { it to VisualFingerprint.distance(queryHash, it.visualHash) }
+            .filter { it.second <= maxHammingDistance.coerceIn(0, 64) }
+            .sortedBy { it.second }
+            .take(limit.coerceIn(1, 10))
+            .map { VisualMemoryMatch(it.first, it.second) }
+            .toList()
     }
 
     @Synchronized
@@ -154,7 +182,8 @@ class VisualMemoryStore(context: Context) {
             context = root.optString("context"),
             relationships = root.optString("relationships"),
             memoryScopeId = root.optString("memoryScopeId", "shared"),
-            createdAtMillis = root.optLong("createdAt")
+            createdAtMillis = root.optLong("createdAt"),
+            visualHash = root.optString("visualHash", "0").toLongOrNull() ?: 0L
         )
     }
 
@@ -264,7 +293,39 @@ class VisualMemoryStore(context: Context) {
     }
 }
 
-/** Pure lexical ranking for user-approved visual references; intentionally no image-identity claims. */
+/** Small local visual descriptor. It only proposes candidates; it is not an identity classifier. */
+internal object VisualFingerprint {
+    fun differenceHash(bitmap: Bitmap): Long {
+        require(!bitmap.isRecycled && bitmap.width > 0 && bitmap.height > 0)
+        val scaled = Bitmap.createScaledBitmap(bitmap, 9, 8, true)
+        try {
+            var hash = 0L
+            var bit = 0
+            for (y in 0 until 8) {
+                for (x in 0 until 8) {
+                    val left = luminance(scaled.getPixel(x, y))
+                    val right = luminance(scaled.getPixel(x + 1, y))
+                    if (left > right) hash = hash or (1L shl bit)
+                    bit++
+                }
+            }
+            return hash
+        } finally {
+            if (scaled !== bitmap) scaled.recycle()
+        }
+    }
+
+    fun distance(first: Long, second: Long): Int = java.lang.Long.bitCount(first xor second)
+
+    private fun luminance(color: Int): Int {
+        val red = (color shr 16) and 0xFF
+        val green = (color shr 8) and 0xFF
+        val blue = color and 0xFF
+        return (red * 299 + green * 587 + blue * 114) / 1000
+    }
+}
+
+/** Pure lexical ranking for user-approved visual references. */
 internal object VisualMemorySearchPolicy {
     fun search(query: String, references: List<VisualMemoryReference>, limit: Int = 8): List<VisualMemoryReference> {
         val normalizedQuery = normalize(query)
