@@ -94,19 +94,7 @@ class VisualMemoryStore(context: Context) {
 
     @Synchronized
     fun searchReferences(query: String, memoryScopeId: String? = null, limit: Int = 8): List<VisualMemoryReference> {
-        val terms = normalize(query).split(Regex("\\s+")).filter { it.length >= 2 }.toSet()
-        if (terms.isEmpty()) return emptyList()
-        return listReferences(memoryScopeId)
-            .map { item ->
-                val searchable = normalize(listOf(item.name, item.category, item.description, item.context, item.relationships).joinToString(" "))
-                val score = terms.sumOf { term -> if (searchable.contains(term)) 2 else 0 } +
-                    if (searchable.contains(normalize(query))) 4 else 0
-                item to score
-            }
-            .filter { it.second > 0 }
-            .sortedWith(compareByDescending<Pair<VisualMemoryReference, Int>> { it.second }.thenByDescending { it.first.createdAtMillis })
-            .take(limit.coerceIn(1, 20))
-            .map { it.first }
+        return VisualMemorySearchPolicy.search(query, listReferences(memoryScopeId), limit)
     }
 
     @Synchronized
@@ -228,10 +216,6 @@ class VisualMemoryStore(context: Context) {
         if (!exists()) check(mkdirs()) { "Unable to create private visual memory directory." }
     }
 
-    private fun normalize(value: String): String = value.lowercase(Locale.ROOT)
-        .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
-        .trim()
-
     companion object {
         internal const val DIRECTORY_NAME = "visual_memory"
         private const val KEY_ALIAS = "juanita_visual_memory_aes_gcm_v1"
@@ -243,4 +227,27 @@ class VisualMemoryStore(context: Context) {
         private const val MAX_IMAGE_EDGE = 1024
         private const val MAX_IMAGE_BYTES = 768 * 1024
     }
+}
+
+/** Pure lexical ranking for user-approved visual references; intentionally no image-identity claims. */
+internal object VisualMemorySearchPolicy {
+    fun search(query: String, references: List<VisualMemoryReference>, limit: Int = 8): List<VisualMemoryReference> {
+        val normalizedQuery = normalize(query)
+        val terms = normalizedQuery.split(Regex("\\s+")).filter { it.length >= 2 }.toSet()
+        if (terms.isEmpty()) return emptyList()
+        return references.map { item ->
+            val searchable = normalize(listOf(item.name, item.category, item.description, item.context, item.relationships).joinToString(" "))
+            val score = terms.sumOf { term -> if (searchable.contains(term)) 2 else 0 } +
+                if (searchable.contains(normalizedQuery)) 4 else 0
+            item to score
+        }
+            .filter { it.second > 0 }
+            .sortedWith(compareByDescending<Pair<VisualMemoryReference, Int>> { it.second }.thenByDescending { it.first.createdAtMillis })
+            .take(limit.coerceIn(1, 20))
+            .map { it.first }
+    }
+
+    private fun normalize(value: String): String = value.lowercase(Locale.ROOT)
+        .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+        .trim()
 }
