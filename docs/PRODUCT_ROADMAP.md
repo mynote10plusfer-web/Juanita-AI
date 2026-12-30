@@ -1,3 +1,12 @@
+# 2026-12-30 — MEM-VIS: confronto locale assistito (0.11.52 candidate)
+
+- Aggiunto un descrittore visivo locale difference-hash a 64 bit, calcolato al momento del salvataggio esplicito e conservato solo nei metadati cifrati. Per riferimenti precedenti senza descrittore, il matcher lo ricava temporaneamente decifrando l'immagine già salvata.
+- Nuovo comando esplicito **Confronta con la memoria visiva** nella videocamera: acquisisce un singolo frame transitorio e lo confronta sul dispositivo con i riferimenti approvati nello scope dell'identità attiva; propone fino a tre candidati entro distanza di Hamming 10/64. Nessun frame di confronto viene archiviato o caricato sul cloud.
+- La UI presenta i risultati come **possibili corrispondenze**, non come riconoscimento certo; mostra nome/categoria/descrizione/contesto e invita a verificare manualmente. Il difference-hash è volutamente leggero e può fallire con cambi di inquadratura, illuminazione, posa o sfondo; non è un modello semantico e non identifica biometricamente persone.
+- Aggiunto test strumentato che salva, rilegge l'immagine cifrata e confronta la copia decifrata; aggiunti test unitari sulla distanza bit e sulla separazione gatto/cane nel richiamo testuale.
+- Corretta la gestione dei bitmap temporanei della videocamera: frame non utilizzati, inviati a Live, confrontati o annullati vengono rilasciati nei rispettivi percorsi, evitando accumulo di memoria nativa.
+- Nessun cambiamento a memoria testuale, web reader, OLED/Copilot o pipeline audio Live. Nessun upload cloud/servizio a pagamento.
+
 # 2026-12-30 — MEM-VIS: prima implementazione memoria visiva contestuale (0.11.51 candidate)
 
 - Aggiunto un archivio locale per riferimenti visivi salvati esplicitamente dall'utente. Il flusso parte dalla videocamera già attivata: il pulsante **Salva un riferimento nella memoria** acquisisce un singolo fotogramma e apre una scheda di conferma; senza conferma non viene scritto alcun file.
