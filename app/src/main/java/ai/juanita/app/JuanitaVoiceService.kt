@@ -964,7 +964,7 @@ class JuanitaVoiceService : Service() {
                                     val visualContext = withContext(Dispatchers.IO) {
                                         visualMemoryStore.searchReferences(
                                             query,
-                                            memoryScopeId = selectedIdentity?.effectiveMemoryScopeId,
+                                            memoryScopeId = selectedIdentity?.effectiveMemoryScopeId ?: "shared",
                                             limit = 6
                                         )
                                     }.joinToString("\n") { reference ->
