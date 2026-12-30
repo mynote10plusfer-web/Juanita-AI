@@ -122,6 +122,8 @@ class VisualMemoryStore(context: Context) {
     ): List<VisualMemoryMatch> {
         require(!bitmap.isRecycled && bitmap.width > 0 && bitmap.height > 0) { "Invalid comparison image." }
         val queryHash = VisualFingerprint.differenceHash(bitmap)
+        // A zero difference-hash carries almost no useful horizontal structure (e.g. a flat image).
+        if (queryHash == 0L) return emptyList()
         return listReferences(memoryScopeId)
             .asSequence()
             .mapNotNull { reference ->
@@ -131,6 +133,7 @@ class VisualMemoryStore(context: Context) {
                     runCatching { loadReferenceBitmap(reference.id)?.let { VisualFingerprint.differenceHash(it) } }.getOrNull()
                         ?: return@mapNotNull null
                 }
+                if (fingerprint == 0L) return@mapNotNull null
                 reference.copy(visualHash = fingerprint) to VisualFingerprint.distance(queryHash, fingerprint)
             }
             .filter { it.second <= maxHammingDistance.coerceIn(0, 64) }
